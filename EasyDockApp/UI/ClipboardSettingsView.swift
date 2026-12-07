@@ -38,6 +38,15 @@ struct ClipboardSettingsView: View {
             }
 
             Section {
+                Toggle("Copy screenshots to the clipboard", isOn: $viewModel.settings.clipboardCopyScreenshots)
+            } header: {
+                Text("Screenshots")
+            } footer: {
+                Text("A screenshot macOS saves as a file is copied as well, ready to paste. While macOS shows its thumbnail in the corner, the file isn't saved yet: the copy follows when the thumbnail goes, or at once if you swipe it away.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
+            Section {
                 ExcludedAppsList(bundleIDs: $viewModel.settings.clipboardExcludedApps)
             } header: {
                 Text("Apps Never Recorded")

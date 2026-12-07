@@ -114,7 +114,7 @@ final class PasteboardWatcher {
         return nil
     }
 
-    private static func pngData(of image: CGImage) -> Data? {
+    static func pngData(of image: CGImage) -> Data? {
         let data = NSMutableData()
         guard let destination = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil) else { return nil }
         CGImageDestinationAddImage(destination, image, nil)

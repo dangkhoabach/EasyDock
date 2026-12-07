@@ -40,6 +40,7 @@ import Testing
             clipboardMaxDays: 7,
             clipboardExcludedApps: ["com.example.vault"],
             clipboardPasteDirectly: false,
+            clipboardCopyScreenshots: true,
             keepAwakeMinutes: 60,
             keepAwakeAllowDisplaySleep: true,
             keepAwakeBatteryMinimumPercent: 35,

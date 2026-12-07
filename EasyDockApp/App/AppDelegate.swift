@@ -35,6 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         WindowFocusHistory.shared.start()
         SwitcherController.shared.start()
         ClipboardStore.shared.start()
+        ScreenshotCopier.shared.start()
         KeepAwakeController.shared.start()
         ColorPickerController.shared.start()
         AlwaysOnTopController.shared.start()

@@ -32,7 +32,8 @@ them a click away in the menu bar.
   stored encrypted on your Mac. Open it from the menu bar or with ⌘⇧V near the pointer; Return
   pastes, ⌥Return pastes plain text. Copies that password managers mark as concealed are never
   recorded, and neither is anything copied in the apps you exclude (password managers by
-  default). Works on macOS 14 and later.
+  default). As an option, a screenshot macOS saves as a file is copied too, ready to paste,
+  while macOS keeps its thumbnail and the file. Works on macOS 14 and later.
 - **System.** CPU with its performance and efficiency cores, GPU, memory, disks, battery and
   its health, the battery of a connected mouse, keyboard, trackpad or headphones (each AirPod and
   the case), temperatures, network, the last hour or day of CPU, memory and temperature, and

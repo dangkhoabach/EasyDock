@@ -718,6 +718,16 @@
         }
       }
     },
+    "A screenshot macOS saves as a file is copied as well, ready to paste. While macOS shows its thumbnail in the corner, the file isn't saved yet: the copy follows when the thumbnail goes, or at once if you swipe it away.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh chụp màn hình mà macOS lưu thành file cũng được copy, sẵn sàng để dán. Khi macOS còn hiện ảnh thu nhỏ ở góc màn hình thì file chưa được lưu: ảnh được copy khi ảnh thu nhỏ biến mất, hoặc ngay lập tức nếu bạn vuốt nó đi."
+          }
+        }
+      }
+    },
     "A session lasts": {
       "localizations": {
         "vi": {
@@ -1969,6 +1979,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copy dạng"
+          }
+        }
+      }
+    },
+    "Copy screenshots to the clipboard": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy ảnh chụp màn hình vào clipboard"
           }
         }
       }
@@ -5528,6 +5548,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ghi màn hình (Screen Recording)"
+          }
+        }
+      }
+    },
+    "Screenshots": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh chụp màn hình"
           }
         }
       }
