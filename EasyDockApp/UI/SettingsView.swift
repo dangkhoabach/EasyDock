@@ -258,6 +258,7 @@ struct SettingsView: View {
                 .padding(12)
             }
             .frame(width: 620, height: 480)
+            .environment(\.locale, AppLocale.selected.locale)
         }
     }
 
