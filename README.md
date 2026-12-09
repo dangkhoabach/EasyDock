@@ -1,5 +1,7 @@
 # EasyDock
 
+![The window switcher on ⌘Tab, then windows snapped to a half and two corners](docs/screenshots/switcher-and-snapping.webp)
+
 Everyday Mac utilities, made easy. A native macOS app (Swift, SwiftUI) that brings a few habits
 people miss from Windows to the Mac, and keeps a handful of system tools in one place, most of
 them a click away in the menu bar.
