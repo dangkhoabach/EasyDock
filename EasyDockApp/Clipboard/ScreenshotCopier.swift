@@ -13,6 +13,8 @@ import UniformTypeIdentifiers
 /// While that thumbnail shows, macOS has not written the file yet and
 /// nothing else can read the picture. The copy follows the file: when the
 /// thumbnail goes after a few seconds, or at once when it is swiped away.
+/// With macOS's thumbnail turned off, the file is written at once, and
+/// EasyDock can show a thumbnail of its own.
 @MainActor
 final class ScreenshotCopier {
     static let shared = ScreenshotCopier()
@@ -30,11 +32,18 @@ final class ScreenshotCopier {
         track()
     }
 
+    /// macOS's thumbnail, the switch in the Options of ⌘⇧5. It is on unless
+    /// turned off.
+    static var macOSThumbnail: Bool {
+        get { UserDefaults(suiteName: "com.apple.screencapture")?.object(forKey: "show-thumbnail") as? Bool ?? true }
+        set { UserDefaults(suiteName: "com.apple.screencapture")?.set(newValue, forKey: "show-thumbnail") }
+    }
+
     /// Watches while one of the settings is on.
     private func track() {
         withObservationTracking {
             let settings = SettingsViewModel.shared.settings
-            setWatching(settings.clipboardCopyScreenshots || settings.codeScanScreenshots)
+            setWatching(settings.clipboardCopyScreenshots || settings.codeScanScreenshots || settings.screenshotThumbnail)
         } onChange: {
             Task { @MainActor in ScreenshotCopier.shared.track() }
         }
@@ -86,6 +95,9 @@ final class ScreenshotCopier {
         seen.insert(number)
         let settings = SettingsViewModel.shared.settings
         if settings.codeScanScreenshots { CodeScanController.shared.scanScreenshot(data) }
+        if settings.screenshotThumbnail, !Self.macOSThumbnail, let image = NSImage(data: data) {
+            ScreenshotThumbnail.shared.show(URL(fileURLWithPath: path), image: image)
+        }
         guard settings.clipboardCopyScreenshots,
               let png = CGImageSourceGetType(source) as String? == UTType.png.identifier
                   ? data : CGImageSourceCreateImageAtIndex(source, 0, nil).flatMap(PasteboardWatcher.pngData)

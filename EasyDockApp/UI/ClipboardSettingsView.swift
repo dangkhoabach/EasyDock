@@ -7,6 +7,7 @@ struct ClipboardSettingsView: View {
     @Bindable private var viewModel = SettingsViewModel.shared
     private let store = ClipboardStore.shared
     @State private var isConfirmingClear = false
+    @State private var macOSThumbnail = ScreenshotCopier.macOSThumbnail
 
     var body: some View {
         Form {
@@ -39,10 +40,15 @@ struct ClipboardSettingsView: View {
 
             Section {
                 Toggle("Copy screenshots to the clipboard", isOn: $viewModel.settings.clipboardCopyScreenshots)
+                Picker("Thumbnail in the corner", selection: thumbnail) {
+                    Text("From macOS").tag(Thumbnail.macOS)
+                    Text("From EasyDock").tag(Thumbnail.easyDock)
+                    Text("None").tag(Thumbnail.none)
+                }
             } header: {
                 Text("Screenshots")
             } footer: {
-                Text("A screenshot macOS saves as a file is copied as well, ready to paste. While macOS shows its thumbnail in the corner, the file isn't saved yet: the copy follows when the thumbnail goes, or at once if you swipe it away.")
+                Text("A screenshot macOS saves as a file is copied as well, ready to paste. While macOS shows its thumbnail, the file isn't saved yet: the copy follows when the thumbnail goes, or at once if you swipe it away. With EasyDock's thumbnail or none, macOS's is turned off and the copy is at once. Click EasyDock's thumbnail to open the screenshot, drag it into another app, or swipe it to the right.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 
@@ -73,8 +79,24 @@ struct ClipboardSettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .onAppear { viewModel.loadIfNeeded() }
+        .onAppear {
+            viewModel.loadIfNeeded()
+            macOSThumbnail = ScreenshotCopier.macOSThumbnail
+        }
         .onChange(of: viewModel.settings.clipboardMaxItems) { store.refresh() }
         .onChange(of: viewModel.settings.clipboardMaxDays) { store.refresh() }
+    }
+
+    private enum Thumbnail { case macOS, easyDock, none }
+
+    /// macOS's thumbnail is its own setting, also in the Options of ⌘⇧5.
+    private var thumbnail: Binding<Thumbnail> {
+        Binding {
+            macOSThumbnail ? .macOS : viewModel.settings.screenshotThumbnail ? .easyDock : .none
+        } set: { choice in
+            ScreenshotCopier.macOSThumbnail = choice == .macOS
+            macOSThumbnail = choice == .macOS
+            viewModel.settings.screenshotThumbnail = choice == .easyDock
+        }
     }
 }

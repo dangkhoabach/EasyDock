@@ -41,6 +41,7 @@ import Testing
             clipboardExcludedApps: ["com.example.vault"],
             clipboardPasteDirectly: false,
             clipboardCopyScreenshots: true,
+            screenshotThumbnail: true,
             codeScanScreenshots: true,
             keepAwakeMinutes: 60,
             keepAwakeAllowDisplaySleep: true,

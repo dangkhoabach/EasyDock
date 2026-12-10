@@ -51,6 +51,9 @@ public struct AppSettings: Equatable, Sendable {
     /// A screenshot macOS saves as a file is put on the clipboard too. Off by
     /// default: it replaces what was copied before the screenshot.
     public var clipboardCopyScreenshots: Bool
+    /// EasyDock shows its own thumbnail of a new screenshot while macOS's is
+    /// turned off. Off by default.
+    public var screenshotThumbnail: Bool
     /// A new screenshot with a QR code or another code in it brings a
     /// notification of what it holds. Off by default.
     public var codeScanScreenshots: Bool
@@ -142,6 +145,7 @@ public struct AppSettings: Equatable, Sendable {
         clipboardExcludedApps: AppSettings.defaultClipboardExcludedApps,
         clipboardPasteDirectly: true,
         clipboardCopyScreenshots: false,
+        screenshotThumbnail: false,
         codeScanScreenshots: false,
         keepAwakeMinutes: 0,
         keepAwakeAllowDisplaySleep: false,
@@ -210,6 +214,7 @@ public struct SettingsRepository: Sendable {
                     .split(separator: "\n").map(String.init),
                 clipboardPasteDirectly: try AppSettingsStore.get(db, key: "clipboard_paste_directly", default: "1") == "1",
                 clipboardCopyScreenshots: try AppSettingsStore.get(db, key: "clipboard_copy_screenshots", default: "0") == "1",
+                screenshotThumbnail: try AppSettingsStore.get(db, key: "screenshot_thumbnail", default: "0") == "1",
                 codeScanScreenshots: try AppSettingsStore.get(db, key: "code_scan_screenshots", default: "0") == "1",
                 keepAwakeMinutes: try int("keep_awake_minutes", d.keepAwakeMinutes),
                 keepAwakeAllowDisplaySleep: try AppSettingsStore.get(db, key: "keep_awake_allow_display_sleep", default: "0") == "1",
@@ -267,6 +272,7 @@ public struct SettingsRepository: Sendable {
             try AppSettingsStore.set(db, key: "clipboard_excluded_apps", value: settings.clipboardExcludedApps.joined(separator: "\n"))
             try AppSettingsStore.set(db, key: "clipboard_paste_directly", value: settings.clipboardPasteDirectly ? "1" : "0")
             try AppSettingsStore.set(db, key: "clipboard_copy_screenshots", value: settings.clipboardCopyScreenshots ? "1" : "0")
+            try AppSettingsStore.set(db, key: "screenshot_thumbnail", value: settings.screenshotThumbnail ? "1" : "0")
             try AppSettingsStore.set(db, key: "code_scan_screenshots", value: settings.codeScanScreenshots ? "1" : "0")
             try AppSettingsStore.set(db, key: "keep_awake_minutes", value: String(settings.keepAwakeMinutes))
             try AppSettingsStore.set(db, key: "keep_awake_allow_display_sleep", value: settings.keepAwakeAllowDisplaySleep ? "1" : "0")

@@ -758,12 +758,12 @@
         }
       }
     },
-    "A screenshot macOS saves as a file is copied as well, ready to paste. While macOS shows its thumbnail in the corner, the file isn't saved yet: the copy follows when the thumbnail goes, or at once if you swipe it away.": {
+    "A screenshot macOS saves as a file is copied as well, ready to paste. While macOS shows its thumbnail, the file isn't saved yet: the copy follows when the thumbnail goes, or at once if you swipe it away. With EasyDock's thumbnail or none, macOS's is turned off and the copy is at once. Click EasyDock's thumbnail to open the screenshot, drag it into another app, or swipe it to the right.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ảnh chụp màn hình mà macOS lưu thành file cũng được copy, sẵn sàng để dán. Khi macOS còn hiện ảnh thu nhỏ ở góc màn hình thì file chưa được lưu: ảnh được copy khi ảnh thu nhỏ biến mất, hoặc ngay lập tức nếu bạn vuốt nó đi."
+            "value": "Ảnh chụp màn hình mà macOS lưu thành file cũng được copy, sẵn sàng để dán. Khi macOS còn hiện ảnh thu nhỏ thì file chưa được lưu: ảnh được copy khi ảnh thu nhỏ biến mất, hoặc ngay lập tức nếu bạn vuốt nó đi. Khi chọn ảnh thu nhỏ của EasyDock hoặc không có, ảnh thu nhỏ của macOS được tắt và ảnh được copy ngay. Bấm vào ảnh thu nhỏ của EasyDock để mở ảnh, kéo nó vào app khác, hoặc vuốt nó sang phải."
           }
         }
       }
@@ -3265,6 +3265,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tần suất"
+          }
+        }
+      }
+    },
+    "From EasyDock": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Của EasyDock"
+          }
+        }
+      }
+    },
+    "From macOS": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Của macOS"
           }
         }
       }
@@ -6282,6 +6302,16 @@
         }
       }
     },
+    "Screenshot": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh chụp màn hình"
+          }
+        }
+      }
+    },
     "Screenshots": {
       "localizations": {
         "vi": {
@@ -7377,6 +7407,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Định dạng của video này không cho vào MP4 nguyên trạng được. Hãy chọn H.264 hoặc HEVC."
+          }
+        }
+      }
+    },
+    "Thumbnail in the corner": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh thu nhỏ ở góc màn hình"
           }
         }
       }
