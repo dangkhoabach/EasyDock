@@ -147,6 +147,13 @@ struct ClipboardListView: View {
             Button("Paste as Plain Text") { choose(item, plainText: true) }
         }
         Button("Copy") { store.copy(item) }
+        if item.kind == .image {
+            Button("Scan QR Code") {
+                guard let png = store.png(of: item) else { return }
+                close()
+                CodeScanController.shared.scan(imageData: png)
+            }
+        }
         Divider()
         Button(item.isPinned ? "Unpin" : "Pin") { store.togglePin(item) }
         Button("Delete", role: .destructive) { store.delete(item) }

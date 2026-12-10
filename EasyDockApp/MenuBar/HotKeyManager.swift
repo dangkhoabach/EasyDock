@@ -16,6 +16,8 @@ enum HotKeyAction: String, CaseIterable, Identifiable {
     case pinWindow
     /// Show or hide the Drop Zone.
     case dropZone
+    /// Read the QR codes and other codes on screen.
+    case scanCode
 
     var id: Self { self }
 
@@ -31,6 +33,8 @@ enum HotKeyAction: String, CaseIterable, Identifiable {
         case .pinWindow: HotKey(keyCode: UInt32(kVK_ANSI_T), carbonModifiers: UInt32(controlKey | optionKey))
         // ⌃⌥Z ("Zone"); ⌃⌥D already opens the panel.
         case .dropZone: HotKey(keyCode: UInt32(kVK_ANSI_Z), carbonModifiers: UInt32(controlKey | optionKey))
+        // ⌃⌥Q ("QR"), free in macOS and in the author's other apps.
+        case .scanCode: HotKey(keyCode: UInt32(kVK_ANSI_Q), carbonModifiers: UInt32(controlKey | optionKey))
         }
     }
 
@@ -49,6 +53,7 @@ enum HotKeyAction: String, CaseIterable, Identifiable {
         case .pickColor: String(localized: "Pick a color", bundle: AppLocale.bundle)
         case .pinWindow: String(localized: "Pin or unpin the window in front", bundle: AppLocale.bundle)
         case .dropZone: String(localized: "Show or hide the Drop Zone", bundle: AppLocale.bundle)
+        case .scanCode: String(localized: "Scan a QR code on screen", bundle: AppLocale.bundle)
         }
     }
 }

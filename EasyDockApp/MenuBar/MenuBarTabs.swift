@@ -317,6 +317,8 @@ struct ToolsTab: View {
                 Divider()
                 ColorPickerSection()
                 Divider()
+                CodeScanSection()
+                Divider()
                 DropZoneSection()
                 Divider()
                 KeepAwakeSection()
@@ -379,6 +381,64 @@ private struct AlwaysOnTopSection: View {
 
     private var shortcut: String {
         (StatusBarController.shared.hotKeys?.hotKey(for: .pinWindow) ?? HotKeyAction.pinWindow.defaultHotKey).displayString
+    }
+}
+
+/// Reads the screen, the camera or a copied picture, makes a code, and lists
+/// the last codes read.
+private struct CodeScanSection: View {
+    private let scanner = CodeScanController.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Label("QR Codes", systemImage: "qrcode.viewfinder")
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button("Scan Screen") { scanner.scanScreen() }
+                    .controlSize(.small)
+            }
+            HStack(spacing: 6) {
+                Button { CameraScanner.shared.open() } label: { Label("Camera", systemImage: "camera") }
+                Button { scanner.scanClipboard() } label: { Label("Copied Picture", systemImage: "doc.on.clipboard") }
+                Button { QRMaker.shared.open() } label: { Label("Make", systemImage: "qrcode") }
+            }
+            .controlSize(.small)
+            if scanner.recent.isEmpty {
+                Text("Press \(shortcut) to read the codes on your screen.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(scanner.recent) { result in
+                    Button {
+                        scanner.showRecent(result)
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: CodeText.symbol(of: result.content, symbology: result.code.symbology))
+                                .frame(width: 18)
+                                .foregroundStyle(.secondary)
+                            Text(verbatim: CodeText.summary(of: result)).lineLimit(1).truncationMode(.middle)
+                            Spacer()
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .font(.callout)
+                }
+                HStack {
+                    Text("Kept until EasyDock quits.").font(.caption).foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Clear") { scanner.clearRecent() }
+                        .buttonStyle(.borderless)
+                        .controlSize(.small)
+                }
+            }
+        }
+    }
+
+    private var shortcut: String {
+        (StatusBarController.shared.hotKeys?.hotKey(for: .scanCode) ?? HotKeyAction.scanCode.defaultHotKey).displayString
     }
 }
 

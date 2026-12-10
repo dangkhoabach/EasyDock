@@ -6,8 +6,9 @@ import os
 import UniformTypeIdentifiers
 
 /// Puts each screenshot macOS saves as a file on the clipboard too, so it
-/// can be pasted without looking for the file. macOS works as before: its
-/// thumbnail in the corner, and the file where the user wants it.
+/// can be pasted without looking for the file, and reads the codes in it,
+/// each as the user chose. macOS works as before: its thumbnail in the
+/// corner, and the file where the user wants it.
 ///
 /// While that thumbnail shows, macOS has not written the file yet and
 /// nothing else can read the picture. The copy follows the file: when the
@@ -17,9 +18,9 @@ final class ScreenshotCopier {
     static let shared = ScreenshotCopier()
 
     private var stream: FSEventStreamRef?
-    /// File numbers already copied: the folder reports a file again when it
+    /// File numbers already handled: the folder reports a file again when it
     /// is renamed or opened.
-    private var copied: Set<UInt64> = []
+    private var seen: Set<UInt64> = []
     private let log = Logger(subsystem: "com.dangkhoabach.easydock", category: "clipboard")
 
     private init() {}
@@ -29,10 +30,11 @@ final class ScreenshotCopier {
         track()
     }
 
-    /// Watches while the setting is on.
+    /// Watches while one of the settings is on.
     private func track() {
         withObservationTracking {
-            setWatching(SettingsViewModel.shared.settings.clipboardCopyScreenshots)
+            let settings = SettingsViewModel.shared.settings
+            setWatching(settings.clipboardCopyScreenshots || settings.codeScanScreenshots)
         } onChange: {
             Task { @MainActor in ScreenshotCopier.shared.track() }
         }
@@ -61,7 +63,7 @@ final class ScreenshotCopier {
         let callback: FSEventStreamCallback = { _, _, count, paths, _, _ in
             let list = unsafeBitCast(paths, to: NSArray.self) as? [String] ?? []
             // The stream delivers on the main queue.
-            MainActor.assumeIsolated { list.prefix(count).forEach(ScreenshotCopier.shared.copy) }
+            MainActor.assumeIsolated { list.prefix(count).forEach(ScreenshotCopier.shared.handle) }
         }
         guard let stream = FSEventStreamCreate(
             nil, callback, nil, [folder] as CFArray, FSEventStreamEventId(kFSEventStreamEventIdSinceNow), 0.2,
@@ -73,17 +75,21 @@ final class ScreenshotCopier {
         log.info("watching for screenshots")
     }
 
-    /// As PNG, like a screenshot macOS sends to the clipboard itself. A file
-    /// that can't be read yet is tried again at its next change.
-    private func copy(_ path: String) {
-        guard let number = ScreenshotFiles.newScreenshot(at: path), !copied.contains(number),
+    /// Copied as PNG, like a screenshot macOS sends to the clipboard itself.
+    /// A file that can't be read yet is tried again at its next change.
+    private func handle(_ path: String) {
+        guard let number = ScreenshotFiles.newScreenshot(at: path), !seen.contains(number),
               let data = FileManager.default.contents(atPath: path),
               let source = CGImageSourceCreateWithData(data as CFData, nil),
-              CGImageSourceGetStatus(source) == .statusComplete,
+              CGImageSourceGetStatus(source) == .statusComplete
+        else { return }
+        seen.insert(number)
+        let settings = SettingsViewModel.shared.settings
+        if settings.codeScanScreenshots { CodeScanController.shared.scanScreenshot(data) }
+        guard settings.clipboardCopyScreenshots,
               let png = CGImageSourceGetType(source) as String? == UTType.png.identifier
                   ? data : CGImageSourceCreateImageAtIndex(source, 0, nil).flatMap(PasteboardWatcher.pngData)
         else { return }
-        copied.insert(number)
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setData(png, forType: .png)

@@ -2,8 +2,8 @@ import EasyDockCore
 import SwiftUI
 
 /// The Tools tab: Always on Top, Color Picker with its palettes and the
-/// contrast check, Drop Zone, Extract, Keep Awake and the apps that keep the Mac
-/// awake, then the apps quit once unused.
+/// contrast check, QR codes, Drop Zone, Extract, Keep Awake and the apps that
+/// keep the Mac awake, then the apps quit once unused.
 struct ToolsView: View {
     @Bindable private var viewModel = SettingsViewModel.shared
     private let colorPicker = ColorPickerController.shared
@@ -41,6 +41,7 @@ struct ToolsView: View {
             colorPickerSection
             PalettesSection()
             ContrastSection()
+            CodeScanSection()
 
             Section {
                 Toggle("Shake a file while dragging it", isOn: $viewModel.settings.dropZoneShake)
@@ -133,6 +134,46 @@ struct ToolsView: View {
             }
         } header: {
             Text("Color Picker")
+        }
+    }
+}
+
+/// QR codes: the shortcut that reads the screen, the camera, making a code,
+/// and codes found in new screenshots.
+private struct CodeScanSection: View {
+    @Bindable private var viewModel = SettingsViewModel.shared
+    private let permissions = Permissions.shared
+
+    var body: some View {
+        Section {
+            if let hotKeys = StatusBarController.shared.hotKeys {
+                HotKeyRecorderView(title: "Scan a QR code on screen", action: .scanCode, manager: hotKeys)
+            }
+            Text("Reads every QR code and barcode on your displays at once. One code shows its result beside it; several get a number each to pick. When none is found, drag around a code to read it enlarged. Links never open by themselves, Wi-Fi codes can join the network, and bank transfer codes (VietQR) show the bank, account and amount to copy.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            if !permissions.screenRecording {
+                HStack {
+                    Label("Reading the screen needs the Screen Recording permission.", systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                    Spacer()
+                    Button("Allow…") { permissions.requestScreenRecording() }
+                }
+            }
+            HStack {
+                Button("Scan with Camera…") { CameraScanner.shared.open() }
+                Button("Make a QR Code…") { QRMaker.shared.open() }
+            }
+            Toggle("Find codes in new screenshots", isOn: $viewModel.settings.codeScanScreenshots)
+                .onChange(of: viewModel.settings.codeScanScreenshots) { _, isOn in
+                    // Asked when the user turns it on, so the prompt has a reason.
+                    if isOn { Task { await NotificationManager.shared.requestAuthorization() } }
+                }
+            Text("A notification says what a code in a screenshot holds; click it to see the result. Pictures and PDFs can be read from Finder's Services menu, the Drop Zone and the clipboard history. The last ten codes stay in the menu bar panel until EasyDock quits.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        } header: {
+            Text("QR Codes")
         }
     }
 }

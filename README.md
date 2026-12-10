@@ -65,6 +65,15 @@ them a click away in the menu bar.
   Shift to keep picking. The last 20 colors stay in the menu bar panel, with the ones you pin;
   named palettes copy as CSS variables, JSON, a SwiftUI extension or Tailwind 4, and a contrast
   check gives the WCAG ratio of a text color on a background.
+- **QR Scan.** ⌃⌥Q reads every QR code and barcode on your screens at once, small ones
+  included; with several you pick one by its number, and with none you drag around a code to read
+  it enlarged. Pictures and PDFs are read from Finder's right-click menu, the Drop Zone or the
+  clipboard history, and a camera window reads codes you hold up, from the Mac's camera or an
+  iPhone used as one. Links never open on their own and show a warning when they look wrong;
+  Wi-Fi codes join the network, bank transfer codes (VietQR) show the bank, account and amount,
+  and contacts, events, mail and places open in their apps. Codes in new screenshots can be
+  found as you take them, and any text can be made into a QR code. The last ten results stay in
+  the menu bar panel until EasyDock quits.
 - **Drop Zone.** A shelf above every window for files, pictures, links and text while you go to
   where they belong: shake a file as you drag it, drag it onto the notch, or press ⌃⌥Z. Drag the
   items out one by one or all at once.
@@ -121,8 +130,9 @@ macOS 14 Sonoma or later, Apple silicon or Intel.
 | Permission | Used for | Without it |
 | :--- | :--- | :--- |
 | Accessibility | Dock clicks, the window switcher, window snapping, pasting from the clipboard history, pinning a window | Those stay off; the rest works |
-| Screen Recording | Pictures of windows in the switcher, the copy of a pinned window | The switcher shows app icons instead, and windows can't be pinned |
-| Notifications | System alerts, the scheduled cleanup's report, an app removed with files left, memory running short | Asked when you turn one of them on, or the first time one of the last two happens |
+| Screen Recording | Pictures of windows in the switcher, the copy of a pinned window, reading QR codes on screen | The switcher shows app icons instead, windows can't be pinned, and codes are read only from pictures and the camera |
+| Camera | Reading a code you hold up, only while the Scan with Camera window is open | Asked the first time that window opens; the other ways of reading codes still work |
+| Notifications | System alerts, the scheduled cleanup's report, codes found in new screenshots, an app removed with files left, memory running short | Asked when you turn one of them on, or the first time one of the last two happens |
 | Administrator password | Removing what an app installed for every user, asked once per removal | Those files stay; the rest still goes |
 
 EasyDock is not sandboxed: reading other apps' windows, the Dock and the system's ⌘Tab setting
@@ -153,6 +163,9 @@ Download the latest version from
   can't be read.
 - Logs (`log stream --predicate 'subsystem == "com.dangkhoabach.easydock"'`) carry app
   identifiers and counts, never what was copied or a window's title.
+- QR codes are read on your Mac with Apple's frameworks. The screen and camera pictures are never
+  saved, and the last ten results live only in memory until EasyDock quits. Copying a Wi-Fi
+  password or a two-factor key keeps it out of the clipboard history.
 - A saved window layout keeps each window's title, to find the window again, in EasyDock's
   database on your Mac.
 

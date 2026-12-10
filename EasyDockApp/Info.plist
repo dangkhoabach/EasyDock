@@ -68,8 +68,10 @@
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>EasyDock asks Finder to empty the Trash when macOS keeps EasyDock from reading it.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>EasyDock reads a QR code you hold in front of the camera, only while its Scan with Camera window is open. Nothing is recorded or kept.</string>
 	<key>NSScreenCaptureUsageDescription</key>
-	<string>EasyDock takes small pictures of your windows for the window switcher. Nothing is recorded, stored on disk or sent anywhere.</string>
+	<string>EasyDock takes small pictures of your windows for the window switcher, and reads the QR codes on your screen when you ask. Nothing is recorded, stored on disk or sent anywhere.</string>
 	<key>NSServices</key>
 	<array>
 		<dict>
@@ -88,6 +90,24 @@
 			<array>
 				<string>public.image</string>
 				<string>public.movie</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Scan QR Code with EasyDock</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>scanCodes</string>
+			<key>NSPortName</key>
+			<string>EasyDock</string>
+			<key>NSRequiredContext</key>
+			<dict/>
+			<key>NSSendFileTypes</key>
+			<array>
+				<string>public.image</string>
+				<string>com.adobe.pdf</string>
 			</array>
 		</dict>
 		<dict>

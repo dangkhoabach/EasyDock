@@ -352,6 +352,14 @@ final class DropZoneController {
             if !archives.isEmpty {
                 add("Extract…") { ExtractController.shared.open(archives, fromShelf: true) }
             }
+            let pictures = items.compactMap { item -> URL? in
+                guard case .file(let path) = item else { return nil }
+                let url = URL(fileURLWithPath: path)
+                return CodeScanController.isReadableFile(url) ? url : nil
+            }
+            if !pictures.isEmpty {
+                add("Scan QR Code") { CodeScanController.shared.scan(files: pictures) }
+            }
             let files = items.compactMap { item -> URL? in
                 if case .file(let path) = item { URL(fileURLWithPath: path) } else { nil }
             }

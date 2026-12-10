@@ -84,10 +84,12 @@ on like the real app; the installed copy turns it off again within half a second
   generated `<App>.debug.dylib`, and the test host hung under Hardened Runtime.
 - `CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO` for Release: Xcode otherwise injects
   `get-task-allow` into Manual-signed builds.
-- Entitlements: `app-sandbox` false and `cs.disable-library-validation` true, nothing else.
+- Entitlements: `app-sandbox` false; `cs.disable-library-validation`, `automation.apple-events`
+  and `device.camera` true; nothing else.
   The sandbox would block reading other apps' windows, the Dock and the system's ⌘Tab setting.
   Library validation is lifted so that a build from source signed ad-hoc or self-signed can
-  still load Sparkle.
+  still load Sparkle. Apple events ask Finder to empty a Trash EasyDock can't read, and Hardened
+  Runtime gives the camera only to an app with `device.camera`, for Scan with Camera.
 - **Sparkle is pinned to an exact version** (`2.10.0`), and `Package.resolved` is committed.
   Bumping it is a deliberate edit that comes with reading Sparkle's release notes, and with
   updating `SPARKLE_VERSION` and `SPARKLE_SHA256` in `release.sh`.

@@ -92,6 +92,8 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
         }
 
         Task { @MainActor in
+            // A code found in a screenshot shows its result, not the window.
+            if let route, CodeScanController.shared.showResult(route: route) { return }
             WindowPresenter.showMainWindow()
             if let route {
                 NotificationManager.shared.onRouteSelected?(route)

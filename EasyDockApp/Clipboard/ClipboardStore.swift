@@ -121,6 +121,11 @@ final class ClipboardStore {
         reload()
     }
 
+    /// The picture of an image item, to read its codes.
+    func png(of item: ClipboardItem) -> Data? {
+        (try? repository?.content(of: item.id))?.png
+    }
+
     func togglePin(_ item: ClipboardItem) {
         try? repository?.setPinned(item.id, !item.isPinned)
         reload()

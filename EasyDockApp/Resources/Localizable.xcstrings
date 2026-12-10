@@ -262,6 +262,16 @@
         }
       }
     },
+    "%lld of %lld bytes": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld trên %lld byte"
+          }
+        }
+      }
+    },
     "%lld parts, %@ in all": {
       "localizations": {
         "vi": {
@@ -698,12 +708,42 @@
         }
       }
     },
+    "A hidden network: it doesn't announce its name, so joining may fail.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mạng ẩn: mạng không phát tên nên có thể kết nối không được."
+          }
+        }
+      }
+    },
     "A layout keeps where the windows of every open app are. Restoring it puts back the windows of the apps that are open, matched by title; apps that aren't open stay closed.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Bố cục ghi lại vị trí cửa sổ của mọi app đang mở. Khôi phục sẽ đặt lại cửa sổ của các app đang mở, khớp theo tiêu đề; app chưa mở thì vẫn đóng."
+          }
+        }
+      }
+    },
+    "A link or some text": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một liên kết hoặc đoạn chữ"
+          }
+        }
+      }
+    },
+    "A notification says what a code in a screenshot holds; click it to see the result. Pictures and PDFs can be read from Finder's Services menu, the Drop Zone and the clipboard history. The last ten codes stay in the menu bar panel until EasyDock quits.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một thông báo cho biết mã trong ảnh chụp màn hình chứa gì; bấm vào để xem kết quả. Ảnh và PDF có thể đọc từ menu Dịch vụ của Finder, Drop Zone và lịch sử bộ nhớ tạm. Mười mã gần nhất nằm trong bảng trên thanh menu đến khi thoát EasyDock."
           }
         }
       }
@@ -748,6 +788,16 @@
         }
       }
     },
+    "A shortened link: where it leads shows only once it opens.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liên kết rút gọn: chỉ khi mở mới biết nó dẫn đến đâu."
+          }
+        }
+      }
+    },
     "A snapped window dragged away gets its size back": {
       "localizations": {
         "vi": {
@@ -774,6 +824,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trợ năng (Accessibility)"
+          }
+        }
+      }
+    },
+    "Account": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tài khoản"
+          }
+        }
+      }
+    },
+    "Account Number": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Số tài khoản"
           }
         }
       }
@@ -818,6 +888,26 @@
         }
       }
     },
+    "Add to Calendar": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm vào Lịch"
+          }
+        }
+      }
+    },
+    "Add to Contacts": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm vào Danh bạ"
+          }
+        }
+      }
+    },
     "Add to Palette": {
       "localizations": {
         "vi": {
@@ -844,6 +934,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đã thêm từ hơn"
+          }
+        }
+      }
+    },
+    "Address": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Địa chỉ"
           }
         }
       }
@@ -948,6 +1048,16 @@
         }
       }
     },
+    "Amount": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Số tiền"
+          }
+        }
+      }
+    },
     "An app's data; which app is unknown": {
       "localizations": {
         "vi": {
@@ -974,6 +1084,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tệp RAR hoặc 7z đang được mở bằng app khác."
+          }
+        }
+      }
+    },
+    "Anyone with this key can make your sign-in codes. Add it to your authenticator app, then forget it.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ai có khóa này đều tạo được mã đăng nhập của bạn. Hãy thêm vào ứng dụng xác thực rồi bỏ đi."
           }
         }
       }
@@ -1186,6 +1306,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cân bằng"
+          }
+        }
+      }
+    },
+    "Bank": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngân hàng"
+          }
+        }
+      }
+    },
+    "Bank Transfer": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuyển khoản"
+          }
+        }
+      }
+    },
+    "Bank code %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mã ngân hàng %@"
           }
         }
       }
@@ -1444,12 +1594,42 @@
         }
       }
     },
+    "Call": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gọi"
+          }
+        }
+      }
+    },
+    "Camera": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera"
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Hủy"
+          }
+        }
+      }
+    },
+    "Card Number": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Số thẻ"
           }
         }
       }
@@ -1575,6 +1755,16 @@
         }
       }
     },
+    "City": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thành phố"
+          }
+        }
+      }
+    },
     "Clang's prebuilt modules, rebuilt by the next build": {
       "extractionState": "manual",
       "localizations": {
@@ -1656,6 +1846,16 @@
         }
       }
     },
+    "Clear": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa"
+          }
+        }
+      }
+    },
     "Clear Drop Zone": {
       "extractionState": "manual",
       "localizations": {
@@ -1693,6 +1893,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bấm icon trên Dock để thu nhỏ app đang mở"
+          }
+        }
+      }
+    },
+    "Click a code or press its number. Drag to read another area. Esc closes.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bấm vào một mã hoặc nhấn số của nó. Kéo để đọc vùng khác. Esc để đóng."
           }
         }
       }
@@ -1790,6 +2000,16 @@
         }
       }
     },
+    "Company": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Công ty"
+          }
+        }
+      }
+    },
     "Compiler module cache": {
       "extractionState": "manual",
       "localizations": {
@@ -1847,6 +2067,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tình trạng"
+          }
+        }
+      }
+    },
+    "Contact": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liên hệ"
           }
         }
       }
@@ -1912,12 +2142,42 @@
         }
       }
     },
+    "Coordinates": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tọa độ"
+          }
+        }
+      }
+    },
+    "Copied": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã chép"
+          }
+        }
+      }
+    },
     "Copied %@": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Đã copy %@"
+          }
+        }
+      }
+    },
+    "Copied Picture": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh đã chép"
           }
         }
       }
@@ -1959,6 +2219,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copy dạng"
+          }
+        }
+      }
+    },
+    "Copy Image": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chép ảnh"
           }
         }
       }
@@ -2040,6 +2310,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không quét được"
+          }
+        }
+      }
+    },
+    "Couldn't join: %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không kết nối được: %@"
           }
         }
       }
@@ -2544,6 +2824,16 @@
         }
       }
     },
+    "EasyDock isn't allowed to use the camera.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EasyDock chưa được phép dùng camera."
+          }
+        }
+      }
+    },
     "EasyDock lists the app and what it left in your Library (settings, caches, saved state), and moves the ones you keep ticked to the Trash.": {
       "extractionState": "stale",
       "localizations": {
@@ -2582,6 +2872,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "EasyDock đang mở tệp RAR, 7z và các tệp nén khác."
+          }
+        }
+      }
+    },
+    "Email": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email"
+          }
+        }
+      }
+    },
+    "Event": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sự kiện"
           }
         }
       }
@@ -2807,6 +3117,16 @@
         }
       }
     },
+    "Find codes in new screenshots": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm mã trong ảnh chụp màn hình mới"
+          }
+        }
+      }
+    },
     "Finder didn't empty the Trash. Allow EasyDock to control Finder in System Settings › Privacy & Security › Automation.": {
       "extractionState": "manual",
       "localizations": {
@@ -2993,6 +3313,16 @@
         }
       }
     },
+    "Goes to a bare IP address, not a named site.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dẫn đến một địa chỉ IP trần, không phải trang có tên."
+          }
+        }
+      }
+    },
     "Gradle cache": {
       "extractionState": "manual",
       "localizations": {
@@ -3131,6 +3461,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Giữ Shift khi bấm để lấy nhiều màu liên tiếp"
+          }
+        }
+      }
+    },
+    "Hold the code 20 to 40 cm from the camera. An iPhone used as a camera reads small printed codes best.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đặt mã cách camera 20 đến 40 cm. Dùng iPhone làm camera sẽ đọc mã in nhỏ tốt nhất."
           }
         }
       }
@@ -3308,6 +3648,26 @@
         }
       }
     },
+    "Join Network": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kết nối mạng"
+          }
+        }
+      }
+    },
+    "Joined %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã kết nối %@"
+          }
+        }
+      }
+    },
     "Junk Files": {
       "extractionState": "manual",
       "localizations": {
@@ -3375,6 +3735,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gom các màu của một thương hiệu hay một dự án vào một chỗ, rồi copy cả bảng dưới dạng biến CSS, JSON, SwiftUI hoặc Tailwind. Chuột phải vào một màu trên panel menu bar để thêm vào bảng màu."
+          }
+        }
+      }
+    },
+    "Kept until EasyDock quits.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ đến khi thoát EasyDock."
+          }
+        }
+      }
+    },
+    "Key": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khóa"
           }
         }
       }
@@ -3634,6 +4014,16 @@
         }
       }
     },
+    "Link": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liên kết"
+          }
+        }
+      }
+    },
     "Loading": {
       "localizations": {
         "vi": {
@@ -3749,6 +4139,16 @@
         }
       }
     },
+    "Make": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạo"
+          }
+        }
+      }
+    },
     "Make Larger": {
       "localizations": {
         "vi": {
@@ -3765,6 +4165,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nhỏ hơn"
+          }
+        }
+      }
+    },
+    "Make a QR Code": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạo mã QR"
+          }
+        }
+      }
+    },
+    "Make a QR Code…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạo mã QR…"
           }
         }
       }
@@ -3835,6 +4255,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Biểu tượng trên thanh menu"
+          }
+        }
+      }
+    },
+    "Message": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nội dung"
           }
         }
       }
@@ -4190,6 +4620,56 @@
         }
       }
     },
+    "No camera found. Connect one, or bring your iPhone near to use it as a camera.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tìm thấy camera. Hãy cắm một camera, hoặc đưa iPhone lại gần để dùng làm camera."
+          }
+        }
+      }
+    },
+    "No code found in %@.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tìm thấy mã nào trong %@."
+          }
+        }
+      }
+    },
+    "No code found in this picture.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tìm thấy mã nào trong ảnh này."
+          }
+        }
+      }
+    },
+    "No code found on screen. Drag around a code to read it, or press Esc.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tìm thấy mã trên màn hình. Kéo quanh một mã để đọc, hoặc nhấn Esc."
+          }
+        }
+      }
+    },
+    "No code in that area. Drag around the whole code, or press Esc.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vùng đó không có mã. Kéo quanh toàn bộ mã, hoặc nhấn Esc."
+          }
+        }
+      }
+    },
     "No data": {
       "localizations": {
         "vi": {
@@ -4320,6 +4800,16 @@
         }
       }
     },
+    "Not encrypted (http): what you send can be read on the way.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không mã hóa (http): dữ liệu bạn gửi có thể bị đọc trên đường truyền."
+          }
+        }
+      }
+    },
     "Not fully cleared: %@.": {
       "localizations": {
         "vi": {
@@ -4427,6 +4917,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gói NuGet"
+          }
+        }
+      }
+    },
+    "Number": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Số"
           }
         }
       }
@@ -4623,6 +5123,16 @@
         }
       }
     },
+    "Open Privacy Settings": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở cài đặt Quyền riêng tư"
+          }
+        }
+      }
+    },
     "Open Settings › Permissions": {
       "localizations": {
         "vi": {
@@ -4649,6 +5159,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mở bằng EasyDock"
+          }
+        }
+      }
+    },
+    "Open in Maps": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở trong Bản đồ"
           }
         }
       }
@@ -4731,6 +5251,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "PID"
+          }
+        }
+      }
+    },
+    "Paid To": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Người nhận"
           }
         }
       }
@@ -4827,6 +5357,36 @@
         }
       }
     },
+    "Paused after a minute without a code, to save power.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã tạm dừng sau một phút không thấy mã, để tiết kiệm pin."
+          }
+        }
+      }
+    },
+    "Pay by scanning this code with your banking or wallet app.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thanh toán bằng cách quét mã này trong ứng dụng ngân hàng hoặc ví."
+          }
+        }
+      }
+    },
+    "Payment": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thanh toán"
+          }
+        }
+      }
+    },
     "Per-core usage": {
       "localizations": {
         "vi": {
@@ -4874,6 +5434,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cần cấp quyền"
+          }
+        }
+      }
+    },
+    "Phone": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điện thoại"
+          }
+        }
+      }
+    },
+    "Phone Number": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Số điện thoại"
           }
         }
       }
@@ -4990,12 +5570,32 @@
         }
       }
     },
+    "Place": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Địa điểm"
+          }
+        }
+      }
+    },
     "Press %@ to keep the window you're using above the others.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Bấm %@ để giữ cửa sổ đang dùng nằm trên các cửa sổ khác."
+          }
+        }
+      }
+    },
+    "Press %@ to read the codes on your screen.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhấn %@ để đọc các mã trên màn hình."
           }
         }
       }
@@ -5066,6 +5666,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đặt cửa sổ đang dùng vào nửa, 1/4, 1/3 hay 1/6 màn hình của nó, phóng đầy hay gần đầy màn hình, căn giữa, hoặc chuyển sang màn hình khác. Khôi phục đưa cửa sổ về như trước khi EasyDock dời nó."
+          }
+        }
+      }
+    },
+    "QR Code": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mã QR"
+          }
+        }
+      }
+    },
+    "QR Codes": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mã QR"
           }
         }
       }
@@ -5221,6 +5841,36 @@
         }
       }
     },
+    "Reading the screen needs the Screen Recording permission.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đọc màn hình cần quyền Ghi màn hình."
+          }
+        }
+      }
+    },
+    "Reading…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang đọc…"
+          }
+        }
+      }
+    },
+    "Reads every QR code and barcode on your displays at once. One code shows its result beside it; several get a number each to pick. When none is found, drag around a code to read it enlarged. Links never open by themselves, Wi-Fi codes can join the network, and bank transfer codes (VietQR) show the bank, account and amount to copy.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đọc cùng lúc mọi mã QR và mã vạch trên các màn hình. Một mã thì hiện kết quả ngay cạnh mã; nhiều mã thì mỗi mã có một số để chọn. Khi không thấy mã nào, kéo quanh một mã để đọc phóng to. Liên kết không bao giờ tự mở, mã Wi-Fi có thể kết nối mạng, và mã chuyển khoản (VietQR) hiện ngân hàng, số tài khoản và số tiền để chép."
+          }
+        }
+      }
+    },
     "Reclaimable space": {
       "localizations": {
         "vi": {
@@ -5372,6 +6022,16 @@
         }
       }
     },
+    "Resume": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiếp tục"
+          }
+        }
+      }
+    },
     "Review what %@ left": {
       "localizations": {
         "vi": {
@@ -5512,12 +6172,82 @@
         }
       }
     },
+    "Save…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lưu…"
+          }
+        }
+      }
+    },
     "Scan": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Quét"
+          }
+        }
+      }
+    },
+    "Scan Again": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quét lại"
+          }
+        }
+      }
+    },
+    "Scan QR Code": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quét mã QR"
+          }
+        }
+      }
+    },
+    "Scan Screen": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quét màn hình"
+          }
+        }
+      }
+    },
+    "Scan a QR code on screen": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quét mã QR trên màn hình"
+          }
+        }
+      }
+    },
+    "Scan with Camera": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quét bằng camera"
+          }
+        }
+      }
+    },
+    "Scan with Camera…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quét bằng camera…"
           }
         }
       }
@@ -5582,6 +6312,16 @@
         }
       }
     },
+    "Security": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bảo mật"
+          }
+        }
+      }
+    },
     "Select All": {
       "localizations": {
         "vi": {
@@ -5602,12 +6342,32 @@
         }
       }
     },
+    "Send Message": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gửi tin nhắn"
+          }
+        }
+      }
+    },
     "Serious": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Cao"
+          }
+        }
+      }
+    },
+    "Service": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dịch vụ"
           }
         }
       }
@@ -6022,6 +6782,16 @@
         }
       }
     },
+    "Subject": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiêu đề"
+          }
+        }
+      }
+    },
     "Swap": {
       "localizations": {
         "vi": {
@@ -6190,12 +6960,32 @@
         }
       }
     },
+    "Text": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Văn bản"
+          }
+        }
+      }
+    },
     "Text Color": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Màu chữ"
+          }
+        }
+      }
+    },
+    "Text Message": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tin nhắn"
           }
         }
       }
@@ -6310,6 +7100,16 @@
         }
       }
     },
+    "The clipboard holds no picture.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ tạm không có ảnh nào."
+          }
+        }
+      }
+    },
     "The color under the pointer is converted to sRGB, the color space of the web and of most code, so the value matches what the screen shows. Hold Shift as you click to keep picking, one color after another. Esc cancels.": {
       "localizations": {
         "vi": {
@@ -6366,6 +7166,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bản phản chiếu cần quyền Ghi màn hình."
+          }
+        }
+      }
+    },
+    "The name uses letters of another alphabet and may imitate a well-known site.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tên dùng chữ của bảng chữ cái khác và có thể giả mạo một trang nổi tiếng."
+          }
+        }
+      }
+    },
+    "The part before @ is not the site: this link goes to %@.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phần trước @ không phải là trang web: liên kết này dẫn đến %@."
           }
         }
       }
@@ -6500,12 +7320,32 @@
         }
       }
     },
+    "This Mac has no Wi-Fi.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy Mac này không có Wi-Fi."
+          }
+        }
+      }
+    },
     "This archive needs a password.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Tệp nén này cần mật khẩu."
+          }
+        }
+      }
+    },
+    "This code's checksum doesn't match: it may have been cut or changed. Check the details before you pay.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mã kiểm tra của mã này không khớp: mã có thể bị cắt hoặc bị sửa. Hãy kiểm tra thông tin trước khi thanh toán."
           }
         }
       }
@@ -6557,6 +7397,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thời gian"
+          }
+        }
+      }
+    },
+    "Title": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiêu đề"
+          }
+        }
+      }
+    },
+    "To": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đến"
+          }
+        }
+      }
+    },
+    "Too long for a QR code.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quá dài cho một mã QR."
           }
         }
       }
@@ -6672,6 +7542,16 @@
         }
       }
     },
+    "Try Again": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thử lại"
+          }
+        }
+      }
+    },
     "Turn Keep Awake on or off": {
       "localizations": {
         "vi": {
@@ -6699,6 +7579,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đã tắt"
+          }
+        }
+      }
+    },
+    "Two-Factor Key": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khóa xác thực hai bước"
+          }
+        }
+      }
+    },
+    "Two-factor key: %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khóa xác thực hai bước: %@"
+          }
+        }
+      }
+    },
+    "Type or paste what the code should hold.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gõ hoặc dán nội dung cần đưa vào mã."
           }
         }
       }
@@ -6915,6 +7825,16 @@
         }
       }
     },
+    "When": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thời gian"
+          }
+        }
+      }
+    },
     "When one of these apps hasn't been the app in front for its set time, EasyDock quits it the normal way, as the Dock does: an app with unsaved work asks you first, and EasyDock never forces it. The app in front is never quit.": {
       "localizations": {
         "vi": {
@@ -6925,12 +7845,42 @@
         }
       }
     },
+    "Where": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Địa điểm"
+          }
+        }
+      }
+    },
     "While one of these apps is open, the Mac stays awake, with or without a session.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Khi một trong các app này đang mở, máy được giữ thức, dù có phiên hay không."
+          }
+        }
+      }
+    },
+    "Wi-Fi Network": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mạng Wi-Fi"
+          }
+        }
+      }
+    },
+    "Wi-Fi: %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi: %@"
           }
         }
       }
@@ -7025,6 +7975,16 @@
         }
       }
     },
+    "Write Email": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viết email"
+          }
+        }
+      }
+    },
     "X": {
       "localizations": {
         "vi": {
@@ -7106,6 +8066,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Máy Mac đang thiếu bộ nhớ"
+          }
+        }
+      }
+    },
+    "Your screenshot has %lld codes": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh chụp màn hình có %lld mã"
+          }
+        }
+      }
+    },
+    "Your screenshot has a code": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh chụp màn hình có một mã"
           }
         }
       }
