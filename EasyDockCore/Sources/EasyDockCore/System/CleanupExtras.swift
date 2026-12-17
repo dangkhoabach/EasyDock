@@ -224,6 +224,85 @@ public enum DeveloperCleanup {
         let size = line[range.upperBound...].split(separator: " ").first.map(String.init)
         return size?.isEmpty == false ? size : nil
     }
+
+    /// A simulator runtime Xcode downloaded: several gigabytes each, and
+    /// kept until someone deletes it.
+    public struct SimulatorRuntime: Sendable, Equatable, Identifiable {
+        /// What `simctl runtime delete` takes.
+        public var id: String
+        /// "iOS 27.0".
+        public var name: String
+        public var build: String
+        public var bytes: Int64
+        /// The simulators made for it, which can't start once it is gone.
+        public var simulators: Int
+        /// One of them is running: the runtime is in use.
+        public var hasBootedSimulator: Bool
+
+        public init(id: String, name: String, build: String, bytes: Int64, simulators: Int = 0, hasBootedSimulator: Bool = false) {
+            self.id = id
+            self.name = name
+            self.build = build
+            self.bytes = bytes
+            self.simulators = simulators
+            self.hasBootedSimulator = hasBootedSimulator
+        }
+    }
+
+    private static let platformNames = [
+        "com.apple.platform.iphonesimulator": "iOS", "com.apple.platform.appletvsimulator": "tvOS",
+        "com.apple.platform.watchsimulator": "watchOS", "com.apple.platform.xrsimulator": "visionOS",
+    ]
+
+    /// The runtimes in `xcrun simctl runtime list -j` that can be deleted,
+    /// largest first: not the ones that came inside Xcode, and not one
+    /// already on its way out. `devices` is `simctl list devices --json`,
+    /// for the simulators each runtime has. Nil when the output isn't what
+    /// `simctl` writes.
+    public static func simulatorRuntimes(fromJSON data: Data, devices: Data? = nil) -> [SimulatorRuntime]? {
+        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: [String: Any]] else { return nil }
+        let byRuntime = devices.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+            .flatMap { $0["devices"] as? [String: [[String: Any]]] } ?? [:]
+        return object.values.compactMap { runtime -> SimulatorRuntime? in
+            guard runtime["deletable"] as? Bool == true, runtime["state"] as? String != "Deleting",
+                  let id = runtime["identifier"] as? String, !id.isEmpty
+            else { return nil }
+            let version = runtime["version"] as? String ?? ""
+            let bundle = (runtime["runtimeBundlePath"] as? String).map { (($0 as NSString).lastPathComponent as NSString).deletingPathExtension }
+            let platform = (runtime["platformIdentifier"] as? String).flatMap { platformNames[$0] }
+            let name = bundle.flatMap { $0.isEmpty ? nil : $0 } ?? [platform ?? "Simulator", version].filter { !$0.isEmpty }.joined(separator: " ")
+            let made = (runtime["runtimeIdentifier"] as? String).flatMap { byRuntime[$0] } ?? []
+            return SimulatorRuntime(
+                id: id, name: name, build: runtime["build"] as? String ?? "",
+                bytes: (runtime["sizeBytes"] as? NSNumber)?.int64Value ?? 0,
+                simulators: made.count,
+                hasBootedSimulator: made.contains { $0["state"] as? String == "Booted" }
+            )
+        }
+        .sorted { ($0.bytes, $1.name) > ($1.bytes, $0.name) }
+    }
+
+    /// What Docker says its build cache would give back, from
+    /// `docker system df --format json` (an object a line, or a list of
+    /// them): "3.4GB". Nil when there is nothing to give back or the
+    /// output isn't Docker's.
+    public static func dockerBuildCacheReclaimable(fromSystemDF output: String) -> String? {
+        let data = Data(output.utf8)
+        let rows: [[String: Any]]
+        if let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] {
+            rows = list
+        } else {
+            rows = output.split(whereSeparator: \.isNewline).compactMap {
+                try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: Any]
+            }
+        }
+        guard let cache = rows.first(where: { ($0["Type"] as? String)?.lowercased() == "build cache" }),
+              // "3.4GB", or "1.2GB (35%)" on the rows that give a share.
+              let size = (cache["Reclaimable"] as? String)?.split(separator: " ").first.map(String.init),
+              let first = size.first, first.isNumber, Double(size.prefix { $0.isNumber || $0 == "." }) ?? 0 > 0
+        else { return nil }
+        return size
+    }
 }
 
 /// Files in Downloads that have sat there unopened for a while. Only ever

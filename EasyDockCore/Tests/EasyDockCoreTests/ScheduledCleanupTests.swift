@@ -287,6 +287,13 @@ import Testing
         #expect(run.bytes == 3_000_000)
         #expect(run.locations == 2)
         #expect(run.skipped == ["DerivedData"])
+
+        // And in the history, with every clean done by hand.
+        let logged = try #require(try CleanupHistory(dbQueue: state.dbQueue).runs().first)
+        #expect(logged.kind == .scheduled)
+        #expect(logged.bytes == 3_000_000)
+        #expect(logged.items == [Self.cache.name, Self.derivedData.name])
+        #expect(logged.left == ["DerivedData"])
     }
 
     /// A host that never wired up a runner must behave as if the feature does

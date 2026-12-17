@@ -22,6 +22,17 @@ final class CleanupViewModel {
     /// running, which is what the row's placeholder keys off.
     var junkSizes: [String: Int64] = [:]
     var junkSelection: Set<String> = []
+    /// What each location is made of, largest first: a cache folder each,
+    /// which can be picked without the rest.
+    var junkItems: [String: [JunkCleanerService.Item]] = [:]
+    /// The entries picked by themselves (`Item.id`); a ticked location
+    /// takes all of its own without their being here.
+    private(set) var junkItemSelection: Set<String> = []
+    /// The locations opened to show their entries, by path. Kept here so
+    /// they stay open when the pane is left and come back to.
+    var expandedJunk: Set<String> = []
+    /// The installed app an entry is named after, by `Item.id`.
+    private(set) var junkItemApps: [String: AppFootprint] = [:]
     var isMeasuring = false
     /// One clean at a time: a second confirmed run would empty caches the
     /// first one had just moved to the Trash.
@@ -38,6 +49,68 @@ final class CleanupViewModel {
     var selectedJunkBytes: Int64 {
         JunkTarget.withoutNested(junkTargets.filter { junkSelection.contains($0.path) })
             .reduce(0) { $0 + (junkSizes[$1.path] ?? 0) }
+            + pickedJunkItems.reduce(0) { $0 + $1.bytes }
+    }
+
+    /// The entries picked by themselves that no ticked location already
+    /// takes: a ticked location takes everything below it but the
+    /// downloads directly inside, which go only when picked.
+    private var pickedJunkItems: [JunkCleanerService.Item] {
+        junkTargets.flatMap { target in
+            (junkItems[target.path] ?? []).filter { item in
+                junkItemSelection.contains(item.id) && !junkSelection.contains { path in
+                    item.id == path || (item.id.hasPrefix(path + "/") && !(item.needsReview && path == target.path))
+                }
+            }
+        }
+    }
+
+    var hasJunkSelection: Bool { !junkSelection.isEmpty || !junkItemSelection.isEmpty }
+
+    /// An entry a clean would leave now: an open app's, or a build cache
+    /// in use. It can't be ticked.
+    nonisolated static func isLeftAlone(_ item: JunkCleanerService.Item) -> Bool {
+        item.openApp != nil || item.isBuilding
+    }
+
+    func isSelected(_ item: JunkCleanerService.Item, in target: JunkTarget) -> Bool {
+        guard !Self.isLeftAlone(item) else { return false }
+        return junkItemSelection.contains(item.id) || (!item.needsReview && junkSelection.contains(target.path))
+    }
+
+    /// Ticking a location takes all of it, so its entries need no tick of
+    /// their own; unticking one entry of a ticked location leaves the
+    /// others picked one by one.
+    func select(_ isOn: Bool, items: [JunkCleanerService.Item], in target: JunkTarget) {
+        let ids = items.filter { !Self.isLeftAlone($0) }.map(\.id)
+        if isOn {
+            junkItemSelection.formUnion(ids)
+            return
+        }
+        // A download was never ticked by its location, so unticking one leaves the location ticked.
+        if items.contains(where: { !$0.needsReview }), junkSelection.remove(target.path) != nil {
+            junkItemSelection.formUnion((junkItems[target.path] ?? []).filter { !$0.needsReview && !Self.isLeftAlone($0) }.map(\.id))
+        }
+        junkItemSelection.subtract(ids)
+    }
+
+    func clearJunkItemSelection() {
+        junkItemSelection.removeAll()
+    }
+
+    func select(_ isOn: Bool, target: JunkTarget) {
+        if isOn {
+            junkSelection.insert(target.path)
+            junkItemSelection.subtract((junkItems[target.path] ?? []).filter { !$0.needsReview }.map(\.id))
+        } else {
+            junkSelection.remove(target.path)
+        }
+    }
+
+    /// The name of an entry: its app's when it is named after an installed
+    /// app, otherwise its own.
+    func title(of item: JunkCleanerService.Item, in target: JunkTarget) -> String {
+        junkItemApps[item.id]?.name ?? JunkInUse.title(of: item.name, inTargetAt: target.path)
     }
 
     func loadTargets() async {
@@ -59,8 +132,28 @@ final class CleanupViewModel {
             // Unreadable, the walk finds nothing: no size is better than "0 KB".
             if measurement.path == trash && !trashIsReadable { continue }
             junkSizes[measurement.path] = measurement.bytes
+            junkItems[measurement.path] = measurement.items.sorted { ($0.bytes, $1.id) > ($1.bytes, $0.id) }
         }
+        // What is gone, or can't go now, is no longer picked.
+        let pickable = junkItems.values.joined().filter { !Self.isLeftAlone($0) }.map(\.id)
+        junkItemSelection.formIntersection(pickable)
+        await nameJunkItems()
         isMeasuring = false
+    }
+
+    /// The Applications folders are read once: which app a cache folder
+    /// is named after doesn't change while the window is open.
+    private var installedFootprints: [AppFootprint]?
+
+    private func nameJunkItems() async {
+        if installedFootprints == nil { installedFootprints = await uninstaller.installedFootprints() }
+        let apps = installedFootprints ?? []
+        let entries = junkTargets.filter { $0.mode != .item }.flatMap { junkItems[$0.path] ?? [] }.map(\.id)
+        junkItemApps = await Task.detached(priority: .utility) {
+            Dictionary(entries.compactMap { id in
+                JunkInUse.app(of: (id as NSString).lastPathComponent, among: apps).map { (id, $0) }
+            }, uniquingKeysWith: { first, _ in first })
+        }.value
     }
 
     private var trashPath: String? { junkTargets.first(where: \.deletesPermanently)?.path }
@@ -68,18 +161,22 @@ final class CleanupViewModel {
     /// Called only after the view's confirmation dialog is accepted.
     func cleanSelected() async {
         var paths = junkSelection
-        guard !paths.isEmpty, !isCleaning else { return }
+        let picked = pickedJunkItems
+        guard hasJunkSelection, !isCleaning else { return }
         isCleaning = true
         defer { isCleaning = false }
+        let pickedTitles = junkTargets.flatMap { target in
+            picked.filter { ($0.id as NSString).deletingLastPathComponent == target.path }.map { title(of: $0, in: target) }
+        }
         let emptiesTheTrash = trashPath.map(paths.contains) ?? false
         // EasyDock can't empty a Trash it can't read; Finder can.
         let finderOnly = emptiesTheTrash && !trashIsReadable
         if finderOnly, let trashPath { paths.remove(trashPath) }
 
         // The Trash is emptied after the rest, so what they moved there goes too.
-        let result = paths.isEmpty
+        let result = paths.isEmpty && picked.isEmpty
             ? JunkCleanerService.CleanResult(freedBytes: 0, skipped: [])
-            : await cleaner.clean(paths: paths)
+            : await cleaner.clean(paths: paths, items: Set(picked.map(\.id)))
         var freed = result.freedBytes
         var skipped = result.skipped
         // iCloud Drive's Trash, and what EasyDock couldn't delete, such as
@@ -94,12 +191,13 @@ final class CleanupViewModel {
             }
         }
         junkSelection.removeAll()
+        junkItemSelection.removeAll()
 
         let finderMessage = finderOutcome.map {
             $0 ? String(localized: "Finder emptied the Trash.", bundle: AppLocale.bundle)
                : String(localized: "Finder didn't empty the Trash. Allow EasyDock to control Finder in System Settings › Privacy & Security › Automation.", bundle: AppLocale.bundle)
         }
-        if finderOnly && paths.isEmpty {
+        if finderOnly && paths.isEmpty && picked.isEmpty {
             statusMessage = finderMessage
             await measureJunk()
             return
@@ -131,6 +229,9 @@ final class CleanupViewModel {
             message += " " + finderMessage
         }
         statusMessage = message
+        log(.junk, bytes: freed,
+            items: JunkTarget.withoutNested(junkTargets.filter { paths.contains($0.path) }).map(\.name) + pickedTitles,
+            left: skipped + result.inUse + result.building)
 
         await measureJunk()
         await refreshMovedToTrash()
@@ -144,6 +245,34 @@ final class CleanupViewModel {
         await refreshMovedToTrash()
         guard let trash = trashPath, trashIsReadable else { return }
         junkSizes[trash] = await Task.detached(priority: .utility) { JunkCleanerService.trashSize() }.value
+    }
+
+    // MARK: - History
+
+    private let history = AppDatabase.shared.map { CleanupHistory(dbQueue: $0.dbQueue) }
+    /// Newest first; loaded when the history is opened.
+    private(set) var historyRuns: [CleanupHistory.Run] = []
+
+    func loadHistory() {
+        historyRuns = (try? history?.runs()) ?? []
+    }
+
+    private func log(_ kind: CleanupHistory.Run.Kind, bytes: Int64, items: [String], left: [String] = []) {
+        try? history?.record(.init(kind: kind, bytes: bytes, items: Self.listed(items), left: Self.listed(left)))
+    }
+
+    /// For a tab with a model of its own: what it moved to the Trash is
+    /// told, kept in the history, and the Trash is measured again.
+    func report(_ message: String, kind: CleanupHistory.Run.Kind, bytes: Int64, items: [String], left: [String]) async {
+        statusMessage = message
+        log(kind, bytes: bytes, items: items, left: left)
+        await remeasureTrash()
+    }
+
+    /// The first names and how many more there are: a clean of three
+    /// hundred files is one line to read, not three hundred.
+    nonisolated static func listed(_ names: [String], limit: Int = 12) -> [String] {
+        names.count > limit ? names.prefix(limit) + ["+\(names.count - limit)"] : names
     }
 
     // MARK: - What EasyDock moved to the Trash
@@ -172,6 +301,7 @@ final class CleanupViewModel {
             return result.freed
         }.value
         statusMessage = String(localized: "Deleted \(Self.formatBytes(freed)) for good.", bundle: AppLocale.bundle)
+        log(.deleted, bytes: freed, items: [])
         isDeletingMoved = false
         await remeasureTrash()
     }
@@ -188,6 +318,190 @@ final class CleanupViewModel {
 
     var scanResults: [LargeFileEntry] = []
     var fileSelection: Set<String> = []
+    /// Nil shows every kind.
+    var kindFilter: FileKind? {
+        didSet { fileSelection.formIntersection(visibleScanResults.map(\.path)) }
+    }
+
+    /// The results of the chosen kind.
+    var visibleScanResults: [LargeFileEntry] {
+        guard let kindFilter else { return scanResults }
+        return scanResults.filter { $0.kind == kindFilter }
+    }
+
+    var visibleScanBytes: Int64 {
+        kindFilter == nil ? matchedBytes : visibleScanResults.reduce(0) { $0 + $1.sizeBytes }
+    }
+
+    // MARK: - Duplicates
+
+    enum LargeFilesMode: String, CaseIterable, Identifiable {
+        case largest = "Largest"
+        case duplicates = "Duplicates"
+        case heavy = "VMs and Models"
+        var id: Self { self }
+    }
+
+    // MARK: - Virtual machines and models
+
+    struct HeavyRow: Identifiable, Sendable {
+        var id: String { item.id }
+        let item: HeavyItems.Item
+        /// What removing it gives back: for an Ollama model, without the
+        /// files other models use too.
+        let bytes: Int64
+    }
+
+    var heavyRows: [HeavyRow] = []
+    /// Nothing is picked for the user.
+    var heavySelection: Set<String> = []
+    var hasScannedHeavy = false
+
+    var selectedHeavyBytes: Int64 {
+        heavyRows.filter { heavySelection.contains($0.id) }.reduce(0) { $0 + $1.bytes }
+    }
+
+    private static func openAppIdentifiers() -> Set<String> {
+        Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
+    }
+
+    func startHeavyScan() {
+        cancelScan()
+        heavyRows = []
+        heavySelection = []
+        scanErrorMessage = nil
+        scannedFiles = 0
+        isScanning = true
+        let running = Self.openAppIdentifiers(), home = NSHomeDirectory()
+        scanTask = Task { [weak self] in
+            let rows = await Task.detached(priority: .utility) {
+                HeavyItems.all(homeDirectory: home, running: running)
+                    .map { item in HeavyRow(item: item, bytes: item.paths.reduce(0) { $0 + JunkCleanerService.itemSize(at: $1) }) }
+                    .sorted { ($0.bytes, $1.item.name) > ($1.bytes, $0.item.name) }
+            }.value
+            guard !Task.isCancelled, let self else { return }
+            self.heavyRows = rows
+            self.isScanning = false
+            self.hasScannedHeavy = true
+        }
+    }
+
+    /// Called only after the view's confirmation dialog is accepted. A
+    /// machine whose app was opened since the scan stays.
+    func trashSelectedHeavy() async {
+        let rows = heavyRows.filter { heavySelection.contains($0.id) }
+        guard !rows.isEmpty else { return }
+        let running = Self.openAppIdentifiers()
+        let result = await Task.detached(priority: .userInitiated) { () -> (freed: Int64, moved: Set<String>, left: [String]) in
+            var freed: Int64 = 0, moved: Set<String> = [], left: [String] = []
+            for row in rows {
+                if let app = row.item.bundleID, running.contains(app) {
+                    left.append(row.item.name)
+                    continue
+                }
+                // The first path is the item itself; the rest only matter with it.
+                var isGone = true
+                for (index, path) in row.item.paths.enumerated() {
+                    do {
+                        try FileManager.default.trashItem(at: URL(fileURLWithPath: path), resultingItemURL: nil)
+                    } catch {
+                        if index == 0 { isGone = false; break }
+                    }
+                }
+                if isGone {
+                    freed += row.bytes
+                    moved.insert(row.id)
+                } else {
+                    left.append(row.item.name)
+                }
+            }
+            return (freed, moved, left)
+        }.value
+        log(.files, bytes: result.freed, items: rows.filter { result.moved.contains($0.id) }.map(\.item.name), left: result.left)
+        heavyRows.removeAll { result.moved.contains($0.id) }
+        heavySelection.removeAll()
+        statusMessage = result.left.isEmpty
+            ? String(localized: "Moved \(Self.formatBytes(result.freed)) to the Trash.", bundle: AppLocale.bundle)
+            : String(localized: "Moved \(Self.formatBytes(result.freed)) to the Trash. Could not move: \(result.left.prefix(3).joined(separator: ", "))", bundle: AppLocale.bundle)
+        await remeasureTrash()
+    }
+
+    var largeFilesMode: LargeFilesMode = .largest
+    var duplicateGroups: [DuplicateFinder.Group] = []
+    /// The copies picked, by path. Nothing is picked for the user.
+    var duplicateSelection: Set<String> = []
+    var hasScannedDuplicates = false
+
+    var selectedDuplicateBytes: Int64 {
+        duplicateGroups.flatMap(\.files).filter { duplicateSelection.contains($0.path) }.reduce(0) { $0 + $1.allocated }
+    }
+
+    var reclaimableDuplicateBytes: Int64 { duplicateGroups.reduce(0) { $0 + $1.reclaimableBytes } }
+
+    /// The sets of which every copy is picked: moving them leaves none.
+    var setsLosingEveryCopy: Int {
+        duplicateGroups.filter { group in group.files.allSatisfy { duplicateSelection.contains($0.path) } }.count
+    }
+
+    /// Picks every copy but the oldest, the one most likely to be the
+    /// original: in one set, or in all of them.
+    func selectAllButOldest(in group: DuplicateFinder.Group? = nil) {
+        for group in group.map({ [$0] }) ?? duplicateGroups {
+            duplicateSelection.subtract(group.files.prefix(1).map(\.path))
+            duplicateSelection.formUnion(group.files.dropFirst().map(\.path))
+        }
+    }
+
+    func startDuplicateScan() {
+        guard !selectedRootPath.isEmpty else { return }
+        cancelScan()
+        duplicateGroups = []
+        duplicateSelection = []
+        scannedFiles = 0
+        scanErrorMessage = nil
+        currentFolder = selectedRootPath
+        isScanning = true
+
+        let root = selectedRootPath, includeHidden = includeHidden
+        scanGeneration += 1
+        let generation = scanGeneration
+        scanTask = Task { [weak self] in
+            guard let self else { return }
+            let outcome = await self.scanner.duplicates(root: root, includeHidden: includeHidden) { [weak self] progress in
+                Task { @MainActor in
+                    guard let self, self.scanGeneration == generation else { return }
+                    self.scannedFiles = progress.scannedFiles
+                    self.currentFolder = progress.currentFolder
+                }
+            }
+            guard !Task.isCancelled else { return }
+            self.duplicateGroups = outcome.groups
+            self.scannedFiles = outcome.scannedFiles
+            self.scanErrorMessage = outcome.errorMessage
+            self.currentFolder = ""
+            self.isScanning = false
+            self.hasScannedDuplicates = true
+        }
+    }
+
+    /// Called only after the view's confirmation dialog is accepted.
+    func trashSelectedDuplicates() async {
+        let files = duplicateGroups.flatMap(\.files).filter { duplicateSelection.contains($0.path) }
+        guard !files.isEmpty else { return }
+        let result = await scanner.moveToTrash(files.map { LargeFileEntry(path: $0.path, sizeBytes: $0.allocated, modified: $0.modified) }, unchangedOnly: true)
+        log(.files, bytes: result.freedBytes, items: files.filter { result.trashedPaths.contains($0.path) }.map(\.name), left: result.failedNames)
+
+        // A set with one copy left is no longer a set of copies.
+        duplicateGroups = duplicateGroups.compactMap { group in
+            let left = group.files.filter { !result.trashedPaths.contains($0.path) }
+            return left.count > 1 ? DuplicateFinder.Group(id: group.id, files: left) : nil
+        }
+        duplicateSelection.removeAll()
+        statusMessage = result.failedNames.isEmpty
+            ? String(localized: "Moved \(Self.formatBytes(result.freedBytes)) to the Trash.", bundle: AppLocale.bundle)
+            : String(localized: "Moved \(Self.formatBytes(result.freedBytes)) to the Trash. Could not move: \(result.failedNames.prefix(3).joined(separator: ", "))", bundle: AppLocale.bundle)
+        await remeasureTrash()
+    }
     var isScanning = false
     var scannedFiles = 0
     var currentFolder = ""
@@ -260,16 +574,17 @@ final class CleanupViewModel {
     }
 
     func revealSelectedFiles() {
-        let urls = scanResults.filter { fileSelection.contains($0.path) }.map { URL(fileURLWithPath: $0.path) }
+        let urls = visibleScanResults.filter { fileSelection.contains($0.path) }.map { URL(fileURLWithPath: $0.path) }
         guard !urls.isEmpty else { return }
         NSWorkspace.shared.activateFileViewerSelecting(urls)
     }
 
     /// Called only after the view's confirmation dialog is accepted.
     func trashSelectedFiles() async {
-        let entries = scanResults.filter { fileSelection.contains($0.path) }
+        let entries = visibleScanResults.filter { fileSelection.contains($0.path) }
         guard !entries.isEmpty else { return }
         let result = await scanner.moveToTrash(entries)
+        log(.files, bytes: result.freedBytes, items: entries.filter { result.trashedPaths.contains($0.path) }.map(\.name), left: result.failedNames)
 
         scanResults.removeAll { result.trashedPaths.contains($0.path) }
         fileSelection.removeAll()
@@ -282,7 +597,11 @@ final class CleanupViewModel {
 
     // MARK: - Developer tools
 
-    enum DeveloperTool { case simulators, homebrew }
+    enum DeveloperTool: Equatable {
+        case simulators, homebrew, dockerCache
+        /// One downloaded simulator runtime.
+        case runtime(DeveloperCleanup.SimulatorRuntime)
+    }
 
     private let developerTools = DeveloperToolsCleaner()
     var developerStatus: DeveloperToolsCleaner.Status?
@@ -298,11 +617,25 @@ final class CleanupViewModel {
         guard runningDeveloperTool == nil else { return }
         runningDeveloperTool = tool
         let succeeded: Bool
+        var bytes: Int64 = 0
+        let name: String
         switch tool {
-        case .simulators: succeeded = await developerTools.deleteUnavailableSimulators()
-        case .homebrew: succeeded = await developerTools.cleanUpHomebrew()
+        case .simulators:
+            succeeded = await developerTools.deleteUnavailableSimulators()
+            name = "Unavailable simulators"
+        case .homebrew:
+            succeeded = await developerTools.cleanUpHomebrew()
+            name = "Homebrew"
+        case .dockerCache:
+            succeeded = await developerTools.pruneDockerBuildCache()
+            name = "Docker build cache"
+        case .runtime(let runtime):
+            succeeded = await developerTools.deleteRuntime(runtime.id)
+            name = runtime.name + " simulator runtime"
+            bytes = runtime.bytes
         }
         statusMessage = succeeded ? String(localized: "Done.", bundle: AppLocale.bundle) : String(localized: "The tool reported an error; nothing may have changed.", bundle: AppLocale.bundle)
+        if succeeded { log(.tool, bytes: bytes, items: [name]) }
         developerStatus = await developerTools.status()
         runningDeveloperTool = nil
     }
@@ -337,6 +670,7 @@ final class CleanupViewModel {
         let entries = oldDownloads.filter { downloadSelection.contains($0.path) }
         guard !entries.isEmpty else { return }
         let result = await scanner.moveToTrash(entries)
+        log(.files, bytes: result.freedBytes, items: entries.filter { result.trashedPaths.contains($0.path) }.map(\.name), left: result.failedNames)
         oldDownloads.removeAll { result.trashedPaths.contains($0.path) }
         downloadSelection.removeAll()
         statusMessage = result.failedNames.isEmpty
@@ -543,6 +877,7 @@ final class CleanupViewModel {
         var seen: Set<String> = []
         let result = await uninstaller.moveToTrash(items.filter { seen.insert($0.path).inserted })
         let failed = result.failedPaths
+        log(.uninstall, bytes: result.movedBytes, items: apps.map(\.name).filter { !open.contains($0) }, left: open + failed)
         var message = String(localized: "Moved \(Self.formatBytes(result.movedBytes)) to the Trash.", bundle: AppLocale.bundle)
         if !open.isEmpty {
             message += " " + String(localized: "Skipped because open: \(open.joined(separator: ", ")).", bundle: AppLocale.bundle)
@@ -592,6 +927,9 @@ final class CleanupViewModel {
         let items = (orphanGroups ?? []).flatMap(\.items).filter { orphanSelection.contains($0.path) }
         guard !items.isEmpty else { return }
         let result = await uninstaller.moveToTrash(items)
+        log(.uninstall, bytes: result.movedBytes,
+            items: items.filter { !result.failedPaths.contains($0.displayPath) }.map { ($0.path as NSString).lastPathComponent },
+            left: result.failedPaths)
         statusMessage = result.failedPaths.isEmpty
             ? String(localized: "Moved \(Self.formatBytes(result.movedBytes)) to the Trash.", bundle: AppLocale.bundle)
             : String(localized: "Moved \(Self.formatBytes(result.movedBytes)) to the Trash. Could not move: \(result.failedPaths.prefix(3).joined(separator: ", "))", bundle: AppLocale.bundle)
@@ -617,6 +955,7 @@ final class CleanupViewModel {
         guard !items.isEmpty else { return }
         if let uninstallApp { await uninstaller.markRemovalNoticed(uninstallApp.bundleID) }
         let result = await uninstaller.moveToTrash(items)
+        log(.uninstall, bytes: result.movedBytes, items: uninstallApp.map { [$0.name] } ?? [], left: result.failedPaths)
         statusMessage = result.failedPaths.isEmpty
             ? String(localized: "Moved \(Self.formatBytes(result.movedBytes)) to the Trash.", bundle: AppLocale.bundle)
             : String(localized: "Moved \(Self.formatBytes(result.movedBytes)) to the Trash. Could not move: \(result.failedPaths.prefix(3).joined(separator: ", "))", bundle: AppLocale.bundle)

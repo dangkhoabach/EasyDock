@@ -299,6 +299,55 @@ import Testing
         #expect(JunkInUse.owner(of: "Homebrew", running: running) == nil)
     }
 
+    /// A row is named after an app only when the folder is that app's: a
+    /// vendor's folder is shared, and an identifier says more than a name.
+    @Test func anEntryIsNamedAfterItsAppAndAVendorFolderAfterNone() {
+        let apps = [
+            AppFootprint(bundleID: "com.example.notes.launcher", name: "Docker", path: "/Applications/Launcher.app"),
+            AppFootprint(bundleID: "com.google.Chrome", name: "Google Chrome", path: "/Applications/Google Chrome.app"),
+            AppFootprint(bundleID: "com.docker.docker", name: "Docker", path: "/Applications/Docker.app", embeddedIDs: ["com.docker.helper"]),
+        ]
+        #expect(JunkInUse.app(of: "com.google.Chrome", among: apps)?.name == "Google Chrome")
+        #expect(JunkInUse.app(of: "com.google.Chrome.helper", among: apps)?.name == "Google Chrome")
+        #expect(JunkInUse.app(of: "com.docker.helper", among: apps)?.path == "/Applications/Docker.app")
+        #expect(JunkInUse.app(of: "com.docker.docker", among: apps)?.path == "/Applications/Docker.app")
+        #expect(JunkInUse.app(of: "docker", among: apps)?.name == "Docker")
+        #expect(JunkInUse.app(of: "Docker Desktop", among: apps) == nil)
+        #expect(JunkInUse.app(of: "docker-cli", among: apps) == nil)
+        #expect(JunkInUse.app(of: "Google", among: apps) == nil)
+        #expect(JunkInUse.app(of: "com.google.Chromecast", among: apps) == nil)
+        #expect(JunkInUse.app(of: "Homebrew", among: apps) == nil)
+    }
+
+    /// An open app's name on a project's build folder doesn't make the
+    /// folder the app's; the app running from inside it does.
+    @Test func anEntryIsInUseByNameOnlyWhereEntriesAreNamedAfterApps() {
+        let installed = AppFootprint(bundleID: "com.example.notes", name: "Notes", path: "/Applications/Notes.app")
+        let derived = "/Users/me/Library/Developer/Xcode/DerivedData"
+        let build = derived + "/Notes-dwpdmunfmdsyuwbnylvtlmioanln"
+        let debug = AppFootprint(bundleID: "com.example.notes", name: "Notes", path: build + "/Build/Products/Debug/Notes.app")
+        #expect(JunkInUse.owner(ofEntryAt: build, inTargetAt: derived, running: [installed]) == nil)
+        #expect(JunkInUse.owner(ofEntryAt: build, inTargetAt: derived, running: [debug]) == "Notes")
+        #expect(JunkInUse.owner(ofEntryAt: derived + "/Notes-other", inTargetAt: derived, running: [debug]) == nil)
+        #expect(JunkInUse.owner(ofEntryAt: "/Users/me/.nuget/packages/notes", inTargetAt: "/Users/me/.nuget/packages", running: [installed]) == nil)
+        for folder in ["/Users/me/Library/Caches", "/Users/me/Library/Logs", "/Users/me/Library/Application Support", "/Users/me/.cache"] {
+            #expect(JunkInUse.owner(ofEntryAt: folder + "/com.example.notes", inTargetAt: folder, running: [installed]) == "Notes")
+            #expect(JunkInUse.owner(ofEntryAt: folder + "/Notes", inTargetAt: folder, running: [installed]) == "Notes")
+            #expect(JunkInUse.owner(ofEntryAt: folder + "/Other", inTargetAt: folder, running: [installed]) == nil)
+        }
+    }
+
+    @Test func aBuildFolderIsCalledByItsProject() {
+        let derived = "/Users/me/Library/Developer/Xcode/DerivedData"
+        #expect(JunkInUse.title(of: "EasyDock-dwpdmunfmdsyuwbnylvtlmioanln", inTargetAt: derived) == "EasyDock")
+        #expect(JunkInUse.title(of: "My-App-hhkxketuznnzypcprnhllwmikaqc", inTargetAt: derived) == "My-App")
+        #expect(JunkInUse.title(of: "CompilationCache.noindex", inTargetAt: derived) == "CompilationCache.noindex")
+        #expect(JunkInUse.title(of: "ModuleCache-short", inTargetAt: derived) == "ModuleCache-short")
+        #expect(JunkInUse.title(of: "-dwpdmunfmdsyuwbnylvtlmioanln", inTargetAt: derived) == "-dwpdmunfmdsyuwbnylvtlmioanln")
+        #expect(JunkInUse.title(of: "EasyDock-dwpdmunfmdsyuwbnylvtlmioanln", inTargetAt: "/Users/me/Library/Caches")
+                == "EasyDock-dwpdmunfmdsyuwbnylvtlmioanln")
+    }
+
     @Test func newLocationsAreListedAndTheCompilerCacheOnlyWhenKnown() {
         let targets = JunkTarget.defaults(homeDirectory: "/Users/me", userCacheDirectory: "/var/folders/ab/cd/C/")
         #expect(targets.contains { $0.path == "/Users/me/Library/Application Support" && $0.mode == .chromiumCaches })

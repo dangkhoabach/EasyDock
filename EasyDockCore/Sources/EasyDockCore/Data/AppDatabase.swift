@@ -74,6 +74,18 @@ public struct AppDatabase: Sendable {
                 );
                 """)
         }
+        migrator.registerMigration("v5_cleanupRuns") { db in
+            try db.execute(sql: """
+                CREATE TABLE cleanup_runs (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    at REAL NOT NULL,
+                    kind TEXT NOT NULL,
+                    bytes INTEGER NOT NULL,
+                    items TEXT NOT NULL,
+                    left_items TEXT NOT NULL
+                )
+                """)
+        }
         return migrator
     }
 }

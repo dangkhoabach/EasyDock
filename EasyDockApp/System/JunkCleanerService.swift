@@ -13,10 +13,29 @@ import Foundation
 /// of files across a dozen directories, which must never run on the main
 /// actor, and the concurrent `measure` calls need the results serialised.
 actor JunkCleanerService {
-    /// Directory size in bytes, keyed by target path.
+    /// What cleaning a target would move, in bytes, keyed by target path,
+    /// with the entries it is made of.
     struct Measurement: Sendable {
         var path: String
         var bytes: Int64
+        var items: [Item] = []
+    }
+
+    /// One entry of a location, measured: a cache folder directly inside
+    /// it, or for Application Support one app's cache folders together.
+    struct Item: Sendable, Identifiable, Equatable {
+        /// The entry's path, or the path of the app's folder in Application Support.
+        var id: String
+        var bytes: Int64
+        /// The open app it belongs to: left while that app runs.
+        var openApp: String?
+        /// A build tool that writes to it is running: left until it is done.
+        var isBuilding = false
+        /// A download kept in a cache folder (`JunkProtection.needsReview`):
+        /// not part of the location's size, and goes only when picked by itself.
+        var needsReview = false
+
+        var name: String { (id as NSString).lastPathComponent }
     }
 
     /// Resolved on first access rather than in `init`.
@@ -138,15 +157,17 @@ actor JunkCleanerService {
     /// take several seconds on its own, and waiting for the slowest target
     /// before showing any number at all felt broken.
     func measureAll() -> AsyncStream<Measurement> {
-        let paths = targets.map(\.path)
-        let modes = Dictionary(targets.map { ($0.path, $0.mode) }, uniquingKeysWith: { first, _ in first })
-        let trash = targets.first { Self.maySkipTheTrash($0) }?.path
+        let targets = targets
+        let running = running, runningTools = runningTools
         return AsyncStream { continuation in
             Task.detached(priority: .utility) {
+                let apps = running(), tools = runningTools()
                 await withTaskGroup(of: Measurement.self) { group in
-                    for path in paths {
+                    for target in targets {
                         group.addTask {
-                            Measurement(path: path, bytes: path == trash ? Self.trashSize() : Self.size(of: path, mode: modes[path] ?? .contents))
+                            guard !Self.maySkipTheTrash(target) else { return Measurement(path: target.path, bytes: Self.trashSize()) }
+                            let items = Self.items(of: target, running: apps, tools: tools)
+                            return Measurement(path: target.path, bytes: Self.offeredBytes(items), items: items)
                         }
                     }
                     for await measurement in group {
@@ -158,20 +179,48 @@ actor JunkCleanerService {
         }
     }
 
-    /// What cleaning a target would move: the folder's contents without
-    /// what stays (`JunkProtection`), or for Application Support only its
-    /// Chromium and Electron cache folders.
-    nonisolated static func size(of path: String, mode: JunkTarget.Mode) -> Int64 {
-        switch mode {
-        case .chromiumCaches:
-            return chromiumCacheFolders(in: path).reduce(0) { $0 + directorySize(at: $1) }
+    /// What cleaning the whole location would move: its entries without
+    /// the downloads, which go only when picked by themselves.
+    nonisolated static func offeredBytes(_ items: [Item]) -> Int64 {
+        items.reduce(0) { $0 + ($1.needsReview ? 0 : $1.bytes) }
+    }
+
+    /// What a target is made of: for a folder emptied by its contents each
+    /// entry directly inside, for Application Support each app's Chromium
+    /// and Electron cache folders together, otherwise the item itself.
+    nonisolated static func entries(of target: JunkTarget) -> [(id: String, paths: [String])] {
+        switch target.mode {
         case .item:
-            return directorySize(at: path)
+            return [(target.path, [target.path])]
         case .contents:
-            let kept = ((try? FileManager.default.contentsOfDirectory(atPath: path)) ?? [])
-                .filter { JunkProtection.isProtected($0, inTargetAt: path) }
-                .reduce(Int64(0)) { $0 + itemSize(at: path + "/" + $1) }
-            return max(0, directorySize(at: path) - kept)
+            return ((try? FileManager.default.contentsOfDirectory(atPath: target.path)) ?? []).sorted()
+                .map { (target.path + "/" + $0, [target.path + "/" + $0]) }
+        case .chromiumCaches:
+            let folders = chromiumCacheFolders(in: target.path)
+            let byApp = Dictionary(grouping: folders) { folder in
+                target.path + "/" + folder.dropFirst(target.path.count + 1).prefix { $0 != "/" }
+            }
+            return byApp.keys.sorted().map { ($0, byApp[$0] ?? []) }
+        }
+    }
+
+    /// The target's entries with their sizes, what must stay left out
+    /// (`JunkProtection`), and what a clean would leave now marked: an open
+    /// app's, and a build cache whose tool is running.
+    nonisolated static func items(of target: JunkTarget, running: [AppFootprint], tools: Set<String>) -> [Item] {
+        guard !isRelocated(target.path) else { return [] }
+        return entries(of: target).compactMap { entry in
+            var item = Item(id: entry.id, bytes: 0)
+            if target.mode == .contents, JunkProtection.isProtected(item.name, inTargetAt: target.path) {
+                guard JunkProtection.needsReview(item.name, inTargetAt: target.path) else { return nil }
+                item.needsReview = true
+            }
+            let readable = entry.paths.filter { !isUnreadableFolder(URL(fileURLWithPath: $0)) }
+            guard !readable.isEmpty else { return nil }
+            item.bytes = readable.reduce(0) { $0 + itemSize(at: $1) }
+            item.openApp = JunkInUse.owner(ofEntryAt: entry.id, inTargetAt: target.path, running: running)
+            item.isBuilding = readable.contains { JunkBuildTools.isBusy($0, running: tools) }
+            return item
         }
     }
 
@@ -196,8 +245,11 @@ actor JunkCleanerService {
 
     /// Recursive allocated size of a directory. Symlinks are skipped so a
     /// link into another target isn't counted twice; unreadable subtrees are
-    /// stepped over rather than aborting the walk.
+    /// stepped over rather than aborting the walk. `FolderSize` reads it in
+    /// bulk and counts hard links and clones as the disk holds them; where
+    /// it can't list the folder, the files are asked one by one.
     nonisolated static func directorySize(at path: String) -> Int64 {
+        if let bytes = FolderSize.allocatedBytes(of: path) { return bytes }
         let keys: [URLResourceKey] = [.isRegularFileKey, .totalFileAllocatedSizeKey, .fileSizeKey, .isSymbolicLinkKey]
         guard let enumerator = FileManager.default.enumerator(
             at: URL(fileURLWithPath: path),
@@ -246,7 +298,11 @@ actor JunkCleanerService {
     /// the caches cleaned after it: the window said the space was freed
     /// while Finder showed gigabytes in the Trash. Last, it takes them too,
     /// so its figure is everything that left the disk.
-    func clean(paths: Set<String>) -> CleanResult {
+    ///
+    /// `items` are single entries picked inside a location (`Item.id`),
+    /// taken after the whole locations: one already gone with its location
+    /// is simply no longer there.
+    func clean(paths: Set<String>, items: Set<String> = []) -> CleanResult {
         var moved: Int64 = 0
         var skipped: [String] = []
         var inUse: Set<String> = []
@@ -261,16 +317,21 @@ actor JunkCleanerService {
         let selected = JunkTarget.withoutNested(targets.filter { paths.contains($0.path) })
         let trash = selected.first { Self.maySkipTheTrash($0) }
 
-        for target in selected where target != trash {
+        // An entry belongs to the location it sits directly in.
+        let picked = targets.filter { $0.mode != .item && !Self.maySkipTheTrash($0) }.compactMap { target -> (JunkTarget, Set<String>?)? in
+            let own = items.filter { ($0 as NSString).deletingLastPathComponent == target.path }
+            return own.isEmpty ? nil : (target, own)
+        }
+        for (target, only) in selected.filter({ $0 != trash }).map({ ($0, Set<String>?.none) }) + picked {
             do {
-                let outcome = try remove(target, running: running, tools: tools)
+                let outcome = try remove(target, only: only, running: running, tools: tools)
                 moved += outcome.freedBytes
                 inUse.formUnion(outcome.inUse)
                 entries += outcome.entries
-                if outcome.failures > 0 { skipped.append(target.name) }
-                if outcome.isBuilding { building.append(target.name) }
+                if outcome.failures > 0, !skipped.contains(target.name) { skipped.append(target.name) }
+                if outcome.isBuilding, !building.contains(target.name) { building.append(target.name) }
             } catch {
-                skipped.append(target.name)
+                if !skipped.contains(target.name) { skipped.append(target.name) }
             }
         }
         guard let trash else {
@@ -360,54 +421,53 @@ actor JunkCleanerService {
         return false
     }
 
-    /// Moves a target's items to the Trash; the Trash itself is emptied by
-    /// `emptyTrash`, the only place that deletes for good.
+    /// Moves a target's entries to the Trash, or with `only` just those
+    /// (`Item.id`); the Trash itself is emptied by `emptyTrash`, the only
+    /// place that deletes for good.
     ///
-    /// Four kinds of item are left without counting as a failure: what
-    /// must stay (`JunkProtection`); a folder macOS keeps EasyDock from
-    /// reading (Safari's caches), which no move can take; an open app's,
-    /// which it would write again straight away — into the Trash, where it
-    /// would keep growing; and a build cache a running tool writes to.
-    private func remove(_ target: JunkTarget, running: [AppFootprint], tools: Set<String>) throws -> RemovalOutcome {
+    /// Four kinds of entry are left without counting as a failure: what
+    /// must stay (`JunkProtection`), though a download goes when it was
+    /// picked by itself; a folder macOS keeps EasyDock from reading
+    /// (Safari's caches), which no move can take; an open app's
+    /// (`JunkInUse`), which it would write again straight away — into the
+    /// Trash, where it would keep growing; and a build cache a running
+    /// tool writes to.
+    private func remove(_ target: JunkTarget, only: Set<String>?, running: [AppFootprint], tools: Set<String>) throws -> RemovalOutcome {
         guard !Self.isRelocated(target.path) else { throw CleanError.relocatedTarget }
-        let items: [URL]
-        switch target.mode {
-        case .item:
-            items = [URL(fileURLWithPath: target.path)]
-        case .contents:
-            items = try FileManager.default.contentsOfDirectory(at: URL(fileURLWithPath: target.path), includingPropertiesForKeys: nil)
-        case .chromiumCaches:
-            items = Self.chromiumCacheFolders(in: target.path).map { URL(fileURLWithPath: $0) }
+        if target.mode == .contents {
+            // Listed here so an unreadable location is a failure, not an empty one.
+            _ = try FileManager.default.contentsOfDirectory(atPath: target.path)
         }
         var outcome = RemovalOutcome()
         // Keeps going after a failure instead of stopping at the first
         // locked file: one undeletable cache entry shouldn't leave the
         // other 4 GB in place.
-        for item in items {
-            if target.mode == .contents, JunkProtection.isProtected(item.lastPathComponent, inTargetAt: target.path) { continue }
-            // An app's folder in Application Support is the first part
-            // below it; elsewhere the item itself is named after its app.
-            let owner = target.mode == .chromiumCaches
-                ? String(item.path.dropFirst(target.path.count + 1).prefix { $0 != "/" })
-                : item.lastPathComponent
-            if let app = JunkInUse.owner(of: owner, running: running) {
+        for entry in Self.entries(of: target) {
+            if let only, !only.contains(entry.id) { continue }
+            let name = (entry.id as NSString).lastPathComponent
+            if target.mode == .contents, JunkProtection.isProtected(name, inTargetAt: target.path) {
+                guard only != nil, JunkProtection.needsReview(name, inTargetAt: target.path) else { continue }
+            }
+            if let app = JunkInUse.owner(ofEntryAt: entry.id, inTargetAt: target.path, running: running) {
                 outcome.inUse.insert(app)
                 continue
             }
-            guard !Self.isUnreadableFolder(item) else { continue }
-            if JunkBuildTools.isBusy(item.path, running: tools) {
-                outcome.isBuilding = true
-                continue
-            }
-            let bytes = Self.itemSize(at: item.path)
-            do {
-                let trashURL = try discard(item)
-                outcome.freedBytes += bytes
-                if let trashURL, let identity = TrashLedger.identity(of: trashURL.path) {
-                    outcome.entries.append(.init(trashPath: trashURL.path, bytes: bytes, movedAt: Date(), identity: identity))
+            for item in entry.paths.map({ URL(fileURLWithPath: $0) }) {
+                guard !Self.isUnreadableFolder(item) else { continue }
+                if JunkBuildTools.isBusy(item.path, running: tools) {
+                    outcome.isBuilding = true
+                    continue
                 }
-            } catch {
-                outcome.failures += 1
+                let bytes = Self.itemSize(at: item.path)
+                do {
+                    let trashURL = try discard(item)
+                    outcome.freedBytes += bytes
+                    if let trashURL, let identity = TrashLedger.identity(of: trashURL.path) {
+                        outcome.entries.append(.init(trashPath: trashURL.path, bytes: bytes, movedAt: Date(), identity: identity))
+                    }
+                } catch {
+                    outcome.failures += 1
+                }
             }
         }
         return outcome

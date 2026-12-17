@@ -6,12 +6,18 @@ public struct LargeFileEntry: Sendable, Equatable, Identifiable {
     public let path: String
     public let sizeBytes: Int64
     public let modified: Date
+    /// When it was last opened, as Spotlight recorded it; nil when it
+    /// never was, or Spotlight doesn't know the file.
+    public var lastOpened: Date?
 
-    public init(path: String, sizeBytes: Int64, modified: Date) {
+    public init(path: String, sizeBytes: Int64, modified: Date, lastOpened: Date? = nil) {
         self.path = path
         self.sizeBytes = sizeBytes
         self.modified = modified
+        self.lastOpened = lastOpened
     }
+
+    public var kind: FileKind { FileKind.of(path) }
 
     public var name: String { (path as NSString).lastPathComponent }
 

@@ -256,7 +256,7 @@ struct CleanupTab: View {
                     Spacer()
                     Button("Move to Trash…") { isConfirming = true }
                         .buttonStyle(.borderedProminent)
-                        .disabled(viewModel.junkSelection.isEmpty || viewModel.isMeasuring || viewModel.isCleaning)
+                        .disabled(!viewModel.hasJunkSelection || viewModel.isMeasuring || viewModel.isCleaning)
                 }
             }
         }
@@ -300,9 +300,7 @@ struct CleanupTab: View {
     private func selection(for target: JunkTarget) -> Binding<Bool> {
         Binding(
             get: { viewModel.junkSelection.contains(target.path) },
-            set: { isOn in
-                if isOn { viewModel.junkSelection.insert(target.path) } else { viewModel.junkSelection.remove(target.path) }
-            }
+            set: { viewModel.select($0, target: target) }
         )
     }
 }

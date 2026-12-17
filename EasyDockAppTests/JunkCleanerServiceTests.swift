@@ -101,10 +101,11 @@ import Testing
         let root = URL(fileURLWithPath: NSTemporaryDirectory()).resolvingSymlinksInPath()
             .appendingPathComponent("JunkCleanerServiceTests-\(UUID().uuidString)")
         defer {
-            try? fileManager.setAttributes([.posixPermissions: 0o755], ofItemAtPath: root.appendingPathComponent("caches/Protected").path)
+            try? fileManager.setAttributes([.posixPermissions: 0o755], ofItemAtPath: root.appendingPathComponent("Library/Caches/Protected").path)
             try? TrashFolders.removePermanently(root)
         }
-        let caches = root.appendingPathComponent("caches"), trash = root.appendingPathComponent("trash")
+        // An entry belongs to an open app by its name only in the folders named after apps.
+        let caches = root.appendingPathComponent("Library/Caches"), trash = root.appendingPathComponent("trash")
         for folder in ["com.example.Open", "com.example.Closed", "Protected"] {
             try fileManager.createDirectory(at: caches.appendingPathComponent(folder), withIntermediateDirectories: true)
             try Data(repeating: 1, count: 64 * 1024).write(to: caches.appendingPathComponent(folder + "/cache.db"))
@@ -176,7 +177,11 @@ import Testing
         let target = JunkTarget(name: "Caches", detail: "", path: caches.path, mode: .contents, deletesPermanently: false)
 
         let whole = JunkCleanerService.directorySize(at: caches.path)
-        let offered = JunkCleanerService.size(of: caches.path, mode: .contents)
+        let items = JunkCleanerService.items(of: target, running: [], tools: [])
+        let offered = JunkCleanerService.offeredBytes(items)
+        // The download is listed, apart from the size; what sign-in needs is not listed at all.
+        #expect(items.map(\.name).sorted() == ["com.example.App", "huggingface"])
+        #expect(items.first { $0.name == "huggingface" }?.needsReview == true)
         #expect(offered == JunkCleanerService.itemSize(at: caches.appendingPathComponent("com.example.App").path))
         #expect(offered < whole)
 
@@ -186,6 +191,103 @@ import Testing
         #expect(result.freedBytes == offered)
         #expect(try FileManager.default.contentsOfDirectory(atPath: trash.path) == ["com.example.App"])
         #expect(try FileManager.default.contentsOfDirectory(atPath: caches.path).sorted() == ["CloudKit", "com.apple.akd", "huggingface"])
+    }
+
+    /// One entry picked inside a location goes by itself. A download kept
+    /// in the cache folder goes when it is the one picked; what sign-in
+    /// depends on stays even then, and so does anything that is not an
+    /// entry of a location.
+    @Test func takesOnlyThePickedEntries() async throws {
+        let (home, trash) = try scratch()
+        defer { try? TrashFolders.removePermanently(home.deletingLastPathComponent()) }
+        let caches = home.appendingPathComponent("Library/Caches")
+        try fill(caches, with: ["CloudKit", "huggingface", "com.example.App", "com.example.Other"])
+        try fill(home.appendingPathComponent("Documents"), with: ["Thesis"])
+        try fill(caches.appendingPathComponent("com.example.Other"), with: ["Deeper"])
+        let target = JunkTarget(name: "Caches", detail: "", path: caches.path, mode: .contents, deletesPermanently: false)
+        func entry(_ name: String) -> String { caches.appendingPathComponent(name).path }
+
+        let result = await service(target, trash: trash).clean(paths: [], items: [
+            entry("com.example.App"), entry("huggingface"), entry("CloudKit"), entry("Gone"),
+            entry("com.example.Other/Deeper"), home.appendingPathComponent("Documents/Thesis").path,
+        ])
+
+        #expect(result.skipped.isEmpty)
+        #expect(result.freedBytes >= 2 * 64 * 1024)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: trash.path).sorted() == ["com.example.App", "huggingface"])
+        #expect(try FileManager.default.contentsOfDirectory(atPath: caches.path).sorted() == ["CloudKit", "com.example.Other"])
+        #expect(FileManager.default.fileExists(atPath: entry("com.example.Other/Deeper/cache.db")))
+        #expect(FileManager.default.fileExists(atPath: home.appendingPathComponent("Documents/Thesis/cache.db").path))
+    }
+
+    /// The checks of a whole clean hold for a picked entry: an open app's
+    /// cache and a build cache in use are left, and said.
+    @Test func leavesAPickedEntryThatIsInUse() async throws {
+        let (home, trash) = try scratch()
+        defer { try? TrashFolders.removePermanently(home.deletingLastPathComponent()) }
+        let caches = home.appendingPathComponent("Library/Caches")
+        try fill(caches, with: ["com.example.Open", "org.swift.swiftpm", "com.example.Closed"])
+        let target = JunkTarget(name: "Caches", detail: "", path: caches.path, mode: .contents, deletesPermanently: false)
+        let open = AppFootprint(bundleID: "com.example.Open", name: "Open", path: "/Applications/Open.app")
+        let service = JunkCleanerService(
+            targets: [target],
+            discard: { url in
+                let moved = trash.appendingPathComponent(url.lastPathComponent)
+                try FileManager.default.moveItem(at: url, to: moved)
+                return moved
+            },
+            ledger: nil, running: { [open] }, runningTools: { ["swift-build"] }
+        )
+
+        let items = JunkCleanerService.items(of: target, running: [open], tools: ["swift-build"])
+        #expect(items.first { $0.name == "com.example.Open" }?.openApp == "Open")
+        #expect(items.first { $0.name == "org.swift.swiftpm" }?.isBuilding == true)
+        #expect(items.first { $0.name == "com.example.Closed" }.map { $0.openApp == nil && !$0.isBuilding } == true)
+
+        let result = await service.clean(paths: [], items: Set(items.map(\.id)))
+
+        #expect(result.inUse == ["Open"])
+        #expect(result.building == ["Caches"])
+        #expect(try FileManager.default.contentsOfDirectory(atPath: trash.path) == ["com.example.Closed"])
+    }
+
+    /// In Application Support an entry is an app's folder, and only its
+    /// cache folders go: the rest of the folder is the app's data.
+    @Test func aPickedAppInApplicationSupportLosesOnlyItsCacheFolders() async throws {
+        let (home, trash) = try scratch()
+        defer { try? TrashFolders.removePermanently(home.deletingLastPathComponent()) }
+        let support = home.appendingPathComponent("Library/Application Support")
+        try fill(support.appendingPathComponent("Alpha"), with: ["GPUCache", "Local Storage"])
+        try fill(support.appendingPathComponent("Beta"), with: ["Code Cache", "IndexedDB"])
+        let target = JunkTarget(name: "Web caches", detail: "", path: support.path, mode: .chromiumCaches, deletesPermanently: false)
+
+        let items = JunkCleanerService.items(of: target, running: [], tools: [])
+        #expect(items.map(\.name) == ["Alpha", "Beta"])
+        #expect(items.first?.bytes == JunkCleanerService.itemSize(at: support.appendingPathComponent("Alpha/GPUCache").path))
+
+        let result = await service(target, trash: trash).clean(paths: [], items: [support.appendingPathComponent("Alpha").path])
+
+        #expect(result.skipped.isEmpty)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: trash.path) == ["GPUCache"])
+        #expect(try FileManager.default.contentsOfDirectory(atPath: support.appendingPathComponent("Alpha").path) == ["Local Storage"])
+        #expect(try FileManager.default.contentsOfDirectory(atPath: support.appendingPathComponent("Beta").path).sorted() == ["Code Cache", "IndexedDB"])
+    }
+
+    /// A whole location and one of its own entries picked together: the
+    /// entry goes with the location and is counted once.
+    @Test func anEntryOfATickedLocationIsCountedOnce() async throws {
+        let (home, trash) = try scratch()
+        defer { try? TrashFolders.removePermanently(home.deletingLastPathComponent()) }
+        let caches = home.appendingPathComponent("Library/Caches")
+        try fill(caches, with: ["com.example.App", "com.example.Other"])
+        let target = JunkTarget(name: "Caches", detail: "", path: caches.path, mode: .contents, deletesPermanently: false)
+        let offered = JunkCleanerService.offeredBytes(JunkCleanerService.items(of: target, running: [], tools: []))
+
+        let result = await service(target, trash: trash).clean(paths: [caches.path], items: [caches.appendingPathComponent("com.example.App").path])
+
+        #expect(result.skipped.isEmpty)
+        #expect(result.freedBytes == offered)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: caches.path).isEmpty)
     }
 
     /// A build in progress writes to its cache: taking it would break the

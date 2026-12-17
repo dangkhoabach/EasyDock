@@ -115,6 +115,87 @@ public struct TrashLedger: Sendable {
     }
 }
 
+/// What each clean did, by hand or on the schedule, so a clean that ran
+/// unseen can still be read afterwards. The newest hundred are kept.
+public struct CleanupHistory: Sendable {
+    let dbQueue: DatabaseQueue
+
+    public init(dbQueue: DatabaseQueue) {
+        self.dbQueue = dbQueue
+    }
+
+    public static let limit = 100
+
+    public struct Run: Sendable, Equatable, Identifiable {
+        public enum Kind: String, Sendable {
+            /// Junk locations, cleaned by hand.
+            case junk
+            /// Junk locations, cleaned on the schedule.
+            case scheduled
+            /// Large files and old downloads.
+            case files
+            /// Apps and what removed apps left.
+            case uninstall
+            /// Build folders in projects.
+            case projects
+            /// A developer tool's own cleanup.
+            case tool
+            /// What EasyDock had moved to the Trash, deleted for good.
+            case deleted
+        }
+
+        public var id: Int64
+        public var at: Date
+        public var kind: Kind
+        public var bytes: Int64
+        /// What was taken, by name: locations, apps, files.
+        public var items: [String]
+        /// What was left and why it matters to say: open apps, running
+        /// builds, items that would not move.
+        public var left: [String]
+
+        public init(id: Int64 = 0, at: Date = Date(), kind: Kind, bytes: Int64, items: [String], left: [String] = []) {
+            self.id = id
+            self.at = at
+            self.kind = kind
+            self.bytes = bytes
+            self.items = items
+            self.left = left
+        }
+    }
+
+    /// Saves a run and drops the ones past the limit. A run that took
+    /// nothing and left nothing isn't worth a line.
+    public func record(_ run: Run) throws {
+        guard run.bytes > 0 || !run.items.isEmpty || !run.left.isEmpty else { return }
+        try dbQueue.write { db in
+            try db.execute(
+                sql: "INSERT INTO cleanup_runs (at, kind, bytes, items, left_items) VALUES (?, ?, ?, ?, ?)",
+                arguments: [run.at.timeIntervalSince1970, run.kind.rawValue, run.bytes,
+                            run.items.joined(separator: "\n"), run.left.joined(separator: "\n")]
+            )
+            try db.execute(
+                sql: "DELETE FROM cleanup_runs WHERE id NOT IN (SELECT id FROM cleanup_runs ORDER BY at DESC, id DESC LIMIT ?)",
+                arguments: [Self.limit]
+            )
+        }
+    }
+
+    /// Newest first.
+    public func runs() throws -> [Run] {
+        try dbQueue.read { db in
+            try Row.fetchAll(db, sql: "SELECT * FROM cleanup_runs ORDER BY at DESC, id DESC").compactMap { row in
+                guard let kind = Run.Kind(rawValue: row["kind"]) else { return nil }
+                func names(_ column: String) -> [String] {
+                    (row[column] as String).split(separator: "\n").map(String.init)
+                }
+                return Run(id: row["id"], at: Date(timeIntervalSince1970: row["at"]), kind: kind,
+                           bytes: row["bytes"], items: names("items"), left: names("left_items"))
+            }
+        }
+    }
+}
+
 /// The apps EasyDock has seen installed, with their footprints, so what an
 /// app left can still be recognized after it is gone, even when it went
 /// while EasyDock wasn't running.

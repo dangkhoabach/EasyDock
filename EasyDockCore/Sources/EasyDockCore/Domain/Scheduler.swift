@@ -14,6 +14,7 @@ public actor Scheduler {
     private let stateStore: SchedulerStateStore
     private let historyStore: SystemHistoryStore
     private let ledger: TrashLedger
+    private let history: CleanupHistory
     private var averager = SystemSampleAverager()
     private let notifier: NotificationSending
     private let alertText: AlertTextLocalizing
@@ -45,6 +46,7 @@ public actor Scheduler {
         self.stateStore = SchedulerStateStore(dbQueue: dbQueue)
         self.historyStore = SystemHistoryStore(dbQueue: dbQueue)
         self.ledger = TrashLedger(dbQueue: dbQueue)
+        self.history = CleanupHistory(dbQueue: dbQueue)
         self.notifier = notifier
         self.statsProvider = statsProvider
         // No production default: cleanup deletes files, so it runs only
@@ -146,6 +148,7 @@ public actor Scheduler {
         try? stateStore.recordCleanupRun(
             .init(at: Date(), bytes: result.bytes, locations: targets.count, skipped: result.skipped)
         )
+        try? history.record(.init(kind: .scheduled, bytes: result.bytes, items: targets.map(\.name), left: result.skipped))
 
         // Always announced. An unattended job that moves gigabytes to the
         // Trash without saying so is exactly the kind of silent behaviour

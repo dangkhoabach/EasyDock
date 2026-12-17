@@ -64,6 +64,52 @@ import Testing
         #expect(DeveloperCleanup.brewReclaimable(fromDryRun: "") == nil)
     }
 
+    /// Only what `simctl` itself calls deletable is offered, with the
+    /// simulators that would stop working.
+    @Test func listsTheSimulatorRuntimesThatCanBeDeleted() throws {
+        let runtimes = """
+        {
+          "AAAA-1111": {"build": "24A434", "deletable": true, "identifier": "AAAA-1111", "kind": "Patchable Cryptex Disk Image",
+            "platformIdentifier": "com.apple.platform.iphonesimulator",
+            "runtimeBundlePath": "/private/var/run/mnt/x/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime",
+            "runtimeIdentifier": "com.apple.CoreSimulator.SimRuntime.iOS-27-0", "sizeBytes": 8067000161, "state": "Ready", "version": "27.0"},
+          "BBBB-2222": {"build": "22C150", "deletable": false, "identifier": "BBBB-2222", "sizeBytes": 7000000000, "state": "Ready",
+            "runtimeIdentifier": "com.apple.CoreSimulator.SimRuntime.iOS-26-2", "version": "26.2"},
+          "CCCC-3333": {"build": "23J352", "deletable": true, "identifier": "CCCC-3333", "platformIdentifier": "com.apple.platform.appletvsimulator",
+            "runtimeIdentifier": "com.apple.CoreSimulator.SimRuntime.tvOS-26-0", "sizeBytes": 3900000000, "state": "Ready", "version": "26.0"},
+          "DDDD-4444": {"build": "22A100", "deletable": true, "identifier": "DDDD-4444", "sizeBytes": 9000000000, "state": "Deleting", "version": "26.0"}
+        }
+        """
+        let devices = """
+        {"devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-27-0": [{"name": "iPhone 18", "state": "Shutdown"}, {"name": "iPad", "state": "Booted"}],
+          "com.apple.CoreSimulator.SimRuntime.tvOS-26-0": []
+        }}
+        """
+        let found = try #require(DeveloperCleanup.simulatorRuntimes(fromJSON: Data(runtimes.utf8), devices: Data(devices.utf8)))
+        #expect(found == [
+            .init(id: "AAAA-1111", name: "iOS 27.0", build: "24A434", bytes: 8_067_000_161, simulators: 2, hasBootedSimulator: true),
+            .init(id: "CCCC-3333", name: "tvOS 26.0", build: "23J352", bytes: 3_900_000_000),
+        ])
+        #expect(DeveloperCleanup.simulatorRuntimes(fromJSON: Data(runtimes.utf8))?.first?.simulators == 0)
+        #expect(DeveloperCleanup.simulatorRuntimes(fromJSON: Data("{}".utf8)) == [])
+        #expect(DeveloperCleanup.simulatorRuntimes(fromJSON: Data("not json".utf8)) == nil)
+    }
+
+    @Test func readsWhatDockersBuildCacheWouldGiveBack() {
+        let lines = """
+        {"Active":"2","Reclaimable":"1.2GB (35%)","Size":"3.4GB","TotalCount":"5","Type":"Images"}
+        {"Active":"0","Reclaimable":"0B","Size":"0B","TotalCount":"0","Type":"Containers"}
+        {"Active":"0","Reclaimable":"812.5MB","Size":"812.5MB","TotalCount":"140","Type":"Build Cache"}
+        """
+        #expect(DeveloperCleanup.dockerBuildCacheReclaimable(fromSystemDF: lines) == "812.5MB")
+        let list = #"[{"Type":"Images","Reclaimable":"1GB"},{"Type":"Build Cache","Reclaimable":"2.1GB"}]"#
+        #expect(DeveloperCleanup.dockerBuildCacheReclaimable(fromSystemDF: list) == "2.1GB")
+        #expect(DeveloperCleanup.dockerBuildCacheReclaimable(fromSystemDF: #"{"Type":"Build Cache","Reclaimable":"0B"}"#) == nil)
+        #expect(DeveloperCleanup.dockerBuildCacheReclaimable(fromSystemDF: #"{"Type":"Images","Reclaimable":"1GB"}"#) == nil)
+        #expect(DeveloperCleanup.dockerBuildCacheReclaimable(fromSystemDF: "Cannot connect to the Docker daemon") == nil)
+    }
+
     @Test func aDownloadIsOldOnlyPastTheChosenAge() {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         #expect(OldDownloads.isOld(addedAt: now - 31 * 86_400, olderThanDays: 30, now: now))

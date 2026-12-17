@@ -2,38 +2,72 @@ import EasyDockCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Simulators and Homebrew, under the junk list. Shown only when one of the
-/// two tools is installed.
+/// What only a tool can clean, under the junk list: simulators and their
+/// runtimes, Homebrew, Docker's build cache. Each row shows only when its
+/// tool is installed and answers.
 struct DeveloperToolsSection: View {
     @Bindable private var viewModel = CleanupViewModel.shared
     @State private var confirming: CleanupViewModel.DeveloperTool?
 
+    /// One row: a cleanup a tool does itself.
+    private struct Entry: Identifiable {
+        let id: String
+        let title: Text
+        let detail: Text
+        let tool: CleanupViewModel.DeveloperTool
+        let enabled: Bool
+    }
+
+    private func entries(_ status: DeveloperToolsCleaner.Status) -> [Entry] {
+        var entries: [Entry] = []
+        if let count = status.unavailableSimulators {
+            entries.append(Entry(
+                id: "simulators", title: Text("Unavailable simulators"),
+                detail: count == 0
+                    ? Text("None: every simulator still has its runtime.")
+                    : Text("\(count) simulators whose iOS version is no longer installed. They can't start again."),
+                tool: .simulators, enabled: count > 0
+            ))
+        }
+        for runtime in status.runtimes {
+            let size = CleanupViewModel.formatBytes(runtime.bytes)
+            entries.append(Entry(
+                id: "runtime-" + runtime.id, title: Text("\(runtime.name) simulator runtime"),
+                detail: runtime.hasBootedSimulator
+                    ? Text("\(size). One of its simulators is running: shut it down first.")
+                    : runtime.simulators == 0
+                    ? Text("\(size). No simulator uses it. Xcode downloads it again when asked.")
+                    : Text("\(size). \(runtime.simulators) simulators need it, and can't start without it. Xcode downloads it again when asked."),
+                tool: .runtime(runtime), enabled: !runtime.hasBootedSimulator
+            ))
+        }
+        if status.hasHomebrew {
+            entries.append(Entry(
+                id: "homebrew", title: Text("Homebrew cleanup"),
+                detail: status.homebrewReclaimable.map { Text("Old versions and downloads: about \($0).") } ?? Text("Nothing to remove."),
+                tool: .homebrew, enabled: status.homebrewReclaimable != nil
+            ))
+        }
+        if let reclaimable = status.dockerReclaimable {
+            entries.append(Entry(
+                id: "docker", title: Text("Docker build cache"),
+                detail: Text("\(reclaimable) no build is using. Images, containers and volumes stay."),
+                tool: .dockerCache, enabled: true
+            ))
+        }
+        return entries
+    }
+
     var body: some View {
         Group {
-            if let status = viewModel.developerStatus, status.unavailableSimulators != nil || status.hasHomebrew {
+            if let status = viewModel.developerStatus, case let entries = entries(status), !entries.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Developer Tools").font(.headline)
                     GroupBox {
                         VStack(spacing: 0) {
-                            if let count = status.unavailableSimulators {
-                                row(
-                                    title: "Unavailable simulators",
-                                    detail: count == 0
-                                        ? Text("None: every simulator still has its runtime.")
-                                        : Text("\(count) simulators whose iOS version is no longer installed. They can't start again."),
-                                    tool: .simulators,
-                                    enabled: count > 0
-                                )
-                            }
-                            if status.unavailableSimulators != nil && status.hasHomebrew { Divider() }
-                            if status.hasHomebrew {
-                                row(
-                                    title: "Homebrew cleanup",
-                                    detail: status.homebrewReclaimable.map { Text("Old versions and downloads: about \($0).") }
-                                        ?? Text("Nothing to remove."),
-                                    tool: .homebrew,
-                                    enabled: status.homebrewReclaimable != nil
-                                )
+                            ForEach(entries) { entry in
+                                row(entry)
+                                if entry.id != entries.last?.id { Divider() }
                             }
                         }
                         .padding(10)
@@ -43,7 +77,7 @@ struct DeveloperToolsSection: View {
         }
         .task { if viewModel.developerStatus == nil { await viewModel.checkDeveloperTools() } }
         .confirmationDialog(
-            confirming == .simulators ? "Delete the unavailable simulators?" : "Run Homebrew cleanup?",
+            confirmationTitle,
             isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }),
             titleVisibility: .visible,
             presenting: confirming
@@ -55,11 +89,20 @@ struct DeveloperToolsSection: View {
         }
     }
 
-    private func row(title: LocalizedStringKey, detail: Text, tool: CleanupViewModel.DeveloperTool, enabled: Bool) -> some View {
+    private var confirmationTitle: Text {
+        switch confirming {
+        case .homebrew: Text("Run Homebrew cleanup?")
+        case .dockerCache: Text("Delete Docker's build cache?")
+        case .runtime(let runtime): Text("Delete the \(runtime.name) simulator runtime?")
+        case .simulators, nil: Text("Delete the unavailable simulators?")
+        }
+    }
+
+    private func row(_ entry: Entry) -> some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 6) {
-                    Text(title).font(.callout)
+                    entry.title.font(.callout)
                     Text("Permanent")
                         .font(.caption2.weight(.medium))
                         .padding(.horizontal, 5)
@@ -67,14 +110,14 @@ struct DeveloperToolsSection: View {
                         .background(.red.opacity(0.15), in: Capsule())
                         .foregroundStyle(.red)
                 }
-                detail.font(.caption).foregroundStyle(.secondary)
+                entry.detail.font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            if viewModel.runningDeveloperTool == tool {
+            if viewModel.runningDeveloperTool == entry.tool {
                 ProgressView().controlSize(.small)
             } else {
-                Button("Clean…") { confirming = tool }
-                    .disabled(!enabled || viewModel.runningDeveloperTool != nil)
+                Button("Clean…") { confirming = entry.tool }
+                    .disabled(!entry.enabled || viewModel.runningDeveloperTool != nil)
             }
         }
         .padding(.vertical, 5)

@@ -32,6 +32,17 @@ import Testing
         #expect(JunkProtection.isProtected("codex-runtimes", inTargetAt: "/Users/example/.cache"))
     }
 
+    /// A download can go when someone picks it by itself; what sign-in
+    /// depends on never can.
+    @Test func onlyDownloadsCanBePickedByThemselves() {
+        #expect(JunkProtection.needsReview("ms-playwright", inTargetAt: caches))
+        #expect(JunkProtection.needsReview("huggingface", inTargetAt: "/Users/example/.cache"))
+        #expect(!JunkProtection.needsReview("CloudKit", inTargetAt: caches))
+        #expect(!JunkProtection.needsReview("com.apple.akd", inTargetAt: caches))
+        #expect(!JunkProtection.needsReview("com.example.App", inTargetAt: caches))
+        #expect(!JunkProtection.needsReview("huggingface", inTargetAt: "/Users/example/Library/Developer/Xcode/DerivedData"))
+    }
+
     @Test(arguments: ["com.apple.Music", "Microsoft", "com.example.Author", "org.swift.swiftpm", "Homebrew", "GeoServices"])
     func leavesOrdinaryCachesToBeCleaned(entry: String) {
         #expect(!JunkProtection.isProtected(entry, inTargetAt: caches))

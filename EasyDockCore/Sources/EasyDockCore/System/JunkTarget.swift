@@ -220,4 +220,42 @@ public enum JunkInUse {
             }
         }?.name
     }
+
+    /// The open app using the entry at `entryPath` of the location at
+    /// `targetPath`. An app running from inside the entry uses it wherever
+    /// it is: a build started by hand from Xcode's build folder. By name
+    /// only where entries are named after apps; a project's build folder
+    /// called like an open app is not that app's.
+    public static func owner(ofEntryAt entryPath: String, inTargetAt targetPath: String, running: [AppFootprint]) -> String? {
+        if let inside = running.first(where: { $0.path.hasPrefix(entryPath + "/") }) { return inside.name }
+        guard ["/Library/Caches", "/Library/Logs", "/Library/Application Support", "/.cache"].contains(where: targetPath.hasSuffix) else { return nil }
+        return owner(of: (entryPath as NSString).lastPathComponent, running: running)
+    }
+
+    /// The installed app `entry` is named after: by its identifier, or
+    /// with exactly its name. Stricter than `owner`, because this is shown
+    /// as what the entry is: a vendor's folder ("Google") is shared by that
+    /// vendor's apps, and a tool's folder that only starts like an app
+    /// ("zed-cli") is not that app.
+    public static func app(of entry: String, among apps: [AppFootprint]) -> AppFootprint? {
+        let lowered = entry.lowercased()
+        return apps.first { app in
+            app.identifiers.contains { id in
+                let id = id.lowercased()
+                return lowered == id || lowered.hasPrefix(id + ".")
+            }
+        } ?? apps.first { app in
+            app.names.contains { $0.lowercased() == lowered }
+        }
+    }
+
+    /// What to call an entry of a location. Xcode names a project's build
+    /// folder after the project and a hash of where it is
+    /// ("EasyDock-bhqkzvnwpkcxjyfhlyxkkgfpsjrm"): the project's name says it.
+    public static func title(of entry: String, inTargetAt path: String) -> String {
+        guard path.hasSuffix("/DerivedData"), let dash = entry.lastIndex(of: "-") else { return entry }
+        let hash = entry[entry.index(after: dash)...]
+        guard dash != entry.startIndex, hash.count == 28, hash.allSatisfy({ $0.isASCII && $0.isLowercase }) else { return entry }
+        return String(entry[..<dash])
+    }
 }

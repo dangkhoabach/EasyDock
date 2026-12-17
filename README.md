@@ -45,10 +45,19 @@ them a click away in the menu bar.
   every app and process with Quit and Force Quit. Alerts when the Mac runs hot or the battery
   runs low, and when memory runs short, naming the heaviest apps you aren't using. Apps you
   choose can be quit once they go unused for a while, the normal way: unsaved work asks first.
-- **Cleanup.** Caches, browser and Electron apps' caches, iPhone updates and build leftovers;
-  an open app's caches are left until it quits, and a build cache while a build is running.
-  The caches that sign-in, iCloud and password apps depend on are never touched, nor are AI
-  models and test browsers kept in cache folders. A large files scan, old items in Downloads, and
+- **Cleanup.** Caches, browser and Electron apps' caches, iPhone updates and build leftovers.
+  Each location opens to show what is in it, app by app, and one entry can be picked without
+  the rest. An open app's caches are left until it quits, and a build cache while a build is
+  running. The caches that sign-in, iCloud and password apps depend on are never touched; AI
+  models and test browsers kept in cache folders are listed apart, marked to check first, and
+  go only when ticked themselves. Sizes count a file with several names, or copies that share
+  their storage, once. **Projects** finds the folders your tools build and can build again
+  (`node_modules`, `.next`, `.build`, `bin` and `obj`, `target`, `Pods`) in the projects you
+  have not touched for a while: only next to the project's own file and, in a git repository,
+  only what git ignores and tracks nothing in; never in a project a program is working in.
+  A large files scan with a filter by kind and when each file was last opened; files with
+  the same contents, found by hash, with one copy kept; virtual machines and the models kept
+  by Ollama, LM Studio and Hugging Face, each with its size. Old items in Downloads, and
   an uninstaller that lists every app with its size and when it was last opened and removes
   several at once with everything they left: what is named after the app, its helpers or its
   app groups, its background jobs, stopped first, and for apps installed for every user their
@@ -59,8 +68,10 @@ them a click away in the menu bar.
   Trash; what EasyDock moved there is deleted for good after a week, or when you choose, and the
   rest of the Trash is left alone. Emptying the Trash comes last and takes all of it, as Finder
   shows it: locked items, every disk's Trash, and iCloud Drive's through Finder. Unavailable
-  simulators and Homebrew's old versions are cleaned by their own tools, when those are
-  installed. Caches can be cleaned on a schedule; Xcode's archives only by hand.
+  simulators, the simulator runtimes Xcode downloaded, Homebrew's old versions and Docker's
+  build cache are cleaned by their own tools, when those are installed. A history keeps what
+  each clean took and what it left. Caches can be cleaned on a schedule; Xcode's archives,
+  projects and everything marked to check first only by hand.
 - **Always on Top.** ⌃⌥T keeps the window you are using above the others, as PowerToys does
   on Windows. macOS doesn't let an app put another app's window above the one in use, so
   EasyDock shows a live copy of the pinned window above the others while you work elsewhere;
@@ -173,6 +184,9 @@ Download the latest version from
   password or a two-factor key keeps it out of the clipboard history.
 - A saved window layout keeps each window's title, to find the window again, in EasyDock's
   database on your Mac.
+- The cleanup history keeps, for the last hundred cleans, the names of what was taken and of
+  what was left, in the same database. Looking for copies reads the files it compares; nothing
+  of them is kept.
 
 ## Undocumented macOS calls
 

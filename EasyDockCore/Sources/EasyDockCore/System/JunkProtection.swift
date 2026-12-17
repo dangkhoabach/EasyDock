@@ -52,6 +52,13 @@ public enum JunkProtection {
         if path.hasSuffix("/Library/Logs") { return name == "diagnosticreportsfornewhardware" }
         return false
     }
+
+    /// Whether a protected entry is one of the downloads: it stays when
+    /// its location is emptied, but can go when it is picked by itself,
+    /// by someone who knows it has to be installed again.
+    public static func needsReview(_ entry: String, inTargetAt path: String) -> Bool {
+        (path.hasSuffix("/Library/Caches") || path.hasSuffix("/.cache")) && downloads.contains(entry.lowercased())
+    }
 }
 
 /// Telling a build cache a build tool is writing to from one that can go.
