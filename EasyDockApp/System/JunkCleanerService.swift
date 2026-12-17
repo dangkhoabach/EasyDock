@@ -46,15 +46,20 @@ actor JunkCleanerService {
     /// The apps open now, whose caches are left: they would only write
     /// them again, into the Trash.
     private let running: @Sendable () -> [AppFootprint]
+    /// The programs running now (`JunkBuildTools.programNames`): a build
+    /// cache one of them writes to is left until it is done.
+    private let runningTools: @Sendable () -> Set<String>
 
     init(targets: [JunkTarget]? = nil,
          discard: @escaping @Sendable (URL) throws -> URL? = JunkCleanerService.moveToTrash,
          ledger: TrashLedger? = AppDatabase.shared.map { TrashLedger(dbQueue: $0.dbQueue) },
-         running: @escaping @Sendable () -> [AppFootprint] = JunkCleanerService.runningApps) {
+         running: @escaping @Sendable () -> [AppFootprint] = JunkCleanerService.runningApps,
+         runningTools: @escaping @Sendable () -> Set<String> = JunkCleanerService.runningPrograms) {
         self.overrideTargets = targets
         self.discard = discard
         self.ledger = ledger
         self.running = running
+        self.runningTools = runningTools
     }
 
     @Sendable nonisolated static func moveToTrash(_ url: URL) throws -> URL? {
@@ -72,6 +77,29 @@ actor JunkCleanerService {
             return AppFootprint(bundleID: id, name: app.localizedName ?? fileName, path: url.path,
                                 names: [fileName, app.executableURL?.lastPathComponent].compactMap { $0 })
         }
+    }
+
+    /// The names of the user's running programs, read from each process's
+    /// arguments. One whose arguments can't be read goes by its own name.
+    @Sendable nonisolated static func runningPrograms() -> Set<String> {
+        var pids = [pid_t](repeating: 0, count: 8192)
+        let bytes = proc_listpids(UInt32(PROC_UID_ONLY), getuid(), &pids, Int32(pids.count * MemoryLayout<pid_t>.stride))
+        guard bytes > 0 else { return [] }
+        var limit: Int32 = 0
+        var limitSize = MemoryLayout<Int32>.size
+        guard sysctlbyname("kern.argmax", &limit, &limitSize, nil, 0) == 0, limit > 0 else { return [] }
+        var buffer = [UInt8](repeating: 0, count: Int(limit))
+        var names: Set<String> = []
+        for pid in pids.prefix(Int(bytes) / MemoryLayout<pid_t>.stride) where pid > 0 {
+            var request: [Int32] = [CTL_KERN, KERN_PROCARGS2, pid]
+            var size = buffer.count
+            if sysctl(&request, 3, &buffer, &size, nil, 0) == 0 {
+                names.formUnion(JunkBuildTools.programNames(arguments: JunkBuildTools.arguments(fromProcArgs: Array(buffer[..<size]))))
+            } else if let name = ProcessListService.processName(for: pid) {
+                names.insert(name.lowercased())
+            }
+        }
+        return names
     }
 
     /// macOS lets only apps with Full Disk Access list `~/.Trash`; without
@@ -130,11 +158,21 @@ actor JunkCleanerService {
         }
     }
 
-    /// What cleaning a target would move: the folder's contents, or for
-    /// Application Support only its Chromium and Electron cache folders.
+    /// What cleaning a target would move: the folder's contents without
+    /// what stays (`JunkProtection`), or for Application Support only its
+    /// Chromium and Electron cache folders.
     nonisolated static func size(of path: String, mode: JunkTarget.Mode) -> Int64 {
-        guard mode == .chromiumCaches else { return directorySize(at: path) }
-        return chromiumCacheFolders(in: path).reduce(0) { $0 + directorySize(at: $1) }
+        switch mode {
+        case .chromiumCaches:
+            return chromiumCacheFolders(in: path).reduce(0) { $0 + directorySize(at: $1) }
+        case .item:
+            return directorySize(at: path)
+        case .contents:
+            let kept = ((try? FileManager.default.contentsOfDirectory(atPath: path)) ?? [])
+                .filter { JunkProtection.isProtected($0, inTargetAt: path) }
+                .reduce(Int64(0)) { $0 + itemSize(at: path + "/" + $1) }
+            return max(0, directorySize(at: path) - kept)
+        }
     }
 
     nonisolated static func chromiumCacheFolders(in path: String) -> [String] {
@@ -192,6 +230,9 @@ actor JunkCleanerService {
         var skipped: [String]
         /// Open apps whose caches were left, by name.
         var inUse: [String] = []
+        /// Targets with a build cache left because a tool that writes to
+        /// it is running, by name.
+        var building: [String] = []
         /// What is still in the Trash after EasyDock emptied it: iCloud
         /// Drive's, which only Finder should empty, and items EasyDock
         /// couldn't delete. Zero when the Trash wasn't selected.
@@ -210,7 +251,9 @@ actor JunkCleanerService {
         var skipped: [String] = []
         var inUse: Set<String> = []
         var entries: [TrashLedger.Entry] = []
+        var building: [String] = []
         let running = running()
+        let tools = runningTools()
 
         // Emptying `~/Library/Caches` already removes the Homebrew and pip
         // caches nested inside it, so cleaning those again would only fail on
@@ -220,26 +263,27 @@ actor JunkCleanerService {
 
         for target in selected where target != trash {
             do {
-                let outcome = try remove(target, running: running)
+                let outcome = try remove(target, running: running, tools: tools)
                 moved += outcome.freedBytes
                 inUse.formUnion(outcome.inUse)
                 entries += outcome.entries
                 if outcome.failures > 0 { skipped.append(target.name) }
+                if outcome.isBuilding { building.append(target.name) }
             } catch {
                 skipped.append(target.name)
             }
         }
         guard let trash else {
             try? ledger?.record(entries)
-            return CleanResult(freedBytes: moved, skipped: skipped, inUse: inUse.sorted())
+            return CleanResult(freedBytes: moved, skipped: skipped, inUse: inUse.sorted(), building: building)
         }
         guard !Self.isRelocated(trash.path) else {
             try? ledger?.record(entries)
-            return CleanResult(freedBytes: 0, skipped: skipped + [trash.name], inUse: inUse.sorted())
+            return CleanResult(freedBytes: 0, skipped: skipped + [trash.name], inUse: inUse.sorted(), building: building)
         }
         let emptied = Self.emptyTrash(local: Self.localTrashFolders(), iCloud: Self.iCloudTrashFolders())
         if emptied.left > 0 && emptied.iCloud < emptied.left { skipped.append(trash.name) }
-        return CleanResult(freedBytes: emptied.freed, skipped: skipped, inUse: inUse.sorted(), trashLeft: emptied.left)
+        return CleanResult(freedBytes: emptied.freed, skipped: skipped, inUse: inUse.sorted(), building: building, trashLeft: emptied.left)
     }
 
     /// Deletes everything in the `local` Trash folders for good. `freed` is
@@ -275,6 +319,8 @@ actor JunkCleanerService {
         var failures = 0
         /// Open apps whose items were left.
         var inUse: Set<String> = []
+        /// A build cache was left: a tool that writes to it is running.
+        var isBuilding = false
         var entries: [TrashLedger.Entry] = []
     }
 
@@ -296,19 +342,33 @@ actor JunkCleanerService {
     /// cleaning would empty whatever it points at — somewhere this service
     /// never audited and the user never picked. Children don't need this:
     /// `trashItem` on a symlink takes the link, not its destination.
-    nonisolated static func isRelocated(_ path: String) -> Bool {
-        let values = try? URL(fileURLWithPath: path).resourceValues(forKeys: [.isSymbolicLinkKey])
-        return values?.isSymbolicLink == true
+    ///
+    /// A folder above the target can be the link just as well
+    /// (`~/Library/Developer` on another volume), so each one up to the
+    /// home folder is looked at. Outside the home folder only the target
+    /// is: macOS's own `/var` is a link.
+    nonisolated static func isRelocated(_ path: String, homeDirectory: String = NSHomeDirectory()) -> Bool {
+        func isLink(_ path: String) -> Bool {
+            (try? URL(fileURLWithPath: path).resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == true
+        }
+        guard path.hasPrefix(homeDirectory + "/") else { return isLink(path) }
+        var current = path
+        while current.count > homeDirectory.count {
+            if isLink(current) { return true }
+            current = (current as NSString).deletingLastPathComponent
+        }
+        return false
     }
 
     /// Moves a target's items to the Trash; the Trash itself is emptied by
     /// `emptyTrash`, the only place that deletes for good.
     ///
-    /// Two kinds of item are left without counting as a failure: a folder
-    /// macOS keeps EasyDock from reading (Safari's, CloudKit's caches),
-    /// which no move can take, and an open app's, which it would write
-    /// again straight away — into the Trash, where it would keep growing.
-    private func remove(_ target: JunkTarget, running: [AppFootprint]) throws -> RemovalOutcome {
+    /// Four kinds of item are left without counting as a failure: what
+    /// must stay (`JunkProtection`); a folder macOS keeps EasyDock from
+    /// reading (Safari's caches), which no move can take; an open app's,
+    /// which it would write again straight away — into the Trash, where it
+    /// would keep growing; and a build cache a running tool writes to.
+    private func remove(_ target: JunkTarget, running: [AppFootprint], tools: Set<String>) throws -> RemovalOutcome {
         guard !Self.isRelocated(target.path) else { throw CleanError.relocatedTarget }
         let items: [URL]
         switch target.mode {
@@ -324,6 +384,7 @@ actor JunkCleanerService {
         // locked file: one undeletable cache entry shouldn't leave the
         // other 4 GB in place.
         for item in items {
+            if target.mode == .contents, JunkProtection.isProtected(item.lastPathComponent, inTargetAt: target.path) { continue }
             // An app's folder in Application Support is the first part
             // below it; elsewhere the item itself is named after its app.
             let owner = target.mode == .chromiumCaches
@@ -334,6 +395,10 @@ actor JunkCleanerService {
                 continue
             }
             guard !Self.isUnreadableFolder(item) else { continue }
+            if JunkBuildTools.isBusy(item.path, running: tools) {
+                outcome.isBuilding = true
+                continue
+            }
             let bytes = Self.itemSize(at: item.path)
             do {
                 let trashURL = try discard(item)

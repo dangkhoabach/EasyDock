@@ -1705,6 +1705,17 @@
         }
       }
     },
+    "Check first": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểm tra trước"
+          }
+        }
+      }
+    },
     "Check for Updates…": {
       "localizations": {
         "vi": {
@@ -3938,6 +3949,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nửa trái"
+          }
+        }
+      }
+    },
+    "Left alone: the caches that sign-in, iCloud and password apps depend on, AI models and test browsers kept in cache folders, the caches of open apps, and build caches while a build is running.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luôn được chừa lại: bộ nhớ đệm mà việc đăng nhập, iCloud và ứng dụng mật khẩu cần đến, mô hình AI và trình duyệt kiểm thử nằm trong thư mục bộ nhớ đệm, bộ nhớ đệm của ứng dụng đang mở, và bộ nhớ đệm build khi đang build."
+          }
+        }
+      }
+    },
+    "Left because a build tool is running: %@. Clean again when it is done.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã chừa lại vì công cụ build đang chạy: %@. Hãy dọn lại khi build xong."
           }
         }
       }

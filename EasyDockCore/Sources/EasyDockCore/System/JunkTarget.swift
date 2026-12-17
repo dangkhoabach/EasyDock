@@ -16,6 +16,14 @@ public struct JunkTarget: Sendable, Equatable, Identifiable {
         case chromiumCaches
     }
 
+    public enum Safety: Sendable, Equatable {
+        /// Rebuilt or downloaded again on its own the next time it is needed.
+        case safe
+        /// Losing it can cost something that doesn't come back by itself:
+        /// the user decides each time, and a schedule never takes it.
+        case review
+    }
+
     public var id: String { path }
     public let name: String
     /// Shown under the name: what this is and what losing it costs.
@@ -25,13 +33,15 @@ public struct JunkTarget: Sendable, Equatable, Identifiable {
     /// Skip the Trash and delete outright. Only true for the Trash itself,
     /// which obviously cannot be moved into the Trash.
     public let deletesPermanently: Bool
+    public let safety: Safety
 
-    public init(name: String, detail: String, path: String, mode: Mode, deletesPermanently: Bool) {
+    public init(name: String, detail: String, path: String, mode: Mode, deletesPermanently: Bool, safety: Safety = .safe) {
         self.name = name
         self.detail = detail
         self.path = path
         self.mode = mode
         self.deletesPermanently = deletesPermanently
+        self.safety = safety
     }
 
     /// Drops every target that lives inside another one in the same list.
@@ -67,8 +77,11 @@ public struct JunkTarget: Sendable, Equatable, Identifiable {
     /// against the flag rather than the path so a future
     /// `deletesPermanently: true` entry is excluded the moment it is added,
     /// without anyone having to remember this decision.
+    ///
+    /// Neither is anything marked for review: nobody looks at the list
+    /// before an unattended run, and looking first is the point of the mark.
     public var isEligibleForScheduledCleaning: Bool {
-        !deletesPermanently
+        !deletesPermanently && safety == .safe
     }
 
     /// The subset of `paths` the scheduler is allowed to act on. Applied to
@@ -119,7 +132,7 @@ public struct JunkTarget: Sendable, Equatable, Identifiable {
             JunkTarget(name: "Xcode iOS DeviceSupport", detail: "Symbols for every iOS version this Mac has connected to",
                        path: path("Library/Developer/Xcode/iOS DeviceSupport"), mode: .contents, deletesPermanently: false),
             JunkTarget(name: "Xcode Archives", detail: "Past archives — check before deleting",
-                       path: path("Library/Developer/Xcode/Archives"), mode: .contents, deletesPermanently: false),
+                       path: path("Library/Developer/Xcode/Archives"), mode: .contents, deletesPermanently: false, safety: .review),
             JunkTarget(name: "Simulator caches", detail: "~/Library/Developer/CoreSimulator/Caches",
                        path: path("Library/Developer/CoreSimulator/Caches"), mode: .contents, deletesPermanently: false),
             JunkTarget(name: "SwiftPM cache", detail: "Cloned package checkouts, re-fetched on demand",

@@ -125,6 +125,9 @@ struct CleanupView: View {
                 }
                 .padding(10)
             }
+            Text("Left alone: the caches that sign-in, iCloud and password apps depend on, AI models and test browsers kept in cache folders, the caches of open apps, and build caches while a build is running.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
             DeveloperToolsSection()
         }
         .padding(24)
@@ -190,6 +193,14 @@ struct CleanupView: View {
                             .padding(.vertical, 1)
                             .background(.red.opacity(0.15), in: Capsule())
                             .foregroundStyle(.red)
+                    }
+                    if target.safety == .review {
+                        Text("Check first")
+                            .font(.caption2.weight(.medium))
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .background(.orange.opacity(0.15), in: Capsule())
+                            .foregroundStyle(.orange)
                     }
                 }
                 Text(LocalizedStringKey(target.detail)).font(.caption).foregroundStyle(.secondary).lineLimit(1)

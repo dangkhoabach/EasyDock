@@ -134,4 +134,116 @@ import Testing
         #expect(try ledger.entries().map(\.trashPath) == [trash.appendingPathComponent("com.example.Closed").path])
         #expect(try ledger.entries().first?.bytes == result.freedBytes)
     }
+
+    /// A folder to stand in for the home folder, and one for the Trash.
+    private func scratch() throws -> (home: URL, trash: URL) {
+        let root = URL(fileURLWithPath: NSTemporaryDirectory()).resolvingSymlinksInPath()
+            .appendingPathComponent("JunkCleanerServiceTests-\(UUID().uuidString)")
+        let home = root.appendingPathComponent("home"), trash = root.appendingPathComponent("trash")
+        try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
+        return (home, trash)
+    }
+
+    private func fill(_ folder: URL, with names: [String]) throws {
+        for name in names {
+            try FileManager.default.createDirectory(at: folder.appendingPathComponent(name), withIntermediateDirectories: true)
+            try Data(repeating: 1, count: 64 * 1024).write(to: folder.appendingPathComponent(name + "/cache.db"))
+        }
+    }
+
+    private func service(_ target: JunkTarget, trash: URL, tools: Set<String> = []) -> JunkCleanerService {
+        JunkCleanerService(
+            targets: [target],
+            discard: { url in
+                let moved = trash.appendingPathComponent(url.lastPathComponent)
+                try FileManager.default.moveItem(at: url, to: moved)
+                return moved
+            },
+            ledger: nil,
+            running: { [] },
+            runningTools: { tools }
+        )
+    }
+
+    /// What sign-in and iCloud depend on, and downloads kept in the cache
+    /// folder, stay, and the size shown is what would move, without them.
+    @Test func keepsWhatMustStayAndLeavesItOutOfTheSize() async throws {
+        let (home, trash) = try scratch()
+        defer { try? TrashFolders.removePermanently(home.deletingLastPathComponent()) }
+        let caches = home.appendingPathComponent("Library/Caches")
+        try fill(caches, with: ["CloudKit", "com.apple.akd", "huggingface", "com.example.App"])
+        let target = JunkTarget(name: "Caches", detail: "", path: caches.path, mode: .contents, deletesPermanently: false)
+
+        let whole = JunkCleanerService.directorySize(at: caches.path)
+        let offered = JunkCleanerService.size(of: caches.path, mode: .contents)
+        #expect(offered == JunkCleanerService.itemSize(at: caches.appendingPathComponent("com.example.App").path))
+        #expect(offered < whole)
+
+        let result = await service(target, trash: trash).clean(paths: [caches.path])
+
+        #expect(result.skipped.isEmpty)
+        #expect(result.freedBytes == offered)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: trash.path) == ["com.example.App"])
+        #expect(try FileManager.default.contentsOfDirectory(atPath: caches.path).sorted() == ["CloudKit", "com.apple.akd", "huggingface"])
+    }
+
+    /// A build in progress writes to its cache: taking it would break the
+    /// build and the tool would write it again, into the Trash.
+    @Test func leavesABuildCacheWhileItsToolRuns() async throws {
+        let (home, trash) = try scratch()
+        defer { try? TrashFolders.removePermanently(home.deletingLastPathComponent()) }
+        let derivedData = home.appendingPathComponent("Library/Developer/Xcode/DerivedData")
+        try fill(derivedData, with: ["App-abc"])
+        let target = JunkTarget(name: "DerivedData", detail: "", path: derivedData.path, mode: .contents, deletesPermanently: false)
+
+        let during = await service(target, trash: trash, tools: ["finder", "xcodebuild"]).clean(paths: [derivedData.path])
+        #expect(during.building == ["DerivedData"])
+        #expect(during.skipped.isEmpty)
+        #expect(during.freedBytes == 0)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: trash.path).isEmpty)
+
+        let after = await service(target, trash: trash, tools: ["finder"]).clean(paths: [derivedData.path])
+        #expect(after.building.isEmpty)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: trash.path) == ["App-abc"])
+    }
+
+    /// The package caches inside `~/Library/Caches` are met one by one when
+    /// all of it is emptied: only the one being written to stays.
+    @Test func leavesOnlyTheBusyToolCacheWhenTheAppCachesAreEmptied() async throws {
+        let (home, trash) = try scratch()
+        defer { try? TrashFolders.removePermanently(home.deletingLastPathComponent()) }
+        let caches = home.appendingPathComponent("Library/Caches")
+        try fill(caches, with: ["org.swift.swiftpm", "com.example.App"])
+        let target = JunkTarget(name: "Caches", detail: "", path: caches.path, mode: .contents, deletesPermanently: false)
+
+        let result = await service(target, trash: trash, tools: ["swift-build"]).clean(paths: [caches.path])
+
+        #expect(result.building == ["Caches"])
+        #expect(try FileManager.default.contentsOfDirectory(atPath: trash.path) == ["com.example.App"])
+        #expect(try FileManager.default.contentsOfDirectory(atPath: caches.path) == ["org.swift.swiftpm"])
+    }
+
+    /// A folder above the target moved to another volume and linked back
+    /// relocates the target just as a link at the target does.
+    @Test func detectsALinkAboveTheTarget() throws {
+        let (home, _) = try scratch()
+        defer { try? TrashFolders.removePermanently(home.deletingLastPathComponent()) }
+        let fileManager = FileManager.default
+        let real = home.appendingPathComponent("Elsewhere")
+        try fileManager.createDirectory(at: real.appendingPathComponent("Xcode/DerivedData"), withIntermediateDirectories: true)
+        try fileManager.createDirectory(at: home.appendingPathComponent("Library"), withIntermediateDirectories: true)
+        try fileManager.createSymbolicLink(at: home.appendingPathComponent("Library/Developer"), withDestinationURL: real)
+
+        let linked = home.appendingPathComponent("Library/Developer/Xcode/DerivedData").path
+        #expect(JunkCleanerService.isRelocated(linked, homeDirectory: home.path))
+        #expect(!JunkCleanerService.isRelocated(real.appendingPathComponent("Xcode/DerivedData").path, homeDirectory: home.path))
+    }
+
+    /// The names come from real processes: this one is among them.
+    @Test func readsTheNamesOfRunningPrograms() {
+        let names = JunkCleanerService.runningPrograms()
+        #expect(!names.isEmpty)
+        #expect(names.contains(ProcessInfo.processInfo.processName.lowercased()))
+    }
 }

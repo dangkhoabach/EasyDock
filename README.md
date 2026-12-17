@@ -46,7 +46,9 @@ them a click away in the menu bar.
   runs low, and when memory runs short, naming the heaviest apps you aren't using. Apps you
   choose can be quit once they go unused for a while, the normal way: unsaved work asks first.
 - **Cleanup.** Caches, browser and Electron apps' caches, iPhone updates and build leftovers;
-  an open app's caches are left until it quits. A large files scan, old items in Downloads, and
+  an open app's caches are left until it quits, and a build cache while a build is running.
+  The caches that sign-in, iCloud and password apps depend on are never touched, nor are AI
+  models and test browsers kept in cache folders. A large files scan, old items in Downloads, and
   an uninstaller that lists every app with its size and when it was last opened and removes
   several at once with everything they left: what is named after the app, its helpers or its
   app groups, its background jobs, stopped first, and for apps installed for every user their
@@ -58,7 +60,7 @@ them a click away in the menu bar.
   rest of the Trash is left alone. Emptying the Trash comes last and takes all of it, as Finder
   shows it: locked items, every disk's Trash, and iCloud Drive's through Finder. Unavailable
   simulators and Homebrew's old versions are cleaned by their own tools, when those are
-  installed. Caches can be cleaned on a schedule.
+  installed. Caches can be cleaned on a schedule; Xcode's archives only by hand.
 - **Always on Top.** ⌃⌥T keeps the window you are using above the others, as PowerToys does
   on Windows. macOS doesn't let an app put another app's window above the one in use, so
   EasyDock shows a live copy of the pinned window above the others while you work elsewhere;
@@ -245,7 +247,9 @@ the system.
 - GRDB, Sparkle and libwebp (through SDWebImage's `libwebp-Xcode` package, for writing WebP)
   are pinned in `Package.resolved`. 7-Zip 26.06 is built from its unmodified source in
   [`ThirdParty/7-Zip`](ThirdParty/7-Zip/README.md) and runs as a separate program,
-  `Contents/Helpers/7zz`. Their licenses are in Settings › Third-Party Software and in
+  `Contents/Helpers/7zz`. The names of the cache folders Cleanup leaves alone come from
+  [Purge](https://github.com/jithin-sabu/purge-app). Their licenses are in Settings ›
+  Third-Party Software and in
   [`ThirdPartyNotices.txt`](EasyDockApp/Resources/ThirdPartyNotices.txt).
 
 ## Build from source

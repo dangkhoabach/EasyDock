@@ -123,6 +123,9 @@ final class CleanupViewModel {
         if !result.inUse.isEmpty {
             message += " " + String(localized: "Left the caches of open apps: \(result.inUse.joined(separator: ", ")). Quit them and clean again.", bundle: AppLocale.bundle)
         }
+        if !result.building.isEmpty {
+            message += " " + String(localized: "Left because a build tool is running: \(result.building.joined(separator: ", ")). Clean again when it is done.", bundle: AppLocale.bundle)
+        }
         // Only worth saying when it fell short, or when Finder did all of it.
         if let finderMessage, finderOutcome == false || finderOnly {
             message += " " + finderMessage
