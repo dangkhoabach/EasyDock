@@ -45,6 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DropZoneController.shared.start()
         QuickConvertController.shared.start()
         MemoryReliefController.shared.start()
+        AppVolumeEngine.shared.start()
         NotificationManager.shared.onRouteSelected = { route in
             AppNavigationState.shared.handleNotificationRoute(route)
         }
@@ -72,6 +73,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } else {
             DispatchQueue.main.async { WindowPresenter.showMainWindow() }
         }
+    }
+
+    /// Every way of quitting ends here, an update that restarts the app
+    /// included.
+    func applicationWillTerminate(_ notification: Notification) {
+        AppVolumeEngine.shared.shutdown()
     }
 
     /// Archives double-clicked in Finder or opened with EasyDock. At launch

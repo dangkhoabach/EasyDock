@@ -23,6 +23,8 @@ enum PrivateAPIs {
     private typealias PostEventRecord = @convention(c) (UnsafeMutablePointer<ProcessSerialNumber>, UnsafeMutablePointer<UInt8>) -> Int32
     private typealias ResponsiblePID = @convention(c) (pid_t) -> pid_t
     private typealias CopyPowerSourcesByType = @convention(c) (Int32) -> Unmanaged<CFTypeRef>?
+    private typealias TCCPreflight = @convention(c) (CFString, CFDictionary?) -> Int
+    private typealias TCCRequest = @convention(c) (CFString, CFDictionary?, @escaping @convention(block) (Bool) -> Void) -> Void
 
     nonisolated(unsafe) private static let skyLight = dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_LAZY)
 
@@ -44,6 +46,39 @@ enum PrivateAPIs {
     private static let postEventRecord = symbol("SLPSPostEventRecordTo", as: PostEventRecord.self)
     private static let responsiblePID = symbol("responsibility_get_pid_responsible_for_pid", as: ResponsiblePID.self)
     private static let copyPowerSourcesByType = symbol("IOPSCopyPowerSourcesByType", as: CopyPowerSourcesByType.self)
+
+    nonisolated(unsafe) private static let tcc = dlopen("/System/Library/PrivateFrameworks/TCC.framework/Versions/A/TCC", RTLD_LAZY)
+    private static let tccPreflight = tcc.flatMap { dlsym($0, "TCCAccessPreflight") }.map { unsafeBitCast($0, to: TCCPreflight.self) }
+    private static let tccRequest = tcc.flatMap { dlsym($0, "TCCAccessRequest") }.map { unsafeBitCast($0, to: TCCRequest.self) }
+    private static let audioCaptureService = "kTCCServiceAudioCapture"
+
+    // MARK: - System audio
+
+    enum AudioCaptureAccess: Sendable {
+        case granted, denied, undetermined
+    }
+
+    /// Whether EasyDock may read the sound other apps play ("System Audio
+    /// Recording Only" in System Settings), which changing an app's volume
+    /// needs. macOS has no public call that tells without asking the user,
+    /// and a tap made without the grant plays silence where the app's sound
+    /// should be. `nil` without the call.
+    static func audioCaptureAccess() -> AudioCaptureAccess? {
+        guard let tccPreflight else { return nil }
+        switch tccPreflight(audioCaptureService as CFString, nil) {
+        case 0: return .granted
+        case 1: return .denied
+        default: return .undetermined
+        }
+    }
+
+    /// Shows macOS's question the first time; afterwards it answers at once
+    /// with what the user chose. False when the call is gone.
+    static func requestAudioCapture(_ completion: @escaping @Sendable (Bool) -> Void) -> Bool {
+        guard let tccRequest else { return false }
+        tccRequest(audioCaptureService as CFString, nil, completion)
+        return true
+    }
 
     // MARK: - Power sources
 

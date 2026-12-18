@@ -48,6 +48,8 @@ struct ContentView: View {
                 ClipboardSettingsView()
             case .tools:
                 ToolsView()
+            case .appVolume:
+                AppVolumeView()
             case .system:
                 SystemView()
             case .cleanup:

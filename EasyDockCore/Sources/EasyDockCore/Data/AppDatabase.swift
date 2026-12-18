@@ -86,6 +86,16 @@ public struct AppDatabase: Sendable {
                 )
                 """)
         }
+        migrator.registerMigration("v6_appVolumes") { db in
+            try db.execute(sql: """
+                CREATE TABLE app_volumes (
+                    bundle_id TEXT PRIMARY KEY NOT NULL,
+                    level REAL NOT NULL,
+                    muted INTEGER NOT NULL,
+                    updated_at REAL NOT NULL
+                )
+                """)
+        }
         return migrator
     }
 }

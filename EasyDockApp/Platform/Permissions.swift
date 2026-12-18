@@ -3,11 +3,11 @@ import ApplicationServices
 import Observation
 import ScreenCaptureKit
 
-/// The two privacy grants EasyDock's features need. Both are given in System
+/// The privacy grants EasyDock's features need. They are given in System
 /// Settings while EasyDock is in the background, so they are read again each
-/// time the app becomes active, and every two seconds while one is missing —
-/// otherwise a feature allowed from System Settings stayed off until
-/// EasyDock was next brought forward.
+/// time the app becomes active, and every two seconds while one of the two
+/// that every user needs is missing — otherwise a feature allowed from System
+/// Settings stayed off until EasyDock was next brought forward.
 @MainActor
 @Observable
 final class Permissions {
@@ -17,6 +17,11 @@ final class Permissions {
     private(set) var accessibility = AXIsProcessTrusted()
     /// Window thumbnails in the switcher.
     private(set) var screenRecording = CGPreflightScreenCaptureAccess()
+
+    /// Reading the sound of other apps, which only App Volume needs. Not
+    /// part of `allGranted`: nobody who leaves that feature alone should be
+    /// told a permission is missing. `nil` when macOS no longer says.
+    private(set) var systemAudio = PrivateAPIs.audioCaptureAccess()
 
     var allGranted: Bool { accessibility && screenRecording }
 
@@ -35,6 +40,8 @@ final class Permissions {
         let accessibility = AXIsProcessTrusted(), screenRecording = CGPreflightScreenCaptureAccess()
         if accessibility != self.accessibility { self.accessibility = accessibility }
         if screenRecording != self.screenRecording { self.screenRecording = screenRecording }
+        let systemAudio = PrivateAPIs.audioCaptureAccess()
+        if systemAudio != self.systemAudio { self.systemAudio = systemAudio }
         updatePolling()
     }
 
@@ -71,6 +78,16 @@ final class Permissions {
             _ = try? await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
             openPrivacyPane("Privacy_ScreenCapture")
         }
+    }
+
+    /// macOS asks once. After a refusal the switch is in System Settings,
+    /// under Screen & System Audio Recording, and a change made there
+    /// reaches EasyDock only when it is opened again.
+    func requestSystemAudio() {
+        let asked = systemAudio == .undetermined && PrivateAPIs.requestAudioCapture { _ in
+            Task { @MainActor in Permissions.shared.refresh() }
+        }
+        if !asked { openPrivacyPane("Privacy_ScreenCapture") }
     }
 
     private func openPrivacyPane(_ anchor: String) {

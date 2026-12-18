@@ -115,9 +115,12 @@ them a click away in the menu bar.
   4 hours, or while apps you choose are open; the display can be left to sleep. It stops on
   battery at a level you choose, and the menu bar icon shows a cup while it is on. ⌃⌥A turns
   it on and off. A session carries on when EasyDock starts again on its own, as after an update.
+- **App Volume.** A volume of its own for each app that plays sound: turn the music down and
+  leave the call as it is, or mute one app. An app keeps its volume the next time it opens, and
+  an app at 100% is not touched at all. On macOS 14.4 and later.
 - **Menu bar panel.** Switches for each feature, the clipboard history, the Mac's vitals and
-  the busiest apps, cleanup, the process list and the tools, opened from the menu bar or with
-  ⌃⌥D. The icon can show the CPU.
+  the busiest apps, cleanup, the process list, the tools and the volume of each app, opened
+  from the menu bar or with ⌃⌥D. The icon can show the CPU.
 - English and Vietnamese, light and dark appearance. Opened at login, it stays in the menu bar.
 
 <table>
@@ -147,6 +150,7 @@ macOS 14 Sonoma or later, Apple silicon or Intel.
 | :--- | :--- | :--- |
 | Accessibility | Dock clicks, the window switcher, window snapping, pasting from the clipboard history, pinning a window | Those stay off; the rest works |
 | Screen Recording | Pictures of windows in the switcher, the copy of a pinned window, reading QR codes on screen | The switcher shows app icons instead, windows can't be pinned, and codes are read only from pictures and the camera |
+| System Audio Recording | App Volume: the sound of an app you turned down is taken and played back quieter | Asked when you allow it in App Volume; until then every app plays at its own volume |
 | Camera | Reading a code you hold up, only while the Scan with Camera window is open | Asked the first time that window opens; the other ways of reading codes still work |
 | Notifications | System alerts, the scheduled cleanup's report, codes found in new screenshots, an app removed with files left, memory running short | Asked when you turn one of them on, or the first time one of the last two happens |
 | Administrator password | Removing what an app installed for every user, asked once per removal | Those files stay; the rest still goes |
@@ -182,6 +186,10 @@ Download the latest version from
 - QR codes are read on your Mac with Apple's frameworks. The screen and camera pictures are never
   saved, and the last ten results live only in memory until EasyDock quits. Copying a Wi-Fi
   password or a two-factor key keeps it out of the clipboard history.
+- App Volume takes the sound of the apps you turned down or muted, changes its volume and plays
+  it straight back. Nothing of it is recorded, kept or sent anywhere, and the sound of an app at
+  100% never passes through EasyDock. macOS shows its recording indicator in the menu bar while
+  an app you turned down plays.
 - A saved window layout keeps each window's title, to find the window again, in EasyDock's
   database on your Mac.
 - The cleanup history keeps, for the last hundred cleans, the names of what was taken and of
@@ -202,7 +210,8 @@ crashing.
 | `SLSCopyManagedDisplaySpaces` | Which desktop each display shows, and which Spaces are full-screen apps, for the current desktop option |
 | `_AXUIElementGetWindow`, `_AXUIElementCreateWithRemoteToken` | Match an Accessibility window to a window number, and reach windows on other Spaces |
 | `GetProcessForPID`, `_SLPSSetFrontProcessWithOptions`, `SLPSPostEventRecordTo` | Bring one particular window forward, not just its app |
-| `responsibility_get_pid_responsible_for_pid` | Count an app's helper processes with it when memory runs short |
+| `responsibility_get_pid_responsible_for_pid` | Count an app's helper processes with it when memory runs short, and give them their app's volume |
+| `TCCAccessPreflight`, `TCCAccessRequest` | Know whether System Audio Recording is allowed, and ask for it: a tap made without it plays silence in the app's place |
 | `IOPSCopyPowerSourcesByType` | The battery of connected mice, keyboards and headphones, as `pmset -g accps` lists them, with no Bluetooth permission |
 
 The system's ⌘Tab setting is shared by the whole system and outlives the app, so EasyDock turns
@@ -220,6 +229,11 @@ the system.
   edges is off until you turn it on, and EasyDock asks you to turn macOS's off then. A window
   that won't go as small as asked keeps the side it was sent to, and its global shortcuts take
   ⌃⌥ and the arrows from other apps; remove any you need elsewhere.
+- App Volume: an app you turned down is heard about a hundredth of a second later than it
+  plays, and as a stereo mix on a surround output. The tabs of a browser share its volume, and
+  sounds of the system that belong to no app have no slider. A helper process an app starts
+  while it plays is heard at full volume for a moment, until macOS reports it. If EasyDock is
+  killed, the apps are back at full volume at once. Written and tested on macOS 27.
 - With the lid closed on battery and no external display, the Mac sleeps even with Keep Awake
   on; stopping that takes administrator rights.
 - ⌘⇧V is also "paste and match style" in some apps; change the shortcut in Settings if you
@@ -255,9 +269,11 @@ the system.
   Windows code page, and what Compress asks 7-Zip for: its arguments for each format and level,
   the archive's name and parts, and the names made NFC, and where Window Snapping puts a
   window: each size, the zones at the screen edges, moving across displays and matching a
-  layout's windows. It is tested headless.
+  layout's windows, and for App Volume: the app each audio process belongs to, which apps
+  need their sound taken, and the arithmetic of the audio callback. It is tested headless.
 - **`EasyDockApp`** (SwiftUI and AppKit): the menu bar panel, the main window, event taps,
-  Accessibility, ScreenCaptureKit, power assertions and the system readers.
+  Accessibility, ScreenCaptureKit, Core Audio process taps, power assertions and the system
+  readers.
 - GRDB, Sparkle and libwebp (through SDWebImage's `libwebp-Xcode` package, for writing WebP)
   are pinned in `Package.resolved`. 7-Zip 26.06 is built from its unmodified source in
   [`ThirdParty/7-Zip`](ThirdParty/7-Zip/README.md) and runs as a separate program,

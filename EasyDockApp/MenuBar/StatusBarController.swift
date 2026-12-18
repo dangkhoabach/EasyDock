@@ -69,6 +69,7 @@ final class StatusBarController: NSObject, NSWindowDelegate {
         panel.makeKeyAndOrderFront(nil)
         button.highlight(true)
         SystemViewModel.shared.start()
+        AppVolumeEngine.shared.viewAppeared()
         Permissions.shared.refresh()
         StageManager.shared.refresh()
     }
@@ -78,6 +79,7 @@ final class StatusBarController: NSObject, NSWindowDelegate {
         panel?.orderOut(nil)
         statusItem?.button?.highlight(false)
         SystemViewModel.shared.stop()
+        AppVolumeEngine.shared.viewDisappeared()
         lastClosedAt = Date()
     }
 

@@ -32,6 +32,15 @@ struct SettingsView: View {
                     granted: permissions.screenRecording,
                     request: permissions.requestScreenRecording
                 )
+                if AppVolumeEngine.isSupported, let systemAudio = permissions.systemAudio {
+                    permissionRow(
+                        "System Audio Recording",
+                        detail: "Only for App Volume, and only if you use it: EasyDock takes the sound of an app you turned down and plays it back quieter. Nothing is recorded or saved.",
+                        granted: systemAudio == .granted,
+                        optional: true,
+                        request: permissions.requestSystemAudio
+                    )
+                }
             } header: {
                 Text("Permissions")
             } footer: {
@@ -85,7 +94,7 @@ struct SettingsView: View {
                         }
                     }
                 }
-                Text("Right-click the icon for a short menu. In the panel, ⌘1 to ⌘5 switch tabs and Esc closes it.")
+                Text("Right-click the icon for a short menu. In the panel, ⌘1 to ⌘6 switch tabs and Esc closes it.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 
@@ -357,11 +366,13 @@ struct SettingsView: View {
     }
 
     private func permissionRow(
-        _ title: LocalizedStringKey, detail: LocalizedStringKey, granted: Bool, request: @escaping () -> Void
+        _ title: LocalizedStringKey, detail: LocalizedStringKey, granted: Bool, optional: Bool = false,
+        request: @escaping () -> Void
     ) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Image(systemName: granted ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
-                .foregroundStyle(granted ? .green : .orange)
+            // A permission only one feature needs is not a warning while it is missing.
+            Image(systemName: granted ? "checkmark.circle.fill" : optional ? "circle" : "exclamationmark.circle.fill")
+                .foregroundStyle(granted ? Color.green : optional ? Color.secondary : Color.orange)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                 Text(detail).font(.caption).foregroundStyle(.secondary)

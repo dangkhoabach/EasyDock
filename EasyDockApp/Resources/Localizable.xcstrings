@@ -1289,6 +1289,17 @@
         }
       }
     },
+    "An app at 100% is left alone. One you turn down or mute keeps that volume the next time it opens. EasyDock takes that app's sound and plays it back quieter, about a hundredth of a second later; macOS shows its recording indicator in the menu bar while such an app plays. Nothing is recorded, stored on disk or sent anywhere.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App ở 100% không bị đụng tới. App bạn giảm hoặc tắt tiếng sẽ giữ mức đó ở lần mở sau. EasyDock lấy tiếng của app đó rồi phát lại nhỏ hơn, chậm khoảng một phần trăm giây; macOS hiện đèn báo ghi âm trên thanh menu trong lúc app đó phát. Không có gì bị ghi lại, lưu vào đĩa hay gửi đi đâu."
+          }
+        }
+      }
+    },
     "An app's data; which app is unknown": {
       "localizations": {
         "vi": {
@@ -1345,6 +1356,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ứng dụng %1$@, trong Thư viện %2$@"
+          }
+        }
+      }
+    },
+    "App Volume": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Âm lượng app"
+          }
+        }
+      }
+    },
+    "App Volume needs macOS 14.4 or later.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Âm lượng app cần macOS 14.4 trở lên."
           }
         }
       }
@@ -3216,6 +3249,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "EasyDock không ghi được vào thư mục này."
+          }
+        }
+      }
+    },
+    "EasyDock is not allowed to take the sound of other apps. Allow it in System Settings under Privacy & Security › Screen & System Audio Recording, then quit EasyDock and open it again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EasyDock chưa được phép lấy tiếng của app khác. Hãy cho phép trong System Settings, mục Privacy & Security › Screen & System Audio Recording, rồi thoát EasyDock và mở lại."
           }
         }
       }
@@ -5136,6 +5180,17 @@
         }
       }
     },
+    "Mute": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tắt tiếng"
+          }
+        }
+      }
+    },
     "Name": {
       "localizations": {
         "vi": {
@@ -5253,6 +5308,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chưa ứng dụng nào cài launch agent hay daemon."
+          }
+        }
+      }
+    },
+    "No app is playing sound.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có app nào đang phát tiếng."
           }
         }
       }
@@ -5841,6 +5907,17 @@
         }
       }
     },
+    "Only for App Volume, and only if you use it: EasyDock takes the sound of an app you turned down and plays it back quieter. Nothing is recorded or saved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ cho Âm lượng app, và chỉ khi bạn dùng: EasyDock lấy tiếng của app bạn đã giảm rồi phát lại nhỏ hơn. Không có gì bị ghi lại hay lưu."
+          }
+        }
+      }
+    },
     "Only the Mac stays awake: the display still turns off and locks on its usual schedule.": {
       "localizations": {
         "vi": {
@@ -5928,6 +6005,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mở Hệ thống"
+          }
+        }
+      }
+    },
+    "Open System Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở System Settings"
           }
         }
       }
@@ -6158,12 +6246,45 @@
         }
       }
     },
+    "Pause": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạm dừng"
+          }
+        }
+      }
+    },
     "Paused after a minute without a code, to save power.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Đã tạm dừng sau một phút không thấy mã, để tiết kiệm pin."
+          }
+        }
+      }
+    },
+    "Paused, every app plays at its own volume and the volumes you set are kept.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi tạm dừng, mọi app phát ở mức của chính nó và các mức bạn đã đặt vẫn được giữ."
+          }
+        }
+      }
+    },
+    "Paused: every app plays at its own volume.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tạm dừng: mọi app phát ở mức của chính nó."
           }
         }
       }
@@ -6381,6 +6502,17 @@
         }
       }
     },
+    "Playing": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang phát"
+          }
+        }
+      }
+    },
     "Press %@ to keep the window you're using above the others.": {
       "localizations": {
         "vi": {
@@ -6479,6 +6611,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dự án"
+          }
+        }
+      }
+    },
+    "Put every app back to 100%": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đưa mọi app về 100%"
           }
         }
       }
@@ -6835,6 +6978,17 @@
         }
       }
     },
+    "Reset All": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đặt lại tất cả"
+          }
+        }
+      }
+    },
     "Restore": {
       "localizations": {
         "vi": {
@@ -6905,12 +7059,13 @@
         }
       }
     },
-    "Right-click the icon for a short menu. In the panel, ⌘1 to ⌘5 switch tabs and Esc closes it.": {
+    "Right-click the icon for a short menu. In the panel, ⌘1 to ⌘6 switch tabs and Esc closes it.": {
+      "extractionState": "manual",
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bấm chuột phải vào biểu tượng để mở menu nhanh. Trong bảng, ⌘1 đến ⌘5 để đổi tab, Esc để đóng."
+            "value": "Bấm chuột phải vào biểu tượng để mở menu nhanh. Trong bảng, ⌘1 đến ⌘6 để đổi tab, Esc để đóng."
           }
         }
       }
@@ -7731,6 +7886,17 @@
         }
       }
     },
+    "System Audio Recording": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghi âm hệ thống (System Audio Recording)"
+          }
+        }
+      }
+    },
     "TAR.BZ2: for older Linux tools": {
       "extractionState": "manual",
       "localizations": {
@@ -8280,6 +8446,17 @@
         }
       }
     },
+    "This version of macOS does not let EasyDock ask for the permission App Volume needs.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản macOS này không cho EasyDock xin quyền mà Âm lượng app cần."
+          }
+        }
+      }
+    },
     "This video's format doesn't fit in MP4 as it is. Choose H.264 or HEVC.": {
       "extractionState": "manual",
       "localizations": {
@@ -8337,6 +8514,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đến"
+          }
+        }
+      }
+    },
+    "To give an app a volume of its own, EasyDock takes that app's sound and plays it back quieter. macOS asks for the System Audio Recording permission for this. Nothing is recorded, stored on disk or sent anywhere.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để một app có âm lượng riêng, EasyDock lấy tiếng của app đó rồi phát lại nhỏ hơn. macOS yêu cầu quyền Ghi âm hệ thống (System Audio Recording) cho việc này. Không có gì bị ghi lại, lưu vào đĩa hay gửi đi đâu."
           }
         }
       }
@@ -8584,6 +8772,17 @@
         }
       }
     },
+    "Unmute": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bật tiếng"
+          }
+        }
+      }
+    },
     "Unpin": {
       "localizations": {
         "vi": {
@@ -8725,6 +8924,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Máy ảo, và các model do Ollama, LM Studio và Hugging Face lưu."
+          }
+        }
+      }
+    },
+    "Volume": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Âm lượng"
           }
         }
       }
@@ -9141,6 +9351,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS cũng tự xếp cửa sổ thả ở cạnh màn hình, nên cửa sổ sẽ bị đặt hai lần. Hãy tắt hai mục kéo cửa sổ vào cạnh màn hình và kéo lên thanh menu trong phần Cửa sổ của Màn hình nền & Dock."
+          }
+        }
+      }
+    },
+    "macOS did not let EasyDock change this app's volume on the current output, so it plays at full volume.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS không cho EasyDock đổi âm lượng của app này trên đầu ra hiện tại, nên app phát ở mức đầy đủ."
           }
         }
       }

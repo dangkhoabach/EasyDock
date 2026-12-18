@@ -37,6 +37,7 @@ private struct MenuBarPanelContent: View {
                 case .cleanup: CleanupTab()
                 case .system: SystemTab()
                 case .tools: ToolsTab()
+                case .volume: AppVolumeTab()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

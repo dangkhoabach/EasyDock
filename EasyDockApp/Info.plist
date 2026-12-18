@@ -68,6 +68,8 @@
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>EasyDock asks Finder to empty the Trash when macOS keeps EasyDock from reading it.</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>EasyDock takes the sound of an app whose volume you changed and plays it back at that volume. Nothing is recorded, stored on disk or sent anywhere.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>EasyDock reads a QR code you hold in front of the camera, only while its Scan with Camera window is open. Nothing is recorded or kept.</string>
 	<key>NSScreenCaptureUsageDescription</key>
