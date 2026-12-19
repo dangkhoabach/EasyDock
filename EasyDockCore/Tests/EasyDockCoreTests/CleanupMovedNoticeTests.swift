@@ -29,6 +29,15 @@ import Testing
         #expect(try CleanupMovedNotice.usage(in: app.dbQueue) == .init(scheduleWasOn: false))
     }
 
+    /// Cleans before 1.10 left no history, only what they moved to the Trash.
+    @Test func whatWasMovedToTheTrashIsEnough() throws {
+        let app = try makeDatabase()
+        try app.dbQueue.write { db in
+            try db.execute(sql: "INSERT INTO trash_ledger (trash_path, bytes, moved_at, device, inode) VALUES ('/Users/example/.Trash/Logs', 10, 1, 1, 1)")
+        }
+        #expect(try CleanupMovedNotice.usage(in: app.dbQueue) == .init(scheduleWasOn: false))
+    }
+
     @Test func dismissedItStaysGone() throws {
         let app = try makeDatabase()
         try app.dbQueue.write { db in try AppSettingsStore.set(db, key: "cleanup_schedule_enabled", value: "1") }

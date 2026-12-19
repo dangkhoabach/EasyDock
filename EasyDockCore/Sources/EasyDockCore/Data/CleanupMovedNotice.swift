@@ -15,15 +15,20 @@ public enum CleanupMovedNotice {
     }
 
     /// Nil when the notice was dismissed, or Cleanup was never used: no
-    /// clean in its history and no schedule turned on.
+    /// clean in its history, nothing it moved to the Trash on record and no
+    /// schedule turned on. The Trash records count on their own: cleans
+    /// before 1.10 left no history, only those records.
     public static func usage(in dbQueue: DatabaseQueue) throws -> Usage? {
         try dbQueue.read { db in
             guard try AppSettingsStore.get(db, key: dismissedKey, default: "0") != "1" else { return nil }
             let scheduleWasOn = try AppSettingsStore.get(db, key: "cleanup_schedule_enabled", default: "0") == "1"
-            let cleaned = try db.tableExists("cleanup_runs")
-                && (try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM cleanup_runs") ?? 0) > 0
-            return scheduleWasOn || cleaned ? Usage(scheduleWasOn: scheduleWasOn) : nil
+            let used = try hasRows(db, "cleanup_runs") || hasRows(db, "trash_ledger")
+            return scheduleWasOn || used ? Usage(scheduleWasOn: scheduleWasOn) : nil
         }
+    }
+
+    private static func hasRows(_ db: Database, _ table: String) throws -> Bool {
+        try db.tableExists(table) && (try Bool.fetchOne(db, sql: "SELECT EXISTS (SELECT 1 FROM \(table))") ?? false)
     }
 
     public static func dismiss(in dbQueue: DatabaseQueue) throws {
