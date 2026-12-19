@@ -22,7 +22,6 @@ struct CleanupMovedBanner: View {
                              : "What EasyDock moved to the Trash is still there until you empty it. CleanAway is free and brings your settings and history over when it first opens.")
                             .font(.callout)
                             .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 8)
                     Button(cleanAwayURL == nil ? "Get CleanAway" : "Open CleanAway") { follow() }
