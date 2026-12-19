@@ -6,7 +6,7 @@ Everyday Mac utilities, made easy. A native macOS app (Swift, SwiftUI) that brin
 people miss from Windows to the Mac, and keeps a handful of system tools in one place, most of
 them a click away in the menu bar.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/switcher-dark.webp"><img src="docs/screenshots/switcher-light.webp" alt="The window switcher on ⌘Tab"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/switcher-112-dark.webp"><img src="docs/screenshots/switcher-112-light.webp" alt="The window switcher on ⌘Tab"></picture>
 
 ## What it does
 
@@ -102,20 +102,20 @@ history and what EasyDock moved to the Trash the first time it opens.
 
 <table>
   <tr>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/history-dark.webp"><img src="docs/screenshots/history-light.webp" alt="The clipboard history next to the pointer"></picture></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/menubar-dark.webp"><img src="docs/screenshots/menubar-light.webp" alt="The menu bar panel"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/history-112-dark.webp"><img src="docs/screenshots/history-112-light.webp" alt="The clipboard history next to the pointer"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/menubar-112-dark.webp"><img src="docs/screenshots/menubar-112-light.webp" alt="The menu bar panel"></picture></td>
   </tr>
   <tr>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dropzone-dark.webp"><img src="docs/screenshots/dropzone-light.webp" alt="The Drop Zone shelf holding five files"></picture></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/convert-dark.webp"><img src="docs/screenshots/convert-light.webp" alt="Quick Convert with pictures and a video"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dropzone-112-dark.webp"><img src="docs/screenshots/dropzone-112-light.webp" alt="The Drop Zone shelf holding five files"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/convert-112-dark.webp"><img src="docs/screenshots/convert-112-light.webp" alt="Quick Convert with pictures and a video"></picture></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/extract-dark.webp"><img src="docs/screenshots/extract-light.webp" alt="Extract: two archives done and one asking for its password"></picture></td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/compress-dark.webp"><img src="docs/screenshots/compress-light.webp" alt="Compress: two folders and a PDF about to go into one ZIP"></picture></td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/extract-112-dark.webp"><img src="docs/screenshots/extract-112-light.webp" alt="Extract: two archives done and one asking for its password"></picture></td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/compress-112-dark.webp"><img src="docs/screenshots/compress-112-light.webp" alt="Compress: two folders and a PDF about to go into one ZIP"></picture></td>
   </tr>
 </table>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/snap-dark.webp"><img src="docs/screenshots/snap-light.webp" alt="Window Snapping: halves and quarters on Control-Option shortcuts"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/snap-112-dark.webp"><img src="docs/screenshots/snap-112-light.webp" alt="Window Snapping: halves and quarters on Control-Option shortcuts"></picture>
 
 ## Requirements
 
