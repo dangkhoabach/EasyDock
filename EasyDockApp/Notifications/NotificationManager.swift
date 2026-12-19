@@ -3,7 +3,7 @@ import EasyDockCore
 import UserNotifications
 
 /// Native `UNUserNotificationCenter` notifications with click-through to the
-/// System or Cleanup tab.
+/// System page.
 ///
 /// `@MainActor`-isolated because everything it touches after a click
 /// (`NSApp`, windows, `onRouteSelected`) must run on the main thread; the two
@@ -43,10 +43,10 @@ final class NotificationManager: NSObject, NotificationSending, @unchecked Senda
         UNUserNotificationCenter.current().setNotificationCategories([category])
     }
 
-    /// Only call this at the moment the user actually opts in (turning on
-    /// the schedule or setting an alert threshold), never at app launch, so
-    /// the permission prompt has context instead of appearing out of
-    /// nowhere. macOS asks once; later calls return the stored answer.
+    /// Only call this at the moment the user actually opts in (setting an
+    /// alert threshold), never at app launch, so the permission prompt has
+    /// context instead of appearing out of nowhere. macOS asks once; later
+    /// calls return the stored answer.
     @discardableResult
     func requestAuthorization() async -> Bool {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
@@ -111,12 +111,6 @@ struct LocalizedAlertText: AlertTextLocalizing {
         guard AppLocale.selected != .en else { return EnglishAlertText().text(for: message) }
         let bundle = AppLocale.bundle
         switch message {
-        case .cleanupFinished(let freed, let locations, let skipped):
-            var body = String(localized: "Moved \(freed) to the Trash from \(locations) locations.", bundle: bundle)
-            if !skipped.isEmpty {
-                body += " " + String(localized: "Not fully cleared: \(skipped.joined(separator: ", ")).", bundle: bundle)
-            }
-            return (String(localized: "Scheduled cleanup finished", bundle: bundle), body)
         case .systemHot(let celsius, let thresholdCelsius):
             return (String(localized: "Your Mac is running hot", bundle: bundle),
                     String(localized: "\(celsius)°C (threshold \(thresholdCelsius)°C)", bundle: bundle))

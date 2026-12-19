@@ -1,26 +1,15 @@
 import Foundation
 import GRDB
 
-/// EasyDock's settings in `app_settings`. The cleanup and alert keys are the
-/// same as SignalBar's, with its defaults, so values imported from it read
-/// back unchanged.
+/// EasyDock's settings in `app_settings`. The alert keys are the same as
+/// SignalBar's, with its defaults, so values imported from it read back
+/// unchanged.
+///
+/// The keys of the Cleanup EasyDock had until 1.11 (`cleanup_*`,
+/// `trash_purge_days`, `removed_app_alerts`) are neither read nor written
+/// any more, and left in place: CleanAway, which took Cleanup over, imports
+/// them from here.
 public struct AppSettings: Equatable, Sendable {
-    /// Runs the Cleanup tab's selected targets on a schedule instead of only
-    /// on a click. Off by default — this deletes files, so it is never
-    /// something the user gets without asking.
-    public var cleanupScheduleEnabled: Bool
-    /// "daily" | "weekly" | "monthly".
-    public var cleanupFrequency: String
-    public var cleanupDayOfWeek: Int
-    public var cleanupDayOfMonth: Int
-    /// The selected targets' paths, newline-separated. Stored as paths rather
-    /// than indexes so reordering or adding a target in a later build cannot
-    /// silently repoint a saved selection at something else.
-    public var cleanupTargetPaths: String
-    /// What EasyDock moved to the Trash while cleaning or uninstalling is
-    /// deleted for good after this many days. 0 keeps it until the Trash is
-    /// emptied.
-    public var trashPurgeDays: Int
     /// CPU/SoC temperature (°C) that triggers a "running hot" alert. 0 disables it.
     public var systemTempAlertThresholdCelsius: Int
     /// Battery percentage (while unplugged) that triggers a "battery low" alert. 0 disables it.
@@ -68,8 +57,6 @@ public struct AppSettings: Equatable, Sendable {
     public var keepAwakeApps: [String]
     /// How a picked color is copied; the others are a right-click away.
     public var colorPickerFormat: ColorFormat
-    /// A notification when an app is removed and leaves files in `~/Library`.
-    public var removedAppAlerts: Bool
     /// Shaking the pointer while dragging a file opens the Drop Zone.
     public var dropZoneShake: Bool
     /// Dragging a file onto the notch, or the middle of a screen's top edge, opens the Drop Zone.
@@ -124,12 +111,6 @@ public struct AppSettings: Equatable, Sendable {
     ]
 
     public static let defaults = AppSettings(
-        cleanupScheduleEnabled: false,
-        cleanupFrequency: "weekly",
-        cleanupDayOfWeek: 0,
-        cleanupDayOfMonth: 1,
-        cleanupTargetPaths: "",
-        trashPurgeDays: 7,
         systemTempAlertThresholdCelsius: 0,
         batteryLowAlertThresholdPercent: 0,
         dockClickEnabled: true,
@@ -152,7 +133,6 @@ public struct AppSettings: Equatable, Sendable {
         keepAwakeBatteryMinimumPercent: 20,
         keepAwakeApps: [],
         colorPickerFormat: .hex,
-        removedAppAlerts: true,
         dropZoneShake: true,
         dropZoneTopEdge: true,
         convertImageFormat: .webp,
@@ -191,12 +171,6 @@ public struct SettingsRepository: Sendable {
                 Int(try AppSettingsStore.get(db, key: key, default: String(fallback))) ?? fallback
             }
             return AppSettings(
-                cleanupScheduleEnabled: try AppSettingsStore.get(db, key: "cleanup_schedule_enabled", default: "0") == "1",
-                cleanupFrequency: try AppSettingsStore.get(db, key: "cleanup_frequency", default: d.cleanupFrequency),
-                cleanupDayOfWeek: try int("cleanup_day_of_week", d.cleanupDayOfWeek),
-                cleanupDayOfMonth: try int("cleanup_day_of_month", d.cleanupDayOfMonth),
-                cleanupTargetPaths: try AppSettingsStore.get(db, key: "cleanup_target_paths", default: d.cleanupTargetPaths),
-                trashPurgeDays: max(0, try int("trash_purge_days", d.trashPurgeDays)),
                 systemTempAlertThresholdCelsius: try int("system_temp_alert_threshold_celsius", d.systemTempAlertThresholdCelsius),
                 batteryLowAlertThresholdPercent: try int("battery_low_alert_threshold_percent", d.batteryLowAlertThresholdPercent),
                 dockClickEnabled: try AppSettingsStore.get(db, key: "dock_click_enabled", default: "1") == "1",
@@ -222,7 +196,6 @@ public struct SettingsRepository: Sendable {
                 keepAwakeApps: try AppSettingsStore.get(db, key: "keep_awake_apps", default: "")
                     .split(separator: "\n").map(String.init),
                 colorPickerFormat: ColorFormat(rawValue: try AppSettingsStore.get(db, key: "color_picker_format", default: d.colorPickerFormat.rawValue)) ?? d.colorPickerFormat,
-                removedAppAlerts: try AppSettingsStore.get(db, key: "removed_app_alerts", default: "1") == "1",
                 dropZoneShake: try AppSettingsStore.get(db, key: "drop_zone_shake", default: "1") == "1",
                 dropZoneTopEdge: try AppSettingsStore.get(db, key: "drop_zone_top_edge", default: "1") == "1",
                 convertImageFormat: ImageFormat(rawValue: try AppSettingsStore.get(db, key: "convert_image_format", default: d.convertImageFormat.rawValue)) ?? d.convertImageFormat,
@@ -251,12 +224,6 @@ public struct SettingsRepository: Sendable {
 
     public func update(_ settings: AppSettings) throws {
         try dbQueue.write { db in
-            try AppSettingsStore.set(db, key: "cleanup_schedule_enabled", value: settings.cleanupScheduleEnabled ? "1" : "0")
-            try AppSettingsStore.set(db, key: "cleanup_frequency", value: settings.cleanupFrequency)
-            try AppSettingsStore.set(db, key: "cleanup_day_of_week", value: String(settings.cleanupDayOfWeek))
-            try AppSettingsStore.set(db, key: "cleanup_day_of_month", value: String(settings.cleanupDayOfMonth))
-            try AppSettingsStore.set(db, key: "cleanup_target_paths", value: settings.cleanupTargetPaths)
-            try AppSettingsStore.set(db, key: "trash_purge_days", value: String(settings.trashPurgeDays))
             try AppSettingsStore.set(db, key: "system_temp_alert_threshold_celsius", value: String(settings.systemTempAlertThresholdCelsius))
             try AppSettingsStore.set(db, key: "battery_low_alert_threshold_percent", value: String(settings.batteryLowAlertThresholdPercent))
             try AppSettingsStore.set(db, key: "dock_click_enabled", value: settings.dockClickEnabled ? "1" : "0")
@@ -279,7 +246,6 @@ public struct SettingsRepository: Sendable {
             try AppSettingsStore.set(db, key: "keep_awake_battery_minimum_percent", value: String(settings.keepAwakeBatteryMinimumPercent))
             try AppSettingsStore.set(db, key: "keep_awake_apps", value: settings.keepAwakeApps.joined(separator: "\n"))
             try AppSettingsStore.set(db, key: "color_picker_format", value: settings.colorPickerFormat.rawValue)
-            try AppSettingsStore.set(db, key: "removed_app_alerts", value: settings.removedAppAlerts ? "1" : "0")
             try AppSettingsStore.set(db, key: "drop_zone_shake", value: settings.dropZoneShake ? "1" : "0")
             try AppSettingsStore.set(db, key: "drop_zone_top_edge", value: settings.dropZoneTopEdge ? "1" : "0")
             try AppSettingsStore.set(db, key: "convert_image_format", value: settings.convertImageFormat.rawValue)

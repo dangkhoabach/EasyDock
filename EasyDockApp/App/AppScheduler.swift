@@ -17,7 +17,6 @@ enum AppScheduler {
             dbQueue: db.dbQueue,
             notifier: NotificationManager.shared,
             statsProvider: SystemStatsService(),
-            cleanupRunner: ScheduledCleanupRunner(service: JunkCleanerService()),
             alertText: LocalizedAlertText()
         )
     }

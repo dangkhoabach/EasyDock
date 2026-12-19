@@ -94,7 +94,7 @@ struct SettingsView: View {
                         }
                     }
                 }
-                Text("Right-click the icon for a short menu. In the panel, ⌘1 to ⌘6 switch tabs and Esc closes it.")
+                Text("Right-click the icon for a short menu. In the panel, ⌘1 to ⌘5 switch tabs and Esc closes it.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 
@@ -110,7 +110,6 @@ struct SettingsView: View {
                 }
             }
 
-            cleanupSection
             systemAlertsSection
 
             Section("Updates") {
@@ -136,105 +135,8 @@ struct SettingsView: View {
             automaticUpdateChecks = AppUpdater.automaticallyChecksForUpdates
             permissions.refresh()
             viewModel.loadIfNeeded()
-            viewModel.refreshLastRun()
         }
         .onChange(of: themeRaw) { _, _ in ThemePreference.apply() }
-    }
-
-    @ViewBuilder
-    private var cleanupSection: some View {
-        Section {
-            Toggle("Clean selected locations on a schedule", isOn: $viewModel.settings.cleanupScheduleEnabled)
-            if viewModel.settings.cleanupScheduleEnabled {
-                // Said plainly at the switch, not buried: this is the one
-                // setting in the app that deletes the user's files while
-                // they are not looking.
-                Text("Everything is moved to the Trash, never deleted outright, and you get a notification when a run finishes. The Trash itself can't be emptied on a schedule.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                if let run = viewModel.lastCleanupRun {
-                    let when = run.at.formatted(.relative(presentation: .named))
-                    let moved = ByteCountFormatter.string(fromByteCount: run.bytes, countStyle: .file)
-                    if run.skipped.isEmpty {
-                        Label("Last run \(when): moved \(moved) to the Trash from \(run.locations) location(s).", systemImage: "checkmark.circle")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    } else {
-                        Label("Last run \(when): moved \(moved) to the Trash. Not fully cleared: \(run.skipped.joined(separator: ", ")).", systemImage: "exclamationmark.triangle.fill")
-                            .font(.caption)
-                            .foregroundStyle(.orange)
-                    }
-                }
-                Picker("Frequency", selection: $viewModel.settings.cleanupFrequency) {
-                    Text("Daily").tag("daily")
-                    Text("Weekly").tag("weekly")
-                    Text("Monthly").tag("monthly")
-                }
-                if viewModel.settings.cleanupFrequency == "weekly" {
-                    Picker("Day of Week", selection: $viewModel.settings.cleanupDayOfWeek) {
-                        ForEach(0..<7, id: \.self) { daysFromMonday in
-                            Text(Calendar.current.weekdaySymbols[(daysFromMonday + 1) % 7]).tag(daysFromMonday)
-                        }
-                    }
-                } else if viewModel.settings.cleanupFrequency == "monthly" {
-                    Stepper("Day of Month: \(viewModel.settings.cleanupDayOfMonth)", value: $viewModel.settings.cleanupDayOfMonth, in: 1...28)
-                }
-                cleanupTargetPicker
-            }
-            Picker("Delete what EasyDock moved to the Trash", selection: $viewModel.settings.trashPurgeDays) {
-                Text("After 1 Day").tag(1)
-                Text("After 7 Days").tag(7)
-                Text("After 30 Days").tag(30)
-                Text("Never").tag(0)
-            }
-            Text("Only what cleaning and uninstalling moved there, by hand or on the schedule. The rest of the Trash stays until you empty it.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        } header: {
-            Text("Scheduled Cleanup")
-        } footer: {
-            if let date = viewModel.signalBarImportDate {
-                Text("Imported from SignalBar on \(date, format: .dateTime.day().month().year()).")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    /// Only Trash-safe locations are listed. The Trash target is excluded by
-    /// `isEligibleForScheduledCleaning` rather than filtered out by name here,
-    /// so this list and what the scheduler will actually touch cannot drift
-    /// apart.
-    @ViewBuilder
-    private var cleanupTargetPicker: some View {
-        let selected = Set(viewModel.settings.cleanupTargetPaths.split(separator: "\n").map(String.init))
-        let available = JunkTarget.defaults(homeDirectory: NSHomeDirectory(), userCacheDirectory: AppUninstaller.userCacheDirectory)
-            .filter(\.isEligibleForScheduledCleaning)
-
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Locations").font(.subheadline.weight(.medium))
-            ForEach(available) { target in
-                Toggle(isOn: Binding(
-                    get: { selected.contains(target.path) },
-                    set: { isOn in
-                        var paths = selected
-                        if isOn { paths.insert(target.path) } else { paths.remove(target.path) }
-                        viewModel.settings.cleanupTargetPaths = paths.sorted().joined(separator: "\n")
-                    }
-                )) {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(LocalizedStringKey(target.name))
-                        Text(target.displayPath)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-            if selected.isEmpty {
-                Label("No location selected — nothing will be cleaned.", systemImage: "exclamationmark.triangle.fill")
-                    .font(.caption)
-                    .foregroundStyle(.orange)
-            }
-        }
     }
 
     /// The licenses of what EasyDock is built with, which ask for their
@@ -275,7 +177,7 @@ struct SettingsView: View {
         .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
 
     private var systemAlertsSection: some View {
-        Section("System Alerts") {
+        Section {
             labeledStepper(
                 "High temperature alert",
                 value: $viewModel.settings.systemTempAlertThresholdCelsius, in: 0...100,
@@ -287,6 +189,13 @@ struct SettingsView: View {
                 suffix: "%", zeroMeans: "off"
             )
             Toggle("Memory running short: name the heaviest apps not in use", isOn: $viewModel.settings.memoryPressureAlerts)
+        } header: {
+            Text("System Alerts")
+        } footer: {
+            if let date = viewModel.signalBarImportDate {
+                Text("Imported from SignalBar on \(date, format: .dateTime.day().month().year()).")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
         }
     }
 

@@ -23,7 +23,9 @@ import Testing
         try AppDatabase(inMemory: DatabaseQueue())
     }
 
-    @Test func importsTheKeysThatArePresentAndNothingElse() throws {
+    /// The thresholds come over; SignalBar's cleanup schedule no longer
+    /// does, since EasyDock has no Cleanup since 1.12.
+    @Test func importsTheThresholdsAndNothingElse() throws {
         let source = try makeSource([
             "cleanup_schedule_enabled": "1",
             "cleanup_frequency": "monthly",
@@ -40,19 +42,17 @@ import Testing
 
         let count = try SignalBarSettingsImporter.importIfNeeded(from: source.path, into: target.dbQueue, now: importedAt)
 
-        #expect(count == 5)
+        #expect(count == 1)
         let settings = try SettingsRepository(dbQueue: target.dbQueue).load()
-        #expect(settings.cleanupScheduleEnabled)
-        #expect(settings.cleanupFrequency == "monthly")
-        #expect(settings.cleanupTargetPaths == "/Users/example/Library/Caches\n/Users/example/Library/Logs")
         #expect(settings.systemTempAlertThresholdCelsius == 85)
         // Absent in the source, so still EasyDock's default.
-        #expect(settings.cleanupDayOfMonth == AppSettings.defaults.cleanupDayOfMonth)
         #expect(settings.batteryLowAlertThresholdPercent == 0)
-        #expect(try SchedulerStateStore(dbQueue: target.dbQueue).lastCleanupPeriod() == "2026-11")
         #expect(try SignalBarSettingsImporter.importDate(in: target.dbQueue) == importedAt)
         let leaked = try target.dbQueue.read { db in
-            try String.fetchAll(db, sql: "SELECT key FROM app_settings WHERE key IN ('smtp_recipient_email', 'webhook_enabled')")
+            try String.fetchAll(db, sql: """
+                SELECT key FROM app_settings WHERE key IN ('smtp_recipient_email', 'webhook_enabled',
+                    'cleanup_schedule_enabled', 'cleanup_frequency', 'cleanup_target_paths', 'last_cleanup_period')
+                """)
         }
         #expect(leaked.isEmpty)
     }
@@ -67,10 +67,10 @@ import Testing
         #expect(!FileManager.default.fileExists(atPath: missing.path))
 
         // SignalBar showing up later must not overwrite what was chosen here.
-        let source = try makeSource(["cleanup_schedule_enabled": "1"])
+        let source = try makeSource(["system_temp_alert_threshold_celsius": "85"])
         defer { try? FileManager.default.removeItem(at: source) }
         #expect(try SignalBarSettingsImporter.importIfNeeded(from: source.path, into: target.dbQueue) == 0)
-        #expect(try SettingsRepository(dbQueue: target.dbQueue).load().cleanupScheduleEnabled == false)
+        #expect(try SettingsRepository(dbQueue: target.dbQueue).load().systemTempAlertThresholdCelsius == 0)
     }
 
     @Test func runsOnlyOnce() throws {

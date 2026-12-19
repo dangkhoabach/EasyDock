@@ -45,33 +45,6 @@ them a click away in the menu bar.
   every app and process with Quit and Force Quit. Alerts when the Mac runs hot or the battery
   runs low, and when memory runs short, naming the heaviest apps you aren't using. Apps you
   choose can be quit once they go unused for a while, the normal way: unsaved work asks first.
-- **Cleanup.** Caches, browser and Electron apps' caches, iPhone updates and build leftovers.
-  Each location opens to show what is in it, app by app, and one entry can be picked without
-  the rest. An open app's caches are left until it quits, and a build cache while a build is
-  running. The caches that sign-in, iCloud and password apps depend on are never touched; AI
-  models and test browsers kept in cache folders are listed apart, marked to check first, and
-  go only when ticked themselves. Sizes count a file with several names, or copies that share
-  their storage, once. **Projects** finds the folders your tools build and can build again
-  (`node_modules`, `.next`, `.build`, `bin` and `obj`, `target`, `Pods`) in the projects you
-  have not touched for a while: only next to the project's own file and, in a git repository,
-  only what git ignores and tracks nothing in; never in a project a program is working in.
-  A large files scan with a filter by kind and when each file was last opened; files with
-  the same contents, found by hash, with one copy kept; virtual machines and the models kept
-  by Ollama, LM Studio and Hugging Face, each with its size. Old items in Downloads, and
-  an uninstaller that lists every app with its size and when it was last opened and removes
-  several at once with everything they left: what is named after the app, its helpers or its
-  app groups, its background jobs, stopped first, and for apps installed for every user their
-  helper tools and installer records, with your password once. It notices an app you move to
-  the Trash, even while EasyDock isn't running, and finds what apps removed long ago left
-  behind. The launch agents and daemons apps installed, with their app, whether they run and
-  their memory; your own can be switched off. Everything is previewed first and goes to the
-  Trash; what EasyDock moved there is deleted for good after a week, or when you choose, and the
-  rest of the Trash is left alone. Emptying the Trash comes last and takes all of it, as Finder
-  shows it: locked items, every disk's Trash, and iCloud Drive's through Finder. Unavailable
-  simulators, the simulator runtimes Xcode downloaded, Homebrew's old versions and Docker's
-  build cache are cleaned by their own tools, when those are installed. A history keeps what
-  each clean took and what it left. Caches can be cleaned on a schedule; Xcode's archives,
-  projects and everything marked to check first only by hand.
 - **Always on Top.** ⌃⌥T keeps the window you are using above the others, as PowerToys does
   on Windows. macOS doesn't let an app put another app's window above the one in use, so
   EasyDock shows a live copy of the pinned window above the others while you work elsewhere;
@@ -119,9 +92,13 @@ them a click away in the menu bar.
   leave the call as it is, or mute one app. An app keeps its volume the next time it opens, and
   an app at 100% is not touched at all. On macOS 14.4 and later.
 - **Menu bar panel.** Switches for each feature, the clipboard history, the Mac's vitals and
-  the busiest apps, cleanup, the process list, the tools and the volume of each app, opened
+  the busiest apps, the process list, the tools and the volume of each app, opened
   from the menu bar or with ⌃⌥D. The icon can show the CPU.
 - English and Vietnamese, light and dark appearance. Opened at login, it stays in the menu bar.
+
+Cleanup, EasyDock's cleaner until 1.11, is now an app of its own:
+[CleanAway](https://github.com/dangkhoabach/CleanAway). It brings over the schedule, the
+history and what EasyDock moved to the Trash the first time it opens.
 
 <table>
   <tr>
@@ -140,8 +117,6 @@ them a click away in the menu bar.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/snap-dark.webp"><img src="docs/screenshots/snap-light.webp" alt="Window Snapping: halves and quarters on Control-Option shortcuts"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/cleanup-dark.webp"><img src="docs/screenshots/cleanup-light.webp" alt="Cleanup: junk files, large files, old downloads and the uninstaller"></picture>
-
 ## Requirements
 
 macOS 14 Sonoma or later, Apple silicon or Intel.
@@ -152,8 +127,7 @@ macOS 14 Sonoma or later, Apple silicon or Intel.
 | Screen Recording | Pictures of windows in the switcher, the copy of a pinned window, reading QR codes on screen | The switcher shows app icons instead, windows can't be pinned, and codes are read only from pictures and the camera |
 | System Audio Recording | App Volume: the sound of an app you turned down is taken and played back quieter | Asked when you allow it in App Volume; until then every app plays at its own volume |
 | Camera | Reading a code you hold up, only while the Scan with Camera window is open | Asked the first time that window opens; the other ways of reading codes still work |
-| Notifications | System alerts, the scheduled cleanup's report, codes found in new screenshots, an app removed with files left, memory running short | Asked when you turn one of them on, or the first time one of the last two happens |
-| Administrator password | Removing what an app installed for every user, asked once per removal | Those files stay; the rest still goes |
+| Notifications | System alerts, codes found in new screenshots, memory running short | Asked when you turn one of them on, or the first time memory runs short |
 
 EasyDock is not sandboxed: reading other apps' windows, the Dock and the system's ⌘Tab setting
 is not possible from the sandbox.
@@ -192,9 +166,6 @@ Download the latest version from
   an app you turned down plays.
 - A saved window layout keeps each window's title, to find the window again, in EasyDock's
   database on your Mac.
-- The cleanup history keeps, for the last hundred cleans, the names of what was taken and of
-  what was left, in the same database. Looking for copies reads the files it compares; nothing
-  of them is kept.
 
 ## Undocumented macOS calls
 
@@ -243,9 +214,6 @@ the system.
 - Text over 1 MB and images over 40 megapixels are not kept in the clipboard history.
 - The process list counts each app's main process; helpers such as browser tabs are listed
   under All Processes.
-- Background Items switches off only your own launch agents: one an app registered turns itself
-  back on when the app opens, and one for every user needs an administrator, so those are
-  switched in System Settings › Login Items.
 - Quick Convert writes what macOS and libwebp can: no WebM, MKV or AVI.
 - Extract doesn't read LZ4. A link inside an archive that leads outside it is left out.
 - Compress makes no RAR (only RARLAB's own software may) and no ZST (7-Zip only reads it).
@@ -262,9 +230,9 @@ the system.
 
 - **`EasyDockCore`** (Swift package: Foundation, CryptoKit and GRDB): settings, the clipboard
   store and its encryption, the Dock click decision, the switcher's order, the scheduler,
-  system history and cleanup rules, Keep Awake's rules, color formats and palettes, the rules of
+  system history, Keep Awake's rules, color formats and palettes, the rules of
   Always on Top, the Drop Zone's shake and shelf, Quick Convert's names and the WebP encoder,
-  reading launch agents, the memory rules, what Extract works out: an archive's format from
+  the memory rules, what Extract works out: an archive's format from
   its first bytes, its parts, where its contents go, 7-Zip's output and ZIP names written in a
   Windows code page, and what Compress asks 7-Zip for: its arguments for each format and level,
   the archive's name and parts, and the names made NFC, and where Window Snapping puts a
@@ -277,8 +245,7 @@ the system.
 - GRDB, Sparkle and libwebp (through SDWebImage's `libwebp-Xcode` package, for writing WebP)
   are pinned in `Package.resolved`. 7-Zip 26.06 is built from its unmodified source in
   [`ThirdParty/7-Zip`](ThirdParty/7-Zip/README.md) and runs as a separate program,
-  `Contents/Helpers/7zz`. The names of the cache folders Cleanup leaves alone come from
-  [Purge](https://github.com/jithin-sabu/purge-app). Their licenses are in Settings ›
+  `Contents/Helpers/7zz`. Their licenses are in Settings ›
   Third-Party Software and in
   [`ThirdPartyNotices.txt`](EasyDockApp/Resources/ThirdPartyNotices.txt).
 

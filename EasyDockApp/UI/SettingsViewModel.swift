@@ -2,7 +2,7 @@ import EasyDockCore
 import Foundation
 import Observation
 
-/// Backs the Scheduled Cleanup and System Alerts sections of Settings.
+/// Backs the System Alerts section of Settings.
 @MainActor
 @Observable
 final class SettingsViewModel {
@@ -32,10 +32,6 @@ final class SettingsViewModel {
         }
     }
 
-    /// What the scheduler last did on the user's behalf. Read whenever the
-    /// page opens, not observed: it changes in the background a few times a
-    /// day at most, and a stale figure for the length of one visit is fine.
-    var lastCleanupRun: SchedulerStateStore.CleanupRun?
     var signalBarImportDate: Date?
 
     init(database: AppDatabase?, requestNotificationAuthorization: @escaping @MainActor () -> Void) {
@@ -48,21 +44,14 @@ final class SettingsViewModel {
         settings = database.flatMap { try? SettingsRepository(dbQueue: $0.dbQueue).load() } ?? .defaults
         signalBarImportDate = database.flatMap { try? SignalBarSettingsImporter.importDate(in: $0.dbQueue) }
         isLoaded = true
-        refreshLastRun()
-    }
-
-    func refreshLastRun() {
-        lastCleanupRun = database.flatMap { try? SchedulerStateStore(dbQueue: $0.dbQueue).lastCleanupRun() }
     }
 
     /// Notifications are asked for at the moment the user turns on something
     /// that sends them, so the macOS prompt has context instead of appearing
     /// at launch. There is no in-app switch: macOS's answer is the switch.
     static func startsSendingNotifications(from old: AppSettings, to new: AppSettings) -> Bool {
-        (!old.cleanupScheduleEnabled && new.cleanupScheduleEnabled)
-            || (old.systemTempAlertThresholdCelsius == 0 && new.systemTempAlertThresholdCelsius > 0)
+        (old.systemTempAlertThresholdCelsius == 0 && new.systemTempAlertThresholdCelsius > 0)
             || (old.batteryLowAlertThresholdPercent == 0 && new.batteryLowAlertThresholdPercent > 0)
-            || (!old.removedAppAlerts && new.removedAppAlerts)
             || (!old.memoryPressureAlerts && new.memoryPressureAlerts)
     }
 }

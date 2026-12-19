@@ -53,16 +53,6 @@
         }
       }
     },
-    "%@ Allow EasyDock in System Settings › Privacy & Security › Files and Folders.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ Hãy cho phép EasyDock trong Cài đặt Hệ thống › Quyền riêng tư & Bảo mật › Tệp và Thư mục."
-          }
-        }
-      }
-    },
     "%@ available": {
       "localizations": {
         "vi": {
@@ -73,105 +63,12 @@
         }
       }
     },
-    "%@ from the same maker is still installed and may use these": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ cùng hãng vẫn còn cài và có thể đang dùng các tệp này"
-          }
-        }
-      }
-    },
-    "%@ is a link or sits inside another app, so it isn't removed here.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ là một liên kết hoặc nằm bên trong một ứng dụng khác, nên không gỡ ở đây."
-          }
-        }
-      }
-    },
-    "%@ is open. Quit it first, so it doesn't write its files back.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ đang mở. Hãy thoát nó trước để nó không ghi lại các tệp của mình."
-          }
-        }
-      }
-    },
-    "%@ is open: left alone": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ đang mở: được chừa lại"
-          }
-        }
-      }
-    },
-    "%@ is part of macOS or is EasyDock itself, so it isn't removed here.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ là một phần của macOS hoặc chính là EasyDock, nên không gỡ ở đây."
-          }
-        }
-      }
-    },
-    "%@ macOS asks for permission the first time an app reads Desktop, Documents or Downloads — grant it in System Settings › Privacy & Security › Files and Folders.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ macOS sẽ hỏi quyền lần đầu một ứng dụng đọc Desktop, Documents hoặc Downloads — hãy cho phép trong Cài đặt Hệ thống › Quyền riêng tư & Bảo mật › Tệp và Thư mục."
-          }
-        }
-      }
-    },
-    "%@ matches it too: check it isn't still used": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ cũng khớp với mục này: hãy kiểm tra nó không còn được dùng"
-          }
-        }
-      }
-    },
-    "%@ no build is using. Images, containers and volumes stay.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ không build nào đang dùng. Image, container và volume được giữ nguyên."
-          }
-        }
-      }
-    },
     "%@ remaining": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "còn %@"
-          }
-        }
-      }
-    },
-    "%@ simulator runtime": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Runtime Simulator %@"
           }
         }
       }
@@ -218,28 +115,6 @@
         }
       }
     },
-    "%@. No simulator uses it. Xcode downloads it again when asked.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@. Không simulator nào dùng. Xcode sẽ tải lại khi cần."
-          }
-        }
-      }
-    },
-    "%@. One of its simulators is running: shut it down first.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@. Một simulator của nó đang chạy: hãy tắt trước."
-          }
-        }
-      }
-    },
     "%lld copies · %@ each": {
       "extractionState": "manual",
       "localizations": {
@@ -247,16 +122,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld bản · mỗi bản %2$@"
-          }
-        }
-      }
-    },
-    "%lld days ago": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld ngày trước"
           }
         }
       }
@@ -289,42 +154,12 @@
         }
       }
     },
-    "%lld files · %@": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld tệp · %@"
-          }
-        }
-      }
-    },
     "%lld items": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld mục"
-          }
-        }
-      }
-    },
-    "%lld items scanned": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã quét %lld mục"
-          }
-        }
-      }
-    },
-    "%lld items · %@": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld mục · %@"
           }
         }
       }
@@ -359,55 +194,12 @@
         }
       }
     },
-    "%lld projects · %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld dự án · %@"
-          }
-        }
-      }
-    },
     "%lld sensors": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld cảm biến"
-          }
-        }
-      }
-    },
-    "%lld sets of copies · %@ to get back": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld bộ bản sao · lấy lại được %2$@"
-          }
-        }
-      }
-    },
-    "%lld simulators whose iOS version is no longer installed. They can't start again.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld simulator có phiên bản iOS không còn được cài. Chúng không thể chạy lại."
-          }
-        }
-      }
-    },
-    "%lld smaller items": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld mục nhỏ hơn"
           }
         }
       }
@@ -462,16 +254,6 @@
         }
       }
     },
-    "0 KB": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "0 KB"
-          }
-        }
-      }
-    },
     "1 GB": {
       "localizations": {
         "vi": {
@@ -521,28 +303,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 giờ không dùng"
-          }
-        }
-      }
-    },
-    "1 month": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 tháng"
-          }
-        }
-      }
-    },
-    "1 week": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 tuần"
           }
         }
       }
@@ -643,16 +403,6 @@
         }
       }
     },
-    "20 MB": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "20 MB"
-          }
-        }
-      }
-    },
     "20 MB (mail)": {
       "localizations": {
         "vi": {
@@ -669,17 +419,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "24 giờ"
-          }
-        }
-      }
-    },
-    "3 months": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3 tháng"
           }
         }
       }
@@ -770,43 +509,12 @@
         }
       }
     },
-    "50 MB": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "50 MB"
-          }
-        }
-      }
-    },
-    "500 MB": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "500 MB"
-          }
-        }
-      }
-    },
     "500 items": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "500 mục"
-          }
-        }
-      }
-    },
-    "6 months": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "6 tháng"
           }
         }
       }
@@ -842,34 +550,12 @@
         }
       }
     },
-    "A Python environment: it has to be made again by hand.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Môi trường Python: phải tự tạo lại bằng tay."
-          }
-        }
-      }
-    },
     "A ZIP password can only have letters without accents, digits and symbols. Choose 7z for a password with accents.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Mật khẩu ZIP chỉ dùng được chữ không dấu, số và ký hiệu. Chọn 7z nếu muốn đặt mật khẩu có dấu."
-          }
-        }
-      }
-    },
-    "A build is running: left alone": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang build: được chừa lại"
           }
         }
       }
@@ -934,17 +620,6 @@
         }
       }
     },
-    "A program is working in this project. Close it, then scan again.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Có chương trình đang làm việc trong dự án này. Đóng nó rồi quét lại."
-          }
-        }
-      }
-    },
     "A screenshot macOS saves as a file is copied as well, ready to paste. While macOS shows its thumbnail, the file isn't saved yet: the copy follows when the thumbnail goes, or at once if you swipe it away. With EasyDock's thumbnail or none, macOS's is turned off and the copy is at once. Click EasyDock's thumbnail to open the screenshot, drag it into another app, or swipe it to the right.": {
       "localizations": {
         "vi": {
@@ -991,17 +666,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cửa sổ đã chia bị kéo ra thì trở lại kích thước cũ"
-          }
-        }
-      }
-    },
-    "A virtual machine holds a whole system and the files in it: nothing makes it again. A model has to be downloaded again. They stay recoverable from the Trash until you empty it.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Máy ảo chứa cả một hệ điều hành và các file bên trong: không gì tạo lại được. Model thì phải tải lại. Chúng vẫn khôi phục được từ Thùng rác cho đến khi bạn dọn sạch."
           }
         }
       }
@@ -1116,62 +780,12 @@
         }
       }
     },
-    "Added %@": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thêm ngày %@"
-          }
-        }
-      }
-    },
-    "Added more than": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã thêm từ hơn"
-          }
-        }
-      }
-    },
     "Address": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Địa chỉ"
-          }
-        }
-      }
-    },
-    "After 1 Day": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sau 1 ngày"
-          }
-        }
-      }
-    },
-    "After 30 Days": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sau 30 ngày"
-          }
-        }
-      }
-    },
-    "After 7 Days": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sau 7 ngày"
           }
         }
       }
@@ -1196,45 +810,12 @@
         }
       }
     },
-    "All but the Oldest": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trừ bản cũ nhất"
-          }
-        }
-      }
-    },
     "All desktops": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Mọi desktop"
-          }
-        }
-      }
-    },
-    "All kinds": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mọi loại"
-          }
-        }
-      }
-    },
-    "All projects": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mọi dự án"
           }
         }
       }
@@ -1300,16 +881,6 @@
         }
       }
     },
-    "An app's data; which app is unknown": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dữ liệu của một ứng dụng, chưa rõ ứng dụng nào"
-          }
-        }
-      }
-    },
     "Another app already uses this shortcut, so it does nothing here. Choose a different one.": {
       "localizations": {
         "vi": {
@@ -1350,16 +921,6 @@
         }
       }
     },
-    "App %@, in your Library %@": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ứng dụng %1$@, trong Thư viện %2$@"
-          }
-        }
-      }
-    },
     "App Volume": {
       "extractionState": "manual",
       "localizations": {
@@ -1378,17 +939,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Âm lượng app cần macOS 14.4 trở lên."
-          }
-        }
-      }
-    },
-    "App caches": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bộ nhớ đệm ứng dụng"
           }
         }
       }
@@ -1464,26 +1014,6 @@
         }
       }
     },
-    "Apps in Applications that aren't part of macOS show here.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Các ứng dụng trong thư mục Ứng dụng, trừ ứng dụng của macOS, sẽ hiện ở đây."
-          }
-        }
-      }
-    },
-    "Apps that are open are skipped. Files another app may also use stay: open the app's details to review them. macOS asks for your password once if an app installed something for all users. Everything stays recoverable from the Trash until you empty it.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ứng dụng đang mở sẽ được bỏ qua. Các tệp mà ứng dụng khác có thể cũng dùng được giữ lại: mở chi tiết của ứng dụng để xem chúng. macOS hỏi mật khẩu một lần nếu ứng dụng có cài gì đó cho mọi người dùng. Mọi thứ vẫn khôi phục được từ Thùng rác cho tới khi bạn đổ nó."
-          }
-        }
-      }
-    },
     "Archive": {
       "localizations": {
         "vi": {
@@ -1542,46 +1072,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Màu nền"
-          }
-        }
-      }
-    },
-    "Background Items": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mục chạy nền"
-          }
-        }
-      }
-    },
-    "Background job for all users, stopped first": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tác vụ nền cho mọi người dùng, được dừng trước"
-          }
-        }
-      }
-    },
-    "Background job whose program is gone": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tác vụ nền không còn chương trình"
-          }
-        }
-      }
-    },
-    "Background job, stopped first": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tác vụ nền, được dừng trước"
           }
         }
       }
@@ -1786,28 +1276,6 @@
         }
       }
     },
-    "Browser and Electron app caches": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bộ nhớ đệm của trình duyệt và ứng dụng Electron"
-          }
-        }
-      }
-    },
-    "Build cache, regenerated on the next build": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bộ nhớ đệm build, tạo lại ở lần build sau"
-          }
-        }
-      }
-    },
     "Busiest apps": {
       "localizations": {
         "vi": {
@@ -1859,17 +1327,6 @@
         }
       }
     },
-    "Cache folders in ~/Library/Application Support, rebuilt on demand": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Các thư mục đệm trong ~/Library/Application Support, tạo lại khi cần"
-          }
-        }
-      }
-    },
     "Cached": {
       "localizations": {
         "vi": {
@@ -1916,17 +1373,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Số thẻ"
-          }
-        }
-      }
-    },
-    "Cargo registry": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kho gói Cargo"
           }
         }
       }
@@ -2002,17 +1448,6 @@
         }
       }
     },
-    "Check first": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kiểm tra trước"
-          }
-        }
-      }
-    },
     "Check for Updates…": {
       "localizations": {
         "vi": {
@@ -2043,33 +1478,12 @@
         }
       }
     },
-    "Choose App…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn ứng dụng…"
-          }
-        }
-      }
-    },
     "Choose a pinned, recent or palette color": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Chọn màu đã ghim, gần đây hoặc trong bảng màu"
-          }
-        }
-      }
-    },
-    "Choose…": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn…"
           }
         }
       }
@@ -2084,94 +1498,12 @@
         }
       }
     },
-    "Clang's prebuilt modules, rebuilt by the next build": {
-      "extractionState": "manual",
+    "Cleanup is now its own app, CleanAway": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Các module Clang dựng sẵn, dựng lại ở lần build sau"
-          }
-        }
-      }
-    },
-    "Clean": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dọn"
-          }
-        }
-      }
-    },
-    "Clean %@": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dọn %@"
-          }
-        }
-      }
-    },
-    "Clean %@?": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dọn %@?"
-          }
-        }
-      }
-    },
-    "Clean Selected": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dọn mục đã chọn"
-          }
-        }
-      }
-    },
-    "Clean selected locations on a schedule": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dọn các vị trí đã chọn theo lịch"
-          }
-        }
-      }
-    },
-    "Cleanup": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dọn dẹp"
-          }
-        }
-      }
-    },
-    "Cleanup History": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lịch sử dọn dẹp"
-          }
-        }
-      }
-    },
-    "Clean…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dọn…"
+            "value": "Dọn dẹp giờ là một ứng dụng riêng: CleanAway"
           }
         }
       }
@@ -2277,24 +1609,12 @@
         }
       }
     },
-    "Cloned package checkouts, re-fetched on demand": {
-      "extractionState": "manual",
+    "Close": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bản sao các gói, tải lại khi cần"
-          }
-        }
-      }
-    },
-    "CocoaPods cache": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bộ nhớ đệm CocoaPods"
+            "value": "Đóng"
           }
         }
       }
@@ -2319,45 +1639,12 @@
         }
       }
     },
-    "Command-line tool caches": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bộ nhớ đệm công cụ dòng lệnh"
-          }
-        }
-      }
-    },
     "Company": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Công ty"
-          }
-        }
-      }
-    },
-    "Comparing files of the same size…": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang so các file cùng kích thước…"
-          }
-        }
-      }
-    },
-    "Compiler module cache": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bộ nhớ đệm module của trình biên dịch"
           }
         }
       }
@@ -2574,16 +1861,6 @@
         }
       }
     },
-    "Copy Label": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy nhãn"
-          }
-        }
-      }
-    },
     "Copy as": {
       "localizations": {
         "vi": {
@@ -2610,47 +1887,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copy gì đó và nó sẽ hiện ở đây."
-          }
-        }
-      }
-    },
-    "Could not move: %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không chuyển được: %@"
-          }
-        }
-      }
-    },
-    "Could not open that folder.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không mở được thư mục đó."
-          }
-        }
-      }
-    },
-    "Could not read Downloads": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không đọc được Downloads"
-          }
-        }
-      }
-    },
-    "Could not scan": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không quét được"
           }
         }
       }
@@ -2728,42 +1964,12 @@
         }
       }
     },
-    "Daily": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hàng ngày"
-          }
-        }
-      }
-    },
     "Dark": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Tối"
-          }
-        }
-      }
-    },
-    "Day of Month: %lld": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ngày trong tháng: %lld"
-          }
-        }
-      }
-    },
-    "Day of Week": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ngày trong tuần"
           }
         }
       }
@@ -2778,33 +1984,12 @@
         }
       }
     },
-    "Delete %@ for good?": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xoá vĩnh viễn %@?"
-          }
-        }
-      }
-    },
     "Delete All": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Xoá hết"
-          }
-        }
-      }
-    },
-    "Delete Docker's build cache?": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xóa bộ nhớ đệm build của Docker?"
           }
         }
       }
@@ -2829,57 +2014,6 @@
         }
       }
     },
-    "Delete for Good": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xoá vĩnh viễn"
-          }
-        }
-      }
-    },
-    "Delete for Good…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xoá vĩnh viễn…"
-          }
-        }
-      }
-    },
-    "Delete the %@ simulator runtime?": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xóa runtime Simulator %@?"
-          }
-        }
-      }
-    },
-    "Delete the unavailable simulators?": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xoá các simulator không dùng được?"
-          }
-        }
-      }
-    },
-    "Delete what EasyDock moved to the Trash": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xoá vĩnh viễn những gì EasyDock chuyển vào Thùng rác"
-          }
-        }
-      }
-    },
     "Deleted %@ for good.": {
       "extractionState": "manual",
       "localizations": {
@@ -2887,17 +2021,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đã xoá vĩnh viễn %@."
-          }
-        }
-      }
-    },
-    "Deleted for Good": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã xoá vĩnh viễn"
           }
         }
       }
@@ -2913,33 +2036,12 @@
         }
       }
     },
-    "Developer Tools": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Công cụ lập trình"
-          }
-        }
-      }
-    },
     "Devices": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Thiết bị"
-          }
-        }
-      }
-    },
-    "Disk Images and Installers": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ảnh đĩa và bộ cài"
           }
         }
       }
@@ -2974,35 +2076,12 @@
         }
       }
     },
-    "Docker build cache": {
-      "extractionState": "manual",
+    "Don't show this again": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bộ nhớ đệm build của Docker"
-          }
-        }
-      }
-    },
-    "Documents": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Documents"
-          }
-        }
-      }
-    },
-    "Documents and Text": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tài liệu và văn bản"
+            "value": "Không hiện lại"
           }
         }
       }
@@ -3027,44 +2106,12 @@
         }
       }
     },
-    "Done.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xong."
-          }
-        }
-      }
-    },
     "Double-click an archive, or right-click it in Finder and choose Services › Extract with EasyDock, or right-click it on the Drop Zone. Its contents go next to it, in a folder named after it when there is more than one item, and nothing is replaced. A password is asked for when one is needed and is never kept. RAR, 7z, ZIP, TAR, GZ, BZ2, XZ, ZST, CAB, ISO, ARJ and LZH, whole or split into parts, are unpacked by 7-Zip in a sandbox that can only read the archive and write next to it.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Bấm đúp vào tệp nén, hoặc chuột phải vào nó trong Finder và chọn Dịch vụ › Giải nén bằng EasyDock, hoặc chuột phải vào nó trên Vùng thả. Các tệp được giải ra ngay cạnh tệp nén, gom vào một thư mục mang tên tệp nén khi có nhiều hơn một mục, và không tệp nào bị ghi đè. Mật khẩu chỉ được hỏi khi cần và không bao giờ được lưu lại. RAR, 7z, ZIP, TAR, GZ, BZ2, XZ, ZST, CAB, ISO, ARJ và LZH, nguyên tệp hay chia nhiều phần, đều do 7-Zip giải nén trong một sandbox chỉ được đọc tệp nén và ghi vào cạnh nó."
-          }
-        }
-      }
-    },
-    "Downloaded bottles, re-fetched on demand": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Các bottle đã tải, tải lại khi cần"
-          }
-        }
-      }
-    },
-    "Downloads": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Downloads"
           }
         }
       }
@@ -3140,55 +2187,12 @@
         }
       }
     },
-    "Drop an app from anywhere here to review it. Apps that are part of macOS aren't listed.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thả một ứng dụng từ bất kỳ đâu vào đây để xem. Ứng dụng của macOS không có trong danh sách."
-          }
-        }
-      }
-    },
-    "Drop an app here, or choose one": {
-      "extractionState": "stale",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thả một ứng dụng vào đây, hoặc chọn một ứng dụng"
-          }
-        }
-      }
-    },
     "Drop files, pictures, links or text here": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Thả tệp, hình ảnh, liên kết hoặc chữ vào đây"
-          }
-        }
-      }
-    },
-    "Duplicates": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "File trùng"
-          }
-        }
-      }
-    },
-    "Each clean shows here with what it took and what it left.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mỗi lần dọn hiện ở đây, kèm những gì đã dọn và những gì được chừa lại."
           }
         }
       }
@@ -3274,27 +2278,6 @@
         }
       }
     },
-    "EasyDock lists the app and what it left in your Library (settings, caches, saved state), and moves the ones you keep ticked to the Trash.": {
-      "extractionState": "stale",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "EasyDock liệt kê ứng dụng và những gì nó để lại trong Thư viện của bạn (cài đặt, bộ nhớ đệm, trạng thái đã lưu), rồi chuyển các mục bạn giữ dấu chọn vào Thùng rác."
-          }
-        }
-      }
-    },
-    "EasyDock needs an administrator to move these apps and files to the Trash.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "EasyDock cần quyền quản trị viên để chuyển các ứng dụng và tệp này vào Thùng rác."
-          }
-        }
-      }
-    },
     "EasyDock needs permissions to work.": {
       "extractionState": "stale",
       "localizations": {
@@ -3346,74 +2329,12 @@
         }
       }
     },
-    "Every copy is ticked in %lld set(s): none of those files will be left outside the Trash. They stay recoverable from the Trash until you empty it.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Có %lld bộ bị tick mọi bản: các file đó sẽ không còn bản nào ngoài Thùng rác. Chúng vẫn khôi phục được từ Thùng rác cho đến khi bạn dọn sạch."
-          }
-        }
-      }
-    },
-    "Every project found was touched more recently than that. Choose a shorter time.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mọi dự án tìm được đều mới được đụng tới gần hơn mức đó. Hãy chọn khoảng thời gian ngắn hơn."
-          }
-        }
-      }
-    },
     "Everyday Mac utilities, made easy.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Tiện ích hằng ngày cho máy Mac, dùng thật dễ."
-          }
-        }
-      }
-    },
-    "Everything in Downloads was added more recently.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mọi thứ trong Downloads đều mới được thêm gần đây."
-          }
-        }
-      }
-    },
-    "Everything is moved to the Trash — except the Trash itself, which is emptied permanently.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mọi thứ được chuyển vào Thùng rác — trừ chính Thùng rác, sẽ bị đổ vĩnh viễn."
-          }
-        }
-      }
-    },
-    "Everything is moved to the Trash, never deleted outright, and you get a notification when a run finishes. The Trash itself can't be emptied on a schedule.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mọi thứ được chuyển vào Thùng rác chứ không xóa thẳng, và bạn sẽ nhận thông báo khi dọn xong. Không thể tự động đổ Thùng rác theo lịch."
-          }
-        }
-      }
-    },
-    "Everything selected goes to the Trash.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mọi mục đã chọn sẽ được chuyển vào Thùng rác."
           }
         }
       }
@@ -3530,16 +2451,6 @@
         }
       }
     },
-    "Files Left by Removed Apps": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tệp sót của ứng dụng đã gỡ"
-          }
-        }
-      }
-    },
     "Fill, Center and Restore": {
       "localizations": {
         "vi": {
@@ -3560,96 +2471,12 @@
         }
       }
     },
-    "Find": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tìm"
-          }
-        }
-      }
-    },
-    "Find Files Left by Removed Apps": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tìm tệp sót của ứng dụng đã gỡ"
-          }
-        }
-      }
-    },
-    "Find Large Files…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tìm file lớn…"
-          }
-        }
-      }
-    },
     "Find codes in new screenshots": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Tìm mã trong ảnh chụp màn hình mới"
-          }
-        }
-      }
-    },
-    "Finder didn't empty the Trash. Allow EasyDock to control Finder in System Settings › Privacy & Security › Automation.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Finder chưa đổ Thùng rác. Hãy cho phép EasyDock điều khiển Finder trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Tự động hoá."
-          }
-        }
-      }
-    },
-    "Finder emptied the Trash.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Finder đã đổ Thùng rác."
-          }
-        }
-      }
-    },
-    "Finds files of 1 MB or more with exactly the same contents, whatever their names. Pick a folder, then press Scan.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tìm các file từ 1 MB trở lên có nội dung giống hệt nhau, bất kể tên. Chọn thư mục rồi bấm Quét."
-          }
-        }
-      }
-    },
-    "Finds the folders your tools build and can build again — node_modules, .build, bin and obj, target — in the projects you have left alone. Press Scan.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tìm các thư mục do công cụ build tạo ra và tạo lại được — node_modules, .build, bin và obj, target — trong những dự án bạn đã lâu không đụng tới. Bấm Quét."
-          }
-        }
-      }
-    },
-    "Finds what has sat in Downloads for a while. It only runs when you press Find.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tìm những gì đã nằm trong Downloads khá lâu. Chỉ chạy khi bạn bấm Tìm."
           }
         }
       }
@@ -3670,16 +2497,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "2/3 đầu"
-          }
-        }
-      }
-    },
-    "Folder": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thư mục"
           }
         }
       }
@@ -3744,26 +2561,6 @@
         }
       }
     },
-    "Freed %@.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã giải phóng %@."
-          }
-        }
-      }
-    },
-    "Frequency": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tần suất"
-          }
-        }
-      }
-    },
     "From EasyDock": {
       "localizations": {
         "vi": {
@@ -3818,6 +2615,16 @@
         }
       }
     },
+    "Get CleanAway": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tải CleanAway"
+          }
+        }
+      }
+    },
     "Give it a name and keep it on the screen: X plus Width, and Y plus Height, at most 100.": {
       "localizations": {
         "vi": {
@@ -3834,17 +2641,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dẫn đến một địa chỉ IP trần, không phải trang có tên."
-          }
-        }
-      }
-    },
-    "Gradle cache": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bộ nhớ đệm Gradle"
           }
         }
       }
@@ -3875,16 +2671,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đã ẩn"
-          }
-        }
-      }
-    },
-    "Hidden files": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tệp ẩn"
           }
         }
       }
@@ -4011,27 +2797,6 @@
         }
       }
     },
-    "Homebrew cache": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bộ nhớ đệm Homebrew"
-          }
-        }
-      }
-    },
-    "Homebrew cleanup": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dọn Homebrew"
-          }
-        }
-      }
-    },
     "Icon + CPU %": {
       "localizations": {
         "vi": {
@@ -4104,26 +2869,6 @@
         }
       }
     },
-    "Installed for all users": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cài cho mọi người dùng"
-          }
-        }
-      }
-    },
-    "Installer record, forgotten with the app": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bản ghi của bộ cài, được xoá cùng ứng dụng"
-          }
-        }
-      }
-    },
     "It belongs to macOS or to another user.": {
       "localizations": {
         "vi": {
@@ -4144,43 +2889,12 @@
         }
       }
     },
-    "It left %@ in your Library. Click to review the files and move them to the Trash.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ứng dụng còn để lại %@ trong Thư viện. Bấm để xem các tệp và chuyển chúng vào Thùng rác."
-          }
-        }
-      }
-    },
     "It stops at once, and anything it hasn't saved is lost.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Nó dừng ngay, và mọi thứ chưa lưu sẽ mất."
-          }
-        }
-      }
-    },
-    "Its program is gone, so it does nothing but run into an error at each login. It stays recoverable from the Trash until you empty it.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chương trình của nó không còn, nên nó chỉ gặp lỗi mỗi lần đăng nhập. Vẫn khôi phục được từ Thùng rác cho tới khi bạn đổ nó."
-          }
-        }
-      }
-    },
-    "Its program is gone: %@": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chương trình không còn: %@"
           }
         }
       }
@@ -4201,27 +2915,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đã kết nối %@"
-          }
-        }
-      }
-    },
-    "Junk Files": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tệp rác"
-          }
-        }
-      }
-    },
-    "Junk found": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tìm thấy file rác"
           }
         }
       }
@@ -4327,55 +3020,12 @@
         }
       }
     },
-    "Large Files": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tệp lớn"
-          }
-        }
-      }
-    },
     "Large text (18 pt, or 14 pt bold)": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Chữ lớn (18 pt, hoặc 14 pt đậm)"
-          }
-        }
-      }
-    },
-    "Larger than": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lớn hơn"
-          }
-        }
-      }
-    },
-    "Largest": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lớn nhất"
-          }
-        }
-      }
-    },
-    "Last Opened": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lần mở gần nhất"
           }
         }
       }
@@ -4396,68 +3046,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "2/3 cuối"
-          }
-        }
-      }
-    },
-    "Last change unknown": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không rõ lần thay đổi cuối"
-          }
-        }
-      }
-    },
-    "Last opened %@": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mở lần cuối %@"
-          }
-        }
-      }
-    },
-    "Last opened: not recorded": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mở lần cuối: chưa ghi nhận"
-          }
-        }
-      }
-    },
-    "Last run %@: moved %@ to the Trash from %lld location(s).": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lần chạy gần nhất %@: đã chuyển %@ vào Thùng rác từ %lld vị trí."
-          }
-        }
-      }
-    },
-    "Last run %@: moved %@ to the Trash. Not fully cleared: %@.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lần chạy gần nhất %@: đã chuyển %@ vào Thùng rác. Chưa dọn hết: %@."
-          }
-        }
-      }
-    },
-    "Last touched %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đụng tới lần cuối %@"
           }
         }
       }
@@ -4503,28 +3091,6 @@
         }
       }
     },
-    "Left alone: the caches that sign-in, iCloud and password apps depend on, AI models and test browsers kept in cache folders, the caches of open apps, and build caches while a build is running.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Luôn được chừa lại: bộ nhớ đệm mà việc đăng nhập, iCloud và ứng dụng mật khẩu cần đến, mô hình AI và trình duyệt kiểm thử nằm trong thư mục bộ nhớ đệm, bộ nhớ đệm của ứng dụng đang mở, và bộ nhớ đệm build khi đang build."
-          }
-        }
-      }
-    },
-    "Left because a build tool is running: %@. Clean again when it is done.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã chừa lại vì công cụ build đang chạy: %@. Hãy dọn lại khi build xong."
-          }
-        }
-      }
-    },
     "Left because a program is working in them: %@.": {
       "extractionState": "manual",
       "localizations": {
@@ -4536,53 +3102,12 @@
         }
       }
     },
-    "Left by Removed Apps": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Do ứng dụng đã gỡ để lại"
-          }
-        }
-      }
-    },
-    "Left by apps that are no longer on this Mac. What surely belongs to a removed app, or to a background job whose program is gone, is ticked. The rest can belong to a command-line tool or a helper that isn't an app: tick only what you recognize.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Do các ứng dụng không còn trên máy Mac này để lại. Những gì chắc chắn thuộc một ứng dụng đã gỡ, hoặc một tác vụ nền không còn chương trình, được chọn sẵn. Phần còn lại có thể thuộc một công cụ dòng lệnh hoặc một trình trợ giúp không phải ứng dụng: chỉ chọn những gì bạn nhận ra."
-          }
-        }
-      }
-    },
     "Left edge": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Cạnh trái"
-          }
-        }
-      }
-    },
-    "Left in your Library": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Còn sót trong Thư viện"
-          }
-        }
-      }
-    },
-    "Left the caches of open apps: %@. Quit them and clean again.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã chừa bộ nhớ đệm của ứng dụng đang mở: %@. Hãy thoát chúng rồi dọn lại."
           }
         }
       }
@@ -4649,28 +3174,6 @@
         }
       }
     },
-    "Listed only when the project's own file sits next to the folder and, in a git repository, git ignores the folder and tracks nothing in it. Projects a program is working in can't be picked.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chỉ liệt kê khi file của chính dự án nằm cạnh thư mục và, trong kho git, git đang bỏ qua thư mục đó và không theo dõi gì bên trong. Dự án đang có chương trình làm việc bên trong thì không chọn được."
-          }
-        }
-      }
-    },
-    "Lists each virtual machine and each model with its size. Press Scan.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Liệt kê từng máy ảo và từng model kèm dung lượng. Bấm Quét."
-          }
-        }
-      }
-    },
     "Loading": {
       "localizations": {
         "vi": {
@@ -4691,55 +3194,12 @@
         }
       }
     },
-    "Locations": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vị trí"
-          }
-        }
-      }
-    },
-    "Logs": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nhật ký"
-          }
-        }
-      }
-    },
     "Longest side %@ px": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Cạnh dài nhất %@ px"
-          }
-        }
-      }
-    },
-    "Look before cleaning: touched within the last week, too large to tell, or not checked by git.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xem kỹ trước khi dọn: mới đụng tới trong tuần qua, quá lớn để biết chắc, hoặc chưa được git kiểm tra."
-          }
-        }
-      }
-    },
-    "Looking for projects…": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang tìm dự án…"
           }
         }
       }
@@ -4959,26 +3419,6 @@
         }
       }
     },
-    "Monthly": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hàng tháng"
-          }
-        }
-      }
-    },
-    "More": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thêm"
-          }
-        }
-      }
-    },
     "More than one item is named %@. Rename one, or make one archive for each item.": {
       "localizations": {
         "vi": {
@@ -4999,46 +3439,6 @@
         }
       }
     },
-    "Move %@ to the Trash?": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chuyển %@ vào Thùng rác?"
-          }
-        }
-      }
-    },
-    "Move %lld app(s) and what they left, %@, to the Trash?": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chuyển %1$lld ứng dụng cùng những gì chúng để lại (%2$@) vào Thùng rác?"
-          }
-        }
-      }
-    },
-    "Move %lld file(s) to the Trash?": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chuyển %lld tệp vào Thùng rác?"
-          }
-        }
-      }
-    },
-    "Move %lld item(s), %@, to the Trash?": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chuyển %1$lld mục (%2$@) vào Thùng rác?"
-          }
-        }
-      }
-    },
     "Move an archive to the Trash after extracting it": {
       "localizations": {
         "vi": {
@@ -5055,26 +3455,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Xuống dưới"
-          }
-        }
-      }
-    },
-    "Move to Trash": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chuyển vào Thùng rác"
-          }
-        }
-      }
-    },
-    "Move to Trash…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chuyển vào Thùng rác…"
           }
         }
       }
@@ -5129,57 +3509,6 @@
         }
       }
     },
-    "Moved %@ to the Trash from %lld locations.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã chuyển %@ vào Thùng rác từ %lld vị trí."
-          }
-        }
-      }
-    },
-    "Moved %@ to the Trash.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã chuyển %@ vào Thùng rác."
-          }
-        }
-      }
-    },
-    "Moved %@ to the Trash. Could not move: %@": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã chuyển %1$@ vào Thùng rác. Không chuyển được: %2$@"
-          }
-        }
-      }
-    },
-    "Moved to the Trash by EasyDock: %@": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "EasyDock đã chuyển vào Thùng rác: %@"
-          }
-        }
-      }
-    },
-    "Movies": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Movies"
-          }
-        }
-      }
-    },
     "Mute": {
       "extractionState": "manual",
       "localizations": {
@@ -5201,32 +3530,12 @@
         }
       }
     },
-    "Named after the app": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mang tên ứng dụng"
-          }
-        }
-      }
-    },
     "Needs Accessibility and Screen Recording": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Cần quyền Accessibility và Ghi màn hình"
-          }
-        }
-      }
-    },
-    "Needs permission to measure": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cần quyền để đo"
           }
         }
       }
@@ -5271,47 +3580,6 @@
         }
       }
     },
-    "No Apps to Remove": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không có ứng dụng để gỡ"
-          }
-        }
-      }
-    },
-    "No Background Items": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không có mục chạy nền"
-          }
-        }
-      }
-    },
-    "No Cleans Yet": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chưa có lần dọn nào"
-          }
-        }
-      }
-    },
-    "No app has installed a launch agent or daemon.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chưa ứng dụng nào cài launch agent hay daemon."
-          }
-        }
-      }
-    },
     "No app is playing sound.": {
       "extractionState": "manual",
       "localizations": {
@@ -5329,17 +3597,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không tìm thấy ứng dụng nào."
-          }
-        }
-      }
-    },
-    "No build folders": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không có thư mục build"
           }
         }
       }
@@ -5394,54 +3651,12 @@
         }
       }
     },
-    "No copies found": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không thấy bản sao nào"
-          }
-        }
-      }
-    },
     "No data": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Chưa có dữ liệu"
-          }
-        }
-      }
-    },
-    "No files of that kind": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không có file loại đó"
-          }
-        }
-      }
-    },
-    "No files that large": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không có tệp nào lớn như vậy"
-          }
-        }
-      }
-    },
-    "No location selected — nothing will be cleaned.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chưa chọn vị trí nào — sẽ không dọn gì cả."
           }
         }
       }
@@ -5466,76 +3681,12 @@
         }
       }
     },
-    "No project with build folders was found under that folder.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không tìm thấy dự án nào có thư mục build trong thư mục đó."
-          }
-        }
-      }
-    },
-    "No scan yet": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chưa quét"
-          }
-        }
-      }
-    },
-    "No two files of 1 MB or more in that folder have the same contents.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trong thư mục đó không có hai file nào từ 1 MB trở lên có cùng nội dung."
-          }
-        }
-      }
-    },
-    "No virtual machine or model was found where their apps keep them. A machine whose app is open is not listed.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không tìm thấy máy ảo hay model nào ở nơi ứng dụng của chúng lưu. Máy ảo có ứng dụng đang mở thì không được liệt kê."
-          }
-        }
-      }
-    },
     "None": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Không có"
-          }
-        }
-      }
-    },
-    "None found": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không tìm thấy"
-          }
-        }
-      }
-    },
-    "None: every simulator still has its runtime.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không có: simulator nào cũng còn runtime."
           }
         }
       }
@@ -5570,17 +3721,6 @@
         }
       }
     },
-    "Not a cache: a download that has to be fetched again. It goes only when ticked here.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không phải bộ nhớ đệm: thứ đã tải về, xóa thì phải tải lại. Chỉ bị dọn khi được tick ở đây."
-          }
-        }
-      }
-    },
     "Not a picture or a video: left as it is": {
       "localizations": {
         "vi": {
@@ -5611,16 +3751,6 @@
         }
       }
     },
-    "Not fully cleared: %@.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chưa dọn hết: %@."
-          }
-        }
-      }
-    },
     "Not moved, they changed since the scan: %@.": {
       "extractionState": "manual",
       "localizations": {
@@ -5628,27 +3758,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không chuyển vì đã thay đổi từ lúc quét: %@."
-          }
-        }
-      }
-    },
-    "Not running": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không chạy"
-          }
-        }
-      }
-    },
-    "Not touched for": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không đụng tới trong"
           }
         }
       }
@@ -5663,83 +3772,12 @@
         }
       }
     },
-    "Nothing Left Behind": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không còn gì sót lại"
-          }
-        }
-      }
-    },
-    "Nothing in that folder is above the size threshold. Try a lower one.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không có gì trong thư mục đó vượt ngưỡng dung lượng. Hãy thử ngưỡng thấp hơn."
-          }
-        }
-      }
-    },
-    "Nothing on this Mac was left by an app that is gone.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không có gì trên máy Mac này do một ứng dụng đã gỡ để lại."
-          }
-        }
-      }
-    },
-    "Nothing that old": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không có gì cũ đến vậy"
-          }
-        }
-      }
-    },
-    "Nothing to remove.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không có gì để xoá."
-          }
-        }
-      }
-    },
-    "Notify me when a removed app leaves files behind": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Báo cho tôi khi ứng dụng đã gỡ còn để lại tệp"
-          }
-        }
-      }
-    },
     "Now %lld%@, lowest %lld%@, highest %lld%@": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Hiện tại %1$lld%2$@, thấp nhất %3$lld%4$@, cao nhất %5$lld%6$@"
-          }
-        }
-      }
-    },
-    "NuGet packages": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gói NuGet"
           }
         }
       }
@@ -5780,37 +3818,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tắt: máy ngủ như bình thường"
-          }
-        }
-      }
-    },
-    "Old Downloads": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tải về cũ"
-          }
-        }
-      }
-    },
-    "Old downloads": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tệp tải về cũ"
-          }
-        }
-      }
-    },
-    "Old versions and downloads: about %@.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Phiên bản cũ và tệp tải về: khoảng %@."
           }
         }
       }
@@ -5896,17 +3903,6 @@
         }
       }
     },
-    "One copy of each file stays where it is. The others stay recoverable from the Trash until you empty it.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mỗi file còn một bản ở nguyên chỗ. Các bản khác vẫn khôi phục được từ Thùng rác cho đến khi bạn dọn sạch."
-          }
-        }
-      }
-    },
     "Only for App Volume, and only if you use it: EasyDock takes the sound of an app you turned down and plays it back quieter. Nothing is recorded or saved.": {
       "extractionState": "manual",
       "localizations": {
@@ -5928,26 +3924,6 @@
         }
       }
     },
-    "Only what EasyDock moved to the Trash while cleaning and uninstalling is deleted; the rest of the Trash stays. This can't be undone.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chỉ xoá những gì EasyDock đã chuyển vào Thùng rác khi dọn dẹp và gỡ ứng dụng; phần còn lại của Thùng rác được giữ nguyên. Không thể hoàn tác."
-          }
-        }
-      }
-    },
-    "Only what cleaning and uninstalling moved there, by hand or on the schedule. The rest of the Trash stays until you empty it.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chỉ những gì việc dọn dẹp và gỡ ứng dụng đã chuyển vào, bằng tay hoặc theo lịch. Phần còn lại của Thùng rác được giữ tới khi bạn đổ nó."
-          }
-        }
-      }
-    },
     "Open": {
       "extractionState": "manual",
       "localizations": {
@@ -5959,22 +3935,22 @@
         }
       }
     },
+    "Open CleanAway": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở CleanAway"
+          }
+        }
+      }
+    },
     "Open Desktop & Dock…": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Mở Màn hình nền & Dock…"
-          }
-        }
-      }
-    },
-    "Open Login Items…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mở Mục đăng nhập…"
           }
         }
       }
@@ -6205,17 +4181,6 @@
         }
       }
     },
-    "Past archives — check before deleting": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Các bản archive cũ — kiểm tra trước khi xoá"
-          }
-        }
-      }
-    },
     "Paste": {
       "localizations": {
         "vi": {
@@ -6319,27 +4284,6 @@
         }
       }
     },
-    "Permanent": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vĩnh viễn"
-          }
-        }
-      }
-    },
-    "Permanently empties ~/.Trash": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dọn sạch vĩnh viễn ~/.Trash"
-          }
-        }
-      }
-    },
     "Permissions": {
       "localizations": {
         "vi": {
@@ -6396,16 +4340,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lấy một màu"
-          }
-        }
-      }
-    },
-    "Pick a folder and a size threshold, then press Scan.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn một thư mục và ngưỡng dung lượng, rồi bấm Quét."
           }
         }
       }
@@ -6593,28 +4527,6 @@
         }
       }
     },
-    "Project Build Folders": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thư mục build của dự án"
-          }
-        }
-      }
-    },
-    "Projects": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dự án"
-          }
-        }
-      }
-    },
     "Put every app back to 100%": {
       "extractionState": "manual",
       "localizations": {
@@ -6797,16 +4709,6 @@
         }
       }
     },
-    "Re-measure": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đo lại"
-          }
-        }
-      }
-    },
     "Reading the screen needs the Screen Recording permission.": {
       "localizations": {
         "vi": {
@@ -6833,16 +4735,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đọc cùng lúc mọi mã QR và mã vạch trên các màn hình. Một mã thì hiện kết quả ngay cạnh mã; nhiều mã thì mỗi mã có một số để chọn. Khi không thấy mã nào, kéo quanh một mã để đọc phóng to. Liên kết không bao giờ tự mở, mã Wi-Fi có thể kết nối mạng, và mã chuyển khoản (VietQR) hiện ngân hàng, số tài khoản và số tiền để chép."
-          }
-        }
-      }
-    },
-    "Reclaimable space": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dung lượng có thể giải phóng"
           }
         }
       }
@@ -6887,16 +4779,6 @@
         }
       }
     },
-    "Reload": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tải lại"
-          }
-        }
-      }
-    },
     "Remove": {
       "localizations": {
         "vi": {
@@ -6934,26 +4816,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bỏ phím tắt"
-          }
-        }
-      }
-    },
-    "Removed app": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ứng dụng đã gỡ"
-          }
-        }
-      }
-    },
-    "Removed · %@": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã gỡ · %@"
           }
         }
       }
@@ -7009,26 +4871,6 @@
         }
       }
     },
-    "Review what %@ left": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xem những gì %@ để lại"
-          }
-        }
-      }
-    },
-    "Review what it left": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xem những gì nó để lại"
-          }
-        }
-      }
-    },
     "Right Half": {
       "localizations": {
         "vi": {
@@ -7059,6 +4901,16 @@
         }
       }
     },
+    "Right-click the icon for a short menu. In the panel, ⌘1 to ⌘5 switch tabs and Esc closes it.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bấm chuột phải vào biểu tượng để mở menu nhanh. Trong bảng, ⌘1 đến ⌘5 để đổi tab, Esc để đóng."
+          }
+        }
+      }
+    },
     "Right-click the icon for a short menu. In the panel, ⌘1 to ⌘6 switch tabs and Esc closes it.": {
       "extractionState": "manual",
       "localizations": {
@@ -7080,42 +4932,12 @@
         }
       }
     },
-    "Run Homebrew cleanup?": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chạy dọn Homebrew?"
-          }
-        }
-      }
-    },
-    "Running": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang chạy"
-          }
-        }
-      }
-    },
     "Running Apps": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Ứng dụng đang chạy"
-          }
-        }
-      }
-    },
-    "Running · %@": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đang chạy · %@"
           }
         }
       }
@@ -7156,16 +4978,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lưu…"
-          }
-        }
-      }
-    },
-    "Scan": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quét"
           }
         }
       }
@@ -7230,26 +5042,6 @@
         }
       }
     },
-    "Scheduled Cleanup": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dọn dẹp theo lịch"
-          }
-        }
-      }
-    },
-    "Scheduled cleanup finished": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dọn dẹp theo lịch đã xong"
-          }
-        }
-      }
-    },
     "Screen Recording": {
       "localizations": {
         "vi": {
@@ -7290,53 +5082,12 @@
         }
       }
     },
-    "Search Apps": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tìm ứng dụng"
-          }
-        }
-      }
-    },
     "Security": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Bảo mật"
-          }
-        }
-      }
-    },
-    "Select All": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn tất cả"
-          }
-        }
-      }
-    },
-    "Select All but the Oldest": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chọn tất cả trừ bản cũ nhất"
-          }
-        }
-      }
-    },
-    "Selected caches move to the Trash. If the Trash is selected, it is emptied last and permanently, with what was just moved there, and cannot be undone.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Các bộ đệm đã chọn sẽ được chuyển vào Thùng rác. Nếu chọn cả Thùng rác thì nó được đổ sau cùng và vĩnh viễn, cùng những gì vừa chuyển vào, và không thể hoàn tác."
           }
         }
       }
@@ -7552,34 +5303,12 @@
         }
       }
     },
-    "Show what is inside": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hiện những gì bên trong"
-          }
-        }
-      }
-    },
     "Show windows from": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Hiện cửa sổ của"
-          }
-        }
-      }
-    },
-    "Simulator caches": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bộ nhớ đệm Simulator"
           }
         }
       }
@@ -7792,17 +5521,6 @@
         }
       }
     },
-    "Stored once: deleting copies frees almost nothing": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chỉ lưu một lần: xóa bản sao gần như không giải phóng gì"
-          }
-        }
-      }
-    },
     "Subject": {
       "localizations": {
         "vi": {
@@ -7833,17 +5551,6 @@
         }
       }
     },
-    "SwiftPM cache": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bộ nhớ đệm SwiftPM"
-          }
-        }
-      }
-    },
     "SwiftUI Color Extension": {
       "extractionState": "manual",
       "localizations": {
@@ -7851,17 +5558,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Extension Color của SwiftUI"
-          }
-        }
-      }
-    },
-    "Symbols for every iOS version this Mac has connected to": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Symbol của mọi phiên bản iOS máy Mac này từng kết nối"
           }
         }
       }
@@ -8022,56 +5718,6 @@
         }
       }
     },
-    "The Trash is emptied for good; everything else goes to the Trash.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thùng rác sẽ bị xoá hẳn; các mục khác được chuyển vào Thùng rác."
-          }
-        }
-      }
-    },
-    "The app": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ứng dụng"
-          }
-        }
-      }
-    },
-    "The app's folder": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thư mục của ứng dụng"
-          }
-        }
-      }
-    },
-    "The app's folder, installed by an administrator: asks for the password": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thư mục của ứng dụng, do quản trị viên cài: sẽ hỏi mật khẩu"
-          }
-        }
-      }
-    },
-    "The app, installed by an administrator: asks for the password": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ứng dụng do quản trị viên cài: sẽ hỏi mật khẩu"
-          }
-        }
-      }
-    },
     "The archive couldn't be extracted.": {
       "localizations": {
         "vi": {
@@ -8192,17 +5838,6 @@
         }
       }
     },
-    "The largest files found are of other kinds. Choose another kind, or all of them.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Các file lớn nhất tìm được thuộc loại khác. Hãy chọn loại khác, hoặc mọi loại."
-          }
-        }
-      }
-    },
     "The last %lld cleans are kept.": {
       "extractionState": "manual",
       "localizations": {
@@ -8234,17 +5869,6 @@
         }
       }
     },
-    "The next build or install makes these folders again, which takes time and may need the network. A Python environment has to be made again by hand.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lần build hoặc cài đặt tiếp theo sẽ tạo lại các thư mục này, mất thời gian và có thể cần mạng. Môi trường Python thì phải tự tạo lại bằng tay."
-          }
-        }
-      }
-    },
     "The part before @ is not the site: this link goes to %@.": {
       "localizations": {
         "vi": {
@@ -8271,26 +5895,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mật khẩu không đúng. Hãy thử lại."
-          }
-        }
-      }
-    },
-    "The tool deletes these files itself, so they don't go to the Trash.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Công cụ tự xoá các tệp này, nên chúng không vào Thùng rác."
-          }
-        }
-      }
-    },
-    "The tool reported an error; nothing may have changed.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Công cụ báo lỗi; có thể chưa có gì thay đổi."
           }
         }
       }
@@ -8331,37 +5935,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trạng thái nhiệt: %@"
-          }
-        }
-      }
-    },
-    "These copies are clones: macOS keeps their contents once on this disk.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Các bản này là clone: macOS chỉ lưu nội dung của chúng một lần trên ổ đĩa."
-          }
-        }
-      }
-    },
-    "They stay recoverable from the Trash until you empty it.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vẫn khôi phục được từ Thùng rác cho tới khi bạn đổ nó."
-          }
-        }
-      }
-    },
-    "They stay recoverable from the Trash until you empty it. macOS may ask for your password if the app was installed for all users.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bạn vẫn lấy lại được từ Thùng rác cho tới khi dọn sạch nó. macOS có thể hỏi mật khẩu nếu ứng dụng được cài cho mọi người dùng."
           }
         }
       }
@@ -8681,16 +6254,6 @@
         }
       }
     },
-    "Turned off": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã tắt"
-          }
-        }
-      }
-    },
     "Two-Factor Key": {
       "localizations": {
         "vi": {
@@ -8717,47 +6280,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gõ hoặc dán nội dung cần đưa vào mã."
-          }
-        }
-      }
-    },
-    "Unavailable simulators": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Simulator không dùng được"
-          }
-        }
-      }
-    },
-    "Uninstall": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gỡ ứng dụng"
-          }
-        }
-      }
-    },
-    "Uninstall %lld Apps…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gỡ %lld ứng dụng…"
-          }
-        }
-      }
-    },
-    "Uninstall…": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gỡ…"
           }
         }
       }
@@ -8844,17 +6366,6 @@
         }
       }
     },
-    "VMs and Models": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Máy ảo và model"
-          }
-        }
-      }
-    },
     "Value": {
       "localizations": {
         "vi": {
@@ -8902,28 +6413,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Xem chi tiết"
-          }
-        }
-      }
-    },
-    "Virtual machine": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Máy ảo"
-          }
-        }
-      }
-    },
-    "Virtual machines, and the models kept by Ollama, LM Studio and Hugging Face.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Máy ảo, và các model do Ollama, LM Studio và Hugging Face lưu."
           }
         }
       }
@@ -8979,33 +6468,12 @@
         }
       }
     },
-    "Weekly": {
+    "What EasyDock moved to the Trash is still there until you empty it. CleanAway is free and brings your settings and history over when it first opens.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hàng tuần"
-          }
-        }
-      }
-    },
-    "What apps run in the background, even when they're closed. Your own agents can be turned off here and stay off; the others are switched in System Settings, which apps can't turn back on behind your back.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Những gì ứng dụng chạy ngầm, kể cả khi đã đóng. Agent của riêng bạn tắt được ngay tại đây và giữ nguyên trạng thái tắt; các mục khác bật tắt trong Cài đặt hệ thống, nơi ứng dụng không tự bật lại sau lưng bạn được."
-          }
-        }
-      }
-    },
-    "What each clean took and left": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mỗi lần dọn đã lấy gì và chừa lại gì"
+            "value": "Những gì EasyDock đã chuyển vào Thùng rác vẫn nằm đó cho tới khi bạn đổ Thùng rác. CleanAway miễn phí và tự mang cài đặt cùng lịch sử của bạn sang khi mở lần đầu."
           }
         }
       }
@@ -9150,16 +6618,6 @@
         }
       }
     },
-    "Without Full Disk Access, EasyDock can't see what's in the Trash; emptying it asks Finder instead.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không có quyền Truy cập toàn bộ ổ đĩa, EasyDock không thấy được những gì trong Thùng rác; khi dọn, EasyDock sẽ nhờ Finder đổ Thùng rác."
-          }
-        }
-      }
-    },
     "Write Email": {
       "localizations": {
         "vi": {
@@ -9180,56 +6638,12 @@
         }
       }
     },
-    "Xcode Archives": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xcode Archives"
-          }
-        }
-      }
-    },
-    "Xcode DerivedData": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xcode DerivedData"
-          }
-        }
-      }
-    },
-    "Xcode iOS DeviceSupport": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xcode iOS DeviceSupport"
-          }
-        }
-      }
-    },
     "Y": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Y"
-          }
-        }
-      }
-    },
-    "Yarn cache": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bộ nhớ đệm Yarn"
           }
         }
       }
@@ -9251,6 +6665,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Máy Mac đang thiếu bộ nhớ"
+          }
+        }
+      }
+    },
+    "Your scheduled cleanup stopped with this update. What EasyDock moved to the Trash is still there until you empty it. CleanAway is free and brings your settings and history over when it first opens.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lịch dọn dẹp của bạn đã dừng từ bản cập nhật này. Những gì EasyDock đã chuyển vào Thùng rác vẫn nằm đó cho tới khi bạn đổ Thùng rác. CleanAway miễn phí và tự mang cài đặt cùng lịch sử của bạn sang khi mở lần đầu."
           }
         }
       }
@@ -9286,61 +6710,6 @@
         }
       }
     },
-    "agent for every user": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "agent cho mọi người dùng"
-          }
-        }
-      }
-    },
-    "iOS installers Finder downloaded, fetched again when needed": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bộ cài iOS mà Finder đã tải, tải lại khi cần"
-          }
-        }
-      }
-    },
-    "iPad updates": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bản cập nhật iPad"
-          }
-        }
-      }
-    },
-    "iPadOS installers Finder downloaded, fetched again when needed": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bộ cài iPadOS mà Finder đã tải, tải lại khi cần"
-          }
-        }
-      }
-    },
-    "iPhone updates": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bản cập nhật iPhone"
-          }
-        }
-      }
-    },
     "libwebp": {
       "comment": "The name of a library used by EasyDock.",
       "isCommentAutoGenerated": true
@@ -9362,17 +6731,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS không cho EasyDock đổi âm lượng của app này trên đầu ra hiện tại, nên app phát ở mức đầy đủ."
-          }
-        }
-      }
-    },
-    "macOS didn't accept the change.": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS không nhận thay đổi này."
           }
         }
       }
@@ -9407,133 +6765,12 @@
         }
       }
     },
-    "npm cache": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bộ nhớ đệm npm"
-          }
-        }
-      }
-    },
     "pid %d": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "pid %d"
-          }
-        }
-      }
-    },
-    "pip cache": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bộ nhớ đệm pip"
-          }
-        }
-      }
-    },
-    "pnpm store": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kho pnpm"
-          }
-        }
-      }
-    },
-    "registered by the app": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "do ứng dụng đăng ký"
-          }
-        }
-      }
-    },
-    "system daemon": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "daemon hệ thống"
-          }
-        }
-      }
-    },
-    "system daemon registered by the app": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "daemon hệ thống do ứng dụng đăng ký"
-          }
-        }
-      }
-    },
-    "your agent": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "agent của bạn"
-          }
-        }
-      }
-    },
-    "~/.cache — tools download these again when needed": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "~/.cache — các công cụ tự tải lại khi cần"
-          }
-        }
-      }
-    },
-    "~/.cargo/registry — crates downloaded again by the next build": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "~/.cargo/registry — các crate được tải lại ở lần build sau"
-          }
-        }
-      }
-    },
-    "~/.nuget/packages — restored by the next build": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "~/.nuget/packages — khôi phục ở lần build sau"
-          }
-        }
-      }
-    },
-    "~/Library/Caches — apps rebuild these on demand": {
-      "extractionState": "manual",
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "~/Library/Caches — ứng dụng tự tạo lại khi cần"
           }
         }
       }

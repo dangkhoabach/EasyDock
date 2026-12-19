@@ -3,7 +3,7 @@ import SwiftUI
 /// Top-level sidebar sections. Settings is one tab among these, reached from
 /// the app menu (⌘,) and the menu bar extra alike.
 enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
-    case dockWindows, snap, clipboard, tools, appVolume, system, cleanup, settings
+    case dockWindows, snap, clipboard, tools, appVolume, system, settings
 
     var id: Self { self }
 
@@ -11,7 +11,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
     static var groups: [(title: LocalizedStringKey, sections: [SidebarSection])] { [
         ("Windows", [.dockWindows, .snap]),
         ("Productivity", [.clipboard, .tools, .appVolume]),
-        ("Maintenance", [.system, .cleanup]),
+        ("Maintenance", [.system]),
     ] }
 
     /// `LocalizedStringKey`, not `String`: only that overload of `Text` reads
@@ -24,7 +24,6 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
         case .tools: "Tools"
         case .appVolume: "App Volume"
         case .system: "System"
-        case .cleanup: "Cleanup"
         case .settings: "Settings"
         }
     }
@@ -37,7 +36,6 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
         case .tools: "wrench.and.screwdriver"
         case .appVolume: "speaker.wave.2"
         case .system: "cpu"
-        case .cleanup: "sparkles"
         case .settings: "gearshape"
         }
     }

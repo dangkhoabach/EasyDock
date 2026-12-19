@@ -87,7 +87,7 @@ final class MemoryReliefController {
         if await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .notDetermined {
             guard await NotificationManager.shared.requestAuthorization() else { return }
         }
-        let list = picked.map { "\($0.name) \(CleanupViewModel.formatBytes(Int64($0.bytes)))" }.joined(separator: ", ")
+        let list = picked.map { "\($0.name) \(Self.formatBytes(Int64($0.bytes)))" }.joined(separator: ", ")
         // English is the source language and has no table of its own.
         let english = AppLocale.selected == .en
         let title = english ? "Your Mac is running short of memory" : String(localized: "Your Mac is running short of memory", bundle: AppLocale.bundle)
@@ -168,5 +168,14 @@ final class MemoryReliefController {
 
     private func frontmost() -> String? {
         NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+    }
+
+    /// "1.2 GB", never "Zero KB": the same text the rest of the app shows.
+    static func formatBytes(_ bytes: Int64) -> String {
+        let formatter = ByteCountFormatter()
+        formatter.countStyle = .file
+        formatter.allowedUnits = [.useKB, .useMB, .useGB, .useTB]
+        formatter.allowsNonnumericFormatting = false
+        return formatter.string(fromByteCount: max(0, bytes))
     }
 }

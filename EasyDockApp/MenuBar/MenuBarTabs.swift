@@ -4,7 +4,7 @@ import EasyDockCore
 import SwiftUI
 
 // The panel's tabs. They read the same view models as the main window's
-// System and Cleanup tabs, so both always show the same numbers;
+// pages, so both always show the same numbers;
 // `StatusBarController` keeps `SystemViewModel` sampling only while the
 // panel is open.
 
@@ -208,100 +208,6 @@ struct AppList: View {
                 }
             }
         }
-    }
-}
-
-// MARK: - Cleanup
-
-struct CleanupTab: View {
-    @Bindable private var viewModel = CleanupViewModel.shared
-    /// An inline question instead of a dialog: a sheet would take the focus
-    /// from the panel, which closes it.
-    @State private var isConfirming = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("Junk found").foregroundStyle(.secondary)
-                Spacer()
-                if viewModel.isMeasuring {
-                    ProgressView().controlSize(.small)
-                } else {
-                    Text(CleanupViewModel.formatBytes(viewModel.totalJunkBytes)).font(.headline).monospacedDigit()
-                }
-            }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 6) {
-                    ForEach(targets) { target in
-                        Toggle(isOn: selection(for: target)) {
-                            HStack {
-                                Text(LocalizedStringKey(target.name)).lineLimit(1)
-                                Spacer()
-                                Text(CleanupViewModel.formatBytes(viewModel.junkSizes[target.path] ?? 0))
-                                    .font(.caption).monospacedDigit().foregroundStyle(.secondary)
-                            }
-                        }
-                        .toggleStyle(.checkbox)
-                    }
-                }
-            }
-            if let message = viewModel.statusMessage {
-                Label(message, systemImage: "checkmark.circle").font(.caption).foregroundStyle(.secondary)
-            }
-            if isConfirming {
-                confirmation
-            } else {
-                HStack {
-                    Button("Find Large Files…") { showMainWindowTab(.cleanup) }
-                    Spacer()
-                    Button("Move to Trash…") { isConfirming = true }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(!viewModel.hasJunkSelection || viewModel.isMeasuring || viewModel.isCleaning)
-                }
-            }
-        }
-        .padding(14)
-        .task {
-            await viewModel.loadTargets()
-            if viewModel.junkSizes.isEmpty { await viewModel.measureJunk() }
-        }
-    }
-
-    /// Largest first, and only what has something in it.
-    private var targets: [JunkTarget] {
-        viewModel.junkTargets
-            .filter { (viewModel.junkSizes[$0.path] ?? 0) > 0 }
-            .sorted { (viewModel.junkSizes[$0.path] ?? 0) > (viewModel.junkSizes[$1.path] ?? 0) }
-    }
-
-    private var emptiesTheTrash: Bool {
-        viewModel.junkTargets.contains { viewModel.junkSelection.contains($0.path) && $0.deletesPermanently }
-    }
-
-    private var confirmation: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(emptiesTheTrash
-                 ? "The Trash is emptied for good; everything else goes to the Trash."
-                 : "Everything selected goes to the Trash.")
-                .font(.caption)
-                .foregroundStyle(emptiesTheTrash ? .orange : .secondary)
-            HStack {
-                Spacer()
-                Button("Cancel") { isConfirming = false }
-                Button("Clean \(CleanupViewModel.formatBytes(viewModel.selectedJunkBytes))") {
-                    isConfirming = false
-                    Task { await viewModel.cleanSelected() }
-                }
-                .buttonStyle(.borderedProminent)
-            }
-        }
-    }
-
-    private func selection(for target: JunkTarget) -> Binding<Bool> {
-        Binding(
-            get: { viewModel.junkSelection.contains(target.path) },
-            set: { viewModel.select($0, target: target) }
-        )
     }
 }
 

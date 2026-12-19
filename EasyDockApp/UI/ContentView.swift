@@ -37,24 +37,25 @@ struct ContentView: View {
             .navigationSplitViewColumnWidth(min: 200, ideal: 220)
             .focused($sidebarFocused)
         } detail: {
-            switch navigationState.sidebarSelection {
-            case .settings:
-                SettingsView()
-            case .dockWindows:
-                DockWindowsView()
-            case .snap:
-                SnapView()
-            case .clipboard:
-                ClipboardSettingsView()
-            case .tools:
-                ToolsView()
-            case .appVolume:
-                AppVolumeView()
-            case .system:
-                SystemView()
-            case .cleanup:
-                CleanupView()
+            Group {
+                switch navigationState.sidebarSelection {
+                case .settings:
+                    SettingsView()
+                case .dockWindows:
+                    DockWindowsView()
+                case .snap:
+                    SnapView()
+                case .clipboard:
+                    ClipboardSettingsView()
+                case .tools:
+                    ToolsView()
+                case .appVolume:
+                    AppVolumeView()
+                case .system:
+                    SystemView()
+                }
             }
+            .safeAreaInset(edge: .top, spacing: 0) { CleanupMovedBanner() }
         }
         .frame(minWidth: 760, minHeight: 480)
         .onAppear { sidebarFocused = true }

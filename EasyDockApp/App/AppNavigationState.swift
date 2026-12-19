@@ -12,16 +12,12 @@ final class AppNavigationState {
 
     private init() {}
 
+    /// A route nothing here knows, such as `/cleanup` from a notification
+    /// EasyDock 1.11 posted before Cleanup moved to CleanAway, leaves the
+    /// selection as it is: the window is already open by then.
     func handleNotificationRoute(_ route: String) {
-        let removedApp = "/cleanup/uninstall/"
-        if route.hasPrefix(removedApp) {
-            sidebarSelection = .cleanup
-            Task { await CleanupViewModel.shared.showLeftovers(ofRemoved: String(route.dropFirst(removedApp.count))) }
-            return
-        }
         switch route {
         case "/system": sidebarSelection = .system
-        case "/cleanup": sidebarSelection = .cleanup
         default: break
         }
     }

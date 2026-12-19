@@ -41,7 +41,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         AlwaysOnTopController.shared.start()
         SnapController.shared.start()
         SnapDragController.shared.start()
-        AppRemovalWatcher.shared.start()
         DropZoneController.shared.start()
         QuickConvertController.shared.start()
         MemoryReliefController.shared.start()

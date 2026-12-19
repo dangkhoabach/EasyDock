@@ -28,21 +28,26 @@ final class MenuBarPreferences {
     static let shared = MenuBarPreferences()
     private static let iconModeKey = "menuBarIconMode"
     private static let tabOrderKey = "menuBarTabOrder"
-    static let defaultTabOrder: [MenuBarTab] = [.clipboard, .overview, .cleanup, .system, .tools, .volume]
+    static let defaultTabOrder: [MenuBarTab] = [.clipboard, .overview, .system, .tools, .volume]
 
     var iconMode: MenuBarIconMode {
         didSet { UserDefaults.standard.set(iconMode.rawValue, forKey: Self.iconModeKey) }
     }
 
-    /// The panel's tabs left to right, which also numbers their ⌘1…⌘6.
+    /// The panel's tabs left to right, which also numbers their ⌘1…⌘5.
     var tabOrder: [MenuBarTab] {
         didSet { UserDefaults.standard.set(tabOrder.map(\.rawValue), forKey: Self.tabOrderKey) }
     }
 
     private init() {
         iconMode = UserDefaults.standard.string(forKey: Self.iconModeKey).flatMap(MenuBarIconMode.init) ?? .glyph
-        let stored = (UserDefaults.standard.stringArray(forKey: Self.tabOrderKey) ?? []).compactMap(MenuBarTab.init)
-        tabOrder = Self.normalized(stored)
+        tabOrder = Self.tabOrder(stored: UserDefaults.standard.stringArray(forKey: Self.tabOrderKey) ?? [])
+    }
+
+    /// The order as saved, without a tab that no longer exists, such as
+    /// Cleanup, which moved to CleanAway in 1.12.
+    static func tabOrder(stored: [String]) -> [MenuBarTab] {
+        normalized(stored.compactMap(MenuBarTab.init))
     }
 
     /// Each tab exactly once: duplicates dropped, and any tab missing from a
@@ -64,7 +69,7 @@ final class MenuBarPreferences {
 
 /// The panel's tabs. Their order is the user's (`MenuBarPreferences.tabOrder`).
 enum MenuBarTab: String, CaseIterable, Identifiable {
-    case overview, clipboard, cleanup, system, tools, volume
+    case overview, clipboard, system, tools, volume
 
     var id: Self { self }
 
@@ -72,7 +77,6 @@ enum MenuBarTab: String, CaseIterable, Identifiable {
         switch self {
         case .overview: "Overview"
         case .clipboard: "Clipboard"
-        case .cleanup: "Cleanup"
         case .system: "System"
         case .tools: "Tools"
         case .volume: "Volume"
@@ -83,7 +87,6 @@ enum MenuBarTab: String, CaseIterable, Identifiable {
         switch self {
         case .overview: "gauge.with.dots.needle.33percent"
         case .clipboard: "doc.on.clipboard"
-        case .cleanup: "sparkles"
         case .system: "cpu"
         case .tools: "wrench.and.screwdriver"
         case .volume: "speaker.wave.2"

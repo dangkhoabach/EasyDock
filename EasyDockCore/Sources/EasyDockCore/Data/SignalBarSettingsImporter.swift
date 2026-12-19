@@ -1,21 +1,18 @@
 import Foundation
 import GRDB
 
-/// Brings the cleanup schedule and the system-alert thresholds over from
-/// SignalBar, which had these features before EasyDock did, so someone
-/// switching apps does not have to set them up again.
+/// Brings the system-alert thresholds over from SignalBar, which had this
+/// feature before EasyDock did, so someone switching apps does not have to
+/// set them up again.
 ///
 /// Runs once per install, whether or not SignalBar's database is there:
 /// importing later would overwrite whatever the user has since chosen here.
 /// SignalBar's file is opened read-only and never written to.
 public enum SignalBarSettingsImporter {
-    /// Every key `SettingsRepository` reads, plus the period guard of the
-    /// last scheduled cleanup — without it, a cleanup SignalBar already ran
-    /// this week would run again on EasyDock's first tick.
+    /// The two thresholds. SignalBar's cleanup schedule is no longer brought
+    /// over: Cleanup moved to CleanAway with EasyDock 1.12.
     static let importedKeys: Set<String> = [
-        "cleanup_schedule_enabled", "cleanup_frequency", "cleanup_day_of_week", "cleanup_day_of_month",
-        "cleanup_target_paths", "system_temp_alert_threshold_celsius", "battery_low_alert_threshold_percent",
-        "last_cleanup_period",
+        "system_temp_alert_threshold_celsius", "battery_low_alert_threshold_percent",
     ]
     static let doneKey = "signalbar_import_done"
     static let importedAtKey = "signalbar_import_at"

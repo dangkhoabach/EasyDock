@@ -20,12 +20,6 @@ import Testing
     @Test func everySettingSurvivesARoundTrip() throws {
         let repo = try makeRepo()
         let settings = AppSettings(
-            cleanupScheduleEnabled: true,
-            cleanupFrequency: "monthly",
-            cleanupDayOfWeek: 4,
-            cleanupDayOfMonth: 17,
-            cleanupTargetPaths: "/tmp/a\n/tmp/b",
-            trashPurgeDays: 30,
             systemTempAlertThresholdCelsius: 85,
             batteryLowAlertThresholdPercent: 15,
             dockClickEnabled: false,
@@ -48,7 +42,6 @@ import Testing
             keepAwakeBatteryMinimumPercent: 35,
             keepAwakeApps: ["com.example.render", "com.example.slides"],
             colorPickerFormat: .swiftUI,
-            removedAppAlerts: false,
             dropZoneShake: false,
             dropZoneTopEdge: false,
             convertImageFormat: .avif,
