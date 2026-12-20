@@ -3318,6 +3318,17 @@
         }
       }
     },
+    "Master Volume": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Âm lượng chung"
+          }
+        }
+      }
+    },
     "Maximize": {
       "localizations": {
         "vi": {
@@ -3677,6 +3688,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không tìm thấy tiến trình nào."
+          }
+        }
+      }
+    },
+    "No sound output.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có đầu ra âm thanh."
           }
         }
       }
@@ -5905,6 +5927,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hai mật khẩu không giống nhau."
+          }
+        }
+      }
+    },
+    "The volume of this output is set on the device itself.": {
+      "extractionState": "manual",
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Âm lượng của đầu ra này được chỉnh trên chính thiết bị."
           }
         }
       }

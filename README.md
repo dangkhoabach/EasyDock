@@ -90,7 +90,8 @@ them a click away in the menu bar.
   it on and off. A session carries on when EasyDock starts again on its own, as after an update.
 - **App Volume.** A volume of its own for each app that plays sound: turn the music down and
   leave the call as it is, or mute one app. An app keeps its volume the next time it opens, and
-  an app at 100% is not touched at all. On macOS 14.4 and later.
+  an app at 100% is not touched at all. On macOS 14.4 and later. Above the apps, the Master
+  Volume of the output in use, as the volume keys set it.
 - **Menu bar panel.** Switches for each feature, the clipboard history, the Mac's vitals and
   the busiest apps, the process list, the tools and the volume of each app, opened
   from the menu bar or with ⌃⌥D. The icon can show the CPU.

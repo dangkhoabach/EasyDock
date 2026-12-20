@@ -9,6 +9,7 @@ struct AppVolumeView: View {
 
     var body: some View {
         Form {
+            Section { MasterVolumeRow() }
             if AppVolumeNotice.isNeeded {
                 Section { AppVolumeNotice() }
             }
@@ -42,6 +43,8 @@ struct AppVolumeTab: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            MasterVolumeRow().padding(14)
+            Divider()
             if AppVolumeNotice.isNeeded {
                 AppVolumeNotice().padding(14)
                 Divider()
@@ -137,6 +140,63 @@ private struct AppVolumeControls: View {
                 .disabled(engine.rows.allSatisfy(\.volume.isFull))
                 .help("Put every app back to 100%")
         }
+    }
+}
+
+/// The volume of the whole output, above the apps: always there to read,
+/// whatever App Volume is allowed or paused.
+private struct MasterVolumeRow: View {
+    private let master = MasterVolume.shared
+
+    var body: some View {
+        let muteTitle: LocalizedStringKey = master.muted ? "Unmute" : "Mute"
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                Image(systemName: "hifispeaker.fill").frame(width: 18, height: 18)
+                Text("Master Volume").lineLimit(1).layoutPriority(1)
+                if let name = master.deviceName {
+                    Text(verbatim: name)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .help(Text(verbatim: name))
+                }
+                Spacer()
+                if let level = master.level {
+                    Text(verbatim: "\(Int((level * 100).rounded()))%")
+                        .font(.caption)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
+            }
+            if master.deviceName == nil {
+                Text("No sound output.").font(.caption).foregroundStyle(.secondary)
+            } else if let level = master.level {
+                HStack(spacing: 8) {
+                    Button {
+                        master.setMuted(!master.muted)
+                    } label: {
+                        Image(systemName: master.muted ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                            .frame(width: 20)
+                            .foregroundStyle(master.muted ? Color.red : Color.secondary)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(!master.canMute)
+                    .help(muteTitle)
+                    .accessibilityLabel(muteTitle)
+                    Slider(value: Binding(get: { level }, set: { master.setLevel($0) }), in: 0...1)
+                        .labelsHidden()
+                        .frame(maxWidth: .infinity)
+                        .accessibilityLabel(Text("Master Volume"))
+                }
+            } else {
+                Text("The volume of this output is set on the device itself.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .onAppear { master.start() }
     }
 }
 
