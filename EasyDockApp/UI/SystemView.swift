@@ -1,3 +1,4 @@
+import AppKit
 import Charts
 import EasyDockCore
 import SwiftUI
@@ -25,6 +26,7 @@ struct SystemView: View {
     /// One column of cards when two would squeeze them, below `twoColumnWidth`.
     @State private var isNarrow = false
     @Environment(\.locale) private var locale
+    @State private var isSampling = false
 
     private var stats: SystemStats { viewModel.current }
 
@@ -64,8 +66,14 @@ struct SystemView: View {
             }
         }
         .onGeometryChange(for: Bool.self) { $0.size.width < Self.twoColumnWidth } action: { isNarrow = $0 }
-        .onAppear { viewModel.start() }
-        .onDisappear { viewModel.stop() }
+        .onAppear { sample(!NSApp.isHidden) }
+        .onDisappear { sample(false) }
+        // The closed window is only ordered out, so this page never
+        // disappears; without this it went on sampling for nobody.
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didChangeOcclusionStateNotification)) { note in
+            guard let window = note.object as? NSWindow, window.delegate is HideInsteadOfCloseDelegate else { return }
+            sample(window.occlusionState.contains(.visible))
+        }
         .toolbar {
             // A real window-toolbar search field (`NativeSearchField`), not
             // one embedded in the card's own body — a `TextField`/
@@ -78,6 +86,12 @@ struct SystemView: View {
                     .frame(minWidth: 200)
             }
         }
+    }
+
+    private func sample(_ isSeen: Bool) {
+        guard isSeen != isSampling else { return }
+        isSampling = isSeen
+        isSeen ? viewModel.start() : viewModel.stop()
     }
 
     @ViewBuilder
