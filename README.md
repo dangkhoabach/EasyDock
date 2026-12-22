@@ -297,6 +297,12 @@ Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.
 Issues are welcome. This is a personal project, so pull requests are read but may not be
 merged.
 
+## Credits
+
+The film and the forest picture in the animation at the top are from
+[Sprite Fright](https://studio.blender.org/projects/sprite-fright/) by Blender Studio
+([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+
 ## License
 
 [MIT](LICENSE) for the source code. The EasyDock name and app icon are not covered by the
