@@ -28,7 +28,8 @@ struct QuickConvertView: View {
             }
             buttons
         }
-        .frame(width: 460)
+        // Wide enough for the longest choice, in Vietnamese.
+        .frame(width: 550)
         .onAppear { settings.loadIfNeeded() }
     }
 

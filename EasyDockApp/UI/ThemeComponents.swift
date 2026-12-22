@@ -164,9 +164,19 @@ struct RowPicker<Selection: Hashable, Content: View>: View {
     }
 
     var body: some View {
-        LabeledContent(title) {
-            Picker(title, selection: $selection, content: content).labelsHidden().fixedSize()
+        LabeledContent {
+            // A long choice is cut short before the row's name is.
+            ViewThatFits(in: .horizontal) {
+                picker.fixedSize()
+                picker
+            }
+        } label: {
+            Text(title).fixedSize()
         }
+    }
+
+    private var picker: some View {
+        Picker(title, selection: $selection, content: content).labelsHidden()
     }
 }
 
