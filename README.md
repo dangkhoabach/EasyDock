@@ -6,7 +6,7 @@ Everyday Mac utilities, made easy. A native macOS app (Swift, SwiftUI) that brin
 people miss from Windows to the Mac, and keeps a handful of system tools in one place, most of
 them a click away in the menu bar.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/switcher-112-dark.webp"><img src="docs/screenshots/switcher-112-light.webp" alt="The window switcher on ⌘Tab"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/switcher-200-dark.webp"><img src="docs/screenshots/switcher-200-light.webp" alt="The window switcher on ⌘Tab"></picture>
 
 ## What it does
 
@@ -22,29 +22,31 @@ them a click away in the menu bar.
   apps and apps with no window open listed from every desktop. ⌥Tab can be chosen instead, which
   leaves the system's ⌘Tab alone.
 - **Window Snapping.** Put the window in front on a half, a quarter, a third, two thirds or a
-  sixth of its screen, fill the screen or nearly, center it, make it larger or smaller, move it
-  to an edge or to another display, all from shortcuts (⌃⌥ and the arrows, U I J K, 1 to 5,
-  Return, M; each can be changed or removed). Pressing a half or a quarter again makes it two
-  thirds, then one third, and Restore puts the window back as it was. Windows can also be
-  dropped at a screen's edges and corners, with a preview, and each of the ten zones can be given
-  any size; a snapped window dragged away gets its size back. Sizes of your own, in percent of
-  the screen, and layouts that put several apps' windows back where they were, each with a
-  shortcut. A gap between windows is an option.
-- **Clipboard history.** Text, rich text, images and files, searchable, with pinned items,
-  stored encrypted on your Mac. Open it from the menu bar or with ⌘⇧V near the pointer; Return
-  pastes, ⌥Return pastes plain text. Copies that password managers mark as concealed are never
-  recorded, and neither is anything copied in the apps you exclude (password managers by
-  default). As an option, a screenshot macOS saves as a file is copied too, ready to paste.
-  macOS writes the file only once its thumbnail in the corner goes, so the copy waits for it;
-  pick EasyDock's thumbnail or none and macOS's is turned off, so the copy is at once. EasyDock's
-  thumbnail opens the screenshot on a click, drags into another app and goes on a swipe to the
-  right. Works on macOS 14 and later.
-- **System.** CPU with its performance and efficiency cores, GPU, memory, disks, battery and
-  its health, the battery of a connected mouse, keyboard, trackpad or headphones (each AirPod and
-  the case), temperatures, network, the last hour or day of CPU, memory and temperature, and
-  every app and process with Quit and Force Quit. Alerts when the Mac runs hot or the battery
-  runs low, and when memory runs short, naming the heaviest apps you aren't using. Apps you
-  choose can be quit once they go unused for a while, the normal way: unsaved work asks first.
+  sixth of its screen, fill the screen or nearly, center it, make it larger or smaller, move it to
+  an edge or to another display, all from shortcuts (⌃⌥ and the arrows, U I J K, 1 to 5, Return,
+  M; each can be changed or removed). In the window every position is a picture, with a preview of
+  where it puts the window. Pressing a half or a quarter again makes it two thirds, then one
+  third, and Restore puts the window back as it was. Windows can also be dropped at a screen's
+  edges and corners, with a preview, and each of the ten zones can be given any size; a snapped
+  window dragged away gets its size back. Sizes of your own, in percent of the screen, and layouts
+  that put several apps' windows back where they were, each with a shortcut. A gap between windows
+  is an option.
+- **Clipboard history.** Text, rich text, images and files, searchable, with pinned items, stored
+  encrypted on your Mac. Colors show as swatches, and links and code have their own icon. Open it
+  from the menu bar or with ⌘⇧V near the pointer; Return pastes, ⌥Return pastes plain text. Copies
+  that password managers mark as concealed are never recorded, and neither is anything copied in
+  the apps you exclude (password managers by default). As an option, a screenshot macOS saves as a
+  file is copied too, ready to paste. macOS writes the file only once its thumbnail in the corner
+  goes, so the copy waits for it; pick EasyDock's thumbnail or none and macOS's is turned off, so
+  the copy is at once. EasyDock's thumbnail opens the screenshot on a click, drags into another
+  app and goes on a swipe to the right. Works on macOS 14 and later.
+- **System.** CPU with its performance and efficiency cores, GPU, memory, disks, battery and its
+  health, the battery of a connected mouse, keyboard, trackpad or headphones (each AirPod and the
+  case), temperatures, network, the last hour or day of CPU, memory and temperature, and every app
+  and process with Quit and Force Quit. A badge beside the title says all is calm or names what
+  needs a look: heat, memory, storage or battery. Alerts when the Mac runs hot or the battery runs
+  low, and when memory runs short, naming the heaviest apps you aren't using. Apps you choose can
+  be quit once they go unused for a while, the normal way: unsaved work asks first.
 - **Always on Top.** ⌃⌥T keeps the window you are using above the others, as PowerToys does
   on Windows. macOS doesn't let an app put another app's window above the one in use, so
   EasyDock shows a live copy of the pinned window above the others while you work elsewhere;
@@ -103,20 +105,20 @@ history and what EasyDock moved to the Trash the first time it opens.
 
 <table>
   <tr>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/history-112-dark.webp"><img src="docs/screenshots/history-112-light.webp" alt="The clipboard history next to the pointer"></picture></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/menubar-112-dark.webp"><img src="docs/screenshots/menubar-112-light.webp" alt="The menu bar panel"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/history-200-dark.webp"><img src="docs/screenshots/history-200-light.webp" alt="The clipboard history next to the pointer"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/menubar-200-dark.webp"><img src="docs/screenshots/menubar-200-light.webp" alt="The menu bar panel"></picture></td>
   </tr>
   <tr>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dropzone-112-dark.webp"><img src="docs/screenshots/dropzone-112-light.webp" alt="The Drop Zone shelf holding five files"></picture></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/convert-112-dark.webp"><img src="docs/screenshots/convert-112-light.webp" alt="Quick Convert with pictures and a video"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dropzone-200-dark.webp"><img src="docs/screenshots/dropzone-200-light.webp" alt="The Drop Zone shelf holding five files"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/convert-200-dark.webp"><img src="docs/screenshots/convert-200-light.webp" alt="Quick Convert with pictures and a video"></picture></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/extract-112-dark.webp"><img src="docs/screenshots/extract-112-light.webp" alt="Extract: two archives done and one asking for its password"></picture></td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/compress-112-dark.webp"><img src="docs/screenshots/compress-112-light.webp" alt="Compress: two folders and a PDF about to go into one ZIP"></picture></td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/extract-200-dark.webp"><img src="docs/screenshots/extract-200-light.webp" alt="Extract: two archives done and one asking for its password"></picture></td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/compress-200-dark.webp"><img src="docs/screenshots/compress-200-light.webp" alt="Compress: two folders and a PDF about to go into one ZIP"></picture></td>
   </tr>
 </table>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/snap-112-dark.webp"><img src="docs/screenshots/snap-112-light.webp" alt="Window Snapping: halves and quarters on Control-Option shortcuts"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/snap-200-dark.webp"><img src="docs/screenshots/snap-200-light.webp" alt="Window Snapping: halves and quarters on Control-Option shortcuts"></picture>
 
 ## Requirements
 
@@ -268,8 +270,8 @@ Development certificate also keeps the Keychain from asking for the clipboard ke
 Tests:
 
 ```zsh
-cd EasyDockCore && swift test   # 261 tests
-xcodebuild test -project EasyDock.xcodeproj -scheme EasyDockApp -destination 'platform=macOS'   # 82 tests
+cd EasyDockCore && swift test   # 303 tests
+xcodebuild test -project EasyDock.xcodeproj -scheme EasyDockApp -destination 'platform=macOS'   # 85 tests
 ```
 
 The first build also compiles 7-Zip, in about ten seconds for each architecture.
