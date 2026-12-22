@@ -21,10 +21,9 @@ struct ClipboardListView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            NativeSearchField(text: $query, placeholder: String(localized: "Search", bundle: AppLocale.bundle))
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-            Divider()
+            NativeSearchField(text: $query, placeholder: "Search what you copied")
+                .padding(.horizontal, 15)
+                .padding(.vertical, 6)
             content
             Divider()
             footer
@@ -56,10 +55,9 @@ struct ClipboardListView: View {
         } else {
             HStack {
                 Toggle("Record copies", isOn: $settings.settings.clipboardEnabled)
-                    .toggleStyle(.switch)
                     .controlSize(.mini)
                 Spacer()
-                Text("\(store.items.count) items").foregroundStyle(.secondary)
+                Text("\(store.items.count) items").foregroundStyle(Theme.muted)
                 Button {
                     isConfirmingClear = true
                 } label: {
@@ -94,7 +92,8 @@ struct ClipboardListView: View {
                                 .contextMenu { menu(for: item) }
                         }
                     }
-                    .padding(6)
+                    .padding(.horizontal, 15)
+                    .padding(.vertical, 6)
                 }
                 .onChange(of: selected) { _, index in
                     if shown.indices.contains(index) { proxy.scrollTo(shown[index].id) }
@@ -104,40 +103,49 @@ struct ClipboardListView: View {
     }
 
     private func row(_ item: ClipboardItem, isSelected: Bool) -> some View {
-        HStack(alignment: .top, spacing: 8) {
-            Group {
-                if let data = item.preview.thumbnail, let image = NSImage(data: data) {
-                    Image(nsImage: image).resizable().aspectRatio(contentMode: .fit)
-                } else {
-                    Image(systemName: item.kind == .files ? "doc" : "text.alignleft").foregroundStyle(.secondary)
-                }
-            }
-            .frame(width: 32, height: 32)
+        let look = item.look
+        return HStack(spacing: 11) {
+            ClipboardTile(item: item, look: look)
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.preview.text.trimmingCharacters(in: .whitespacesAndNewlines))
-                    .font(.callout)
-                    .lineLimit(2)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                HStack(spacing: 4) {
-                    if let source = item.sourceApp, let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: source) {
-                        Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable().frame(width: 12, height: 12)
+                Group {
+                    if look == .image {
+                        Text("Picture, \(item.preview.text)")
+                    } else {
+                        Text(verbatim: item.preview.text.trimmingCharacters(in: .whitespacesAndNewlines))
                     }
-                    Text(item.lastUsed, format: .relative(presentation: .named))
                 }
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+                .font(look == .code ? .callout.monospaced().weight(.medium) : .callout.weight(.semibold))
+                .foregroundStyle(Theme.text)
+                .lineLimit(look == .text ? 2 : 1)
+                HStack(spacing: 4) {
+                    if let name = Self.appName(item.sourceApp) {
+                        Text(verbatim: name).lineLimit(1)
+                        Text(verbatim: "·")
+                    }
+                    Text(item.lastUsed, format: .relative(presentation: .named)).lineLimit(1).layoutPriority(1)
+                }
+                .font(.caption)
+                .foregroundStyle(Theme.muted)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             if item.isPinned {
-                Image(systemName: "pin.fill").font(.caption).foregroundStyle(.orange)
+                Image(systemName: "pin.fill").font(.caption).foregroundStyle(Theme.accent)
             }
+            if isSelected { Keycap(text: "↩") }
         }
-        .padding(6)
-        .background(isSelected ? Color.accentColor.opacity(0.2) : .clear, in: RoundedRectangle(cornerRadius: 6))
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(isSelected ? Theme.selection : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .contentShape(Rectangle())
         // One element per item for VoiceOver, activated like a click.
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityValue(item.isPinned ? Text("Pinned") : Text(verbatim: ""))
+    }
+
+    private static func appName(_ bundleID: String?) -> String? {
+        bundleID.flatMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }
+            .map { FileManager.default.displayName(atPath: $0.path).replacingOccurrences(of: ".app", with: "") }
     }
 
     @ViewBuilder
@@ -161,9 +169,9 @@ struct ClipboardListView: View {
 
     private func message(_ systemImage: String, _ text: LocalizedStringKey, detail: String? = nil) -> some View {
         VStack(spacing: 8) {
-            Image(systemName: systemImage).font(.title2).foregroundStyle(.secondary)
+            Image(systemName: systemImage).font(.title2).foregroundStyle(Theme.muted)
             Text(text).multilineTextAlignment(.center)
-            if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
+            if let detail { Text(detail).font(.caption).foregroundStyle(Theme.muted) }
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -198,6 +206,44 @@ struct ClipboardListView: View {
     private func removeKeys() {
         if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
         keyMonitor = nil
+    }
+}
+
+/// What an item looks like: a color as itself, a picture as a small one, and
+/// a symbol for the rest.
+private struct ClipboardTile: View {
+    let item: ClipboardItem
+    let look: ClipboardLook
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
+        Group {
+            if case .color(let color) = look {
+                shape.fill(color.swiftUIColor)
+            } else if let data = item.preview.thumbnail, let image = NSImage(data: data) {
+                Color.clear.overlay { Image(nsImage: image).resizable().aspectRatio(contentMode: .fill) }
+            } else {
+                Image(systemName: symbol)
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(look == .text ? Theme.secondary : Theme.accent)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(look == .text ? Theme.well : Theme.selection)
+            }
+        }
+        .frame(width: 36, height: 36)
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(Theme.muted.opacity(0.25)))
+        .accessibilityHidden(true)
+    }
+
+    private var symbol: String {
+        switch look {
+        case .image: "photo"
+        case .files: "doc"
+        case .link: "link"
+        case .code: "chevron.left.forwardslash.chevron.right"
+        case .text, .color: "text.alignleft"
+        }
     }
 }
 

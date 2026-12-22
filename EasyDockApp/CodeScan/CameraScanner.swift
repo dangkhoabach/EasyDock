@@ -224,7 +224,7 @@ private struct CameraScanView: View {
                 .frame(maxHeight: 360)
                 .fixedSize(horizontal: false, vertical: true)
                 Button("Scan Again") { scanner.start() }
-                    .keyboardShortcut(.defaultAction)
+                    .mainButton()
             } else {
                 Text("Hold the code 20 to 40 cm from the camera. An iPhone used as a camera reads small printed codes best.")
                     .font(.caption)

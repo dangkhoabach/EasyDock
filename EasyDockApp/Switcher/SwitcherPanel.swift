@@ -119,8 +119,8 @@ private struct SwitcherView: View {
         }
         .padding(6)
         .frame(width: SwitcherPanel.tileSize.width, height: SwitcherPanel.tileSize.height)
-        .background(selected ? Color.accentColor.opacity(0.35) : .clear, in: RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(selected ? Color.accentColor : .clear, lineWidth: 2))
+        .background(selected ? Theme.fill.opacity(0.35) : .clear, in: RoundedRectangle(cornerRadius: 10))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(selected ? Theme.fill : .clear, lineWidth: 2))
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(selected ? .isSelected : [])

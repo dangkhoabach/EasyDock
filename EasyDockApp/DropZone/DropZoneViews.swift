@@ -231,7 +231,7 @@ struct DropZoneView: View {
         .overlay {
             if controller.isTargeted {
                 RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(Color.accentColor, lineWidth: 3)
+                    .strokeBorder(Theme.fill, lineWidth: 3)
                     .padding(3)
             }
         }

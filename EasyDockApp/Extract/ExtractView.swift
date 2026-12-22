@@ -27,7 +27,8 @@ struct ExtractView: View {
                         row(item)
                     }
                 }
-                .padding(16)
+                .padding(.horizontal, 22)
+                .padding(.vertical, 16)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .frame(minHeight: 60, maxHeight: 320)
@@ -67,12 +68,12 @@ struct ExtractView: View {
     private func status(_ state: ExtractController.State) -> some View {
         switch state {
         case .waiting:
-            Text("Waiting").foregroundStyle(.secondary)
+            Text("Waiting").foregroundStyle(Theme.muted)
         case .working(let percent, let name):
             VStack(alignment: .leading, spacing: 2) {
-                ProgressView(value: Double(percent), total: 100).frame(maxWidth: 260)
+                ProgressView(value: Double(percent), total: 100).tint(Theme.accent).frame(maxWidth: 260)
                 if let name {
-                    Text(verbatim: name).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                    Text(verbatim: name).foregroundStyle(Theme.muted).lineLimit(1).truncationMode(.middle)
                 }
             }
         case .needsPassword(let wrong):
@@ -86,21 +87,21 @@ struct ExtractView: View {
                         Text("The archive is empty.")
                     }
                 } icon: {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.good)
                 }
                 if damaged {
                     Label("Some files are damaged and may not open.", systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Theme.warning)
                 }
             }
         case .failed(let message):
             Label {
                 Text(verbatim: message)
             } icon: {
-                Image(systemName: "xmark.circle.fill").foregroundStyle(.red)
+                Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.critical)
             }
         case .stopped:
-            Text("Stopped").foregroundStyle(.secondary)
+            Text("Stopped").foregroundStyle(Theme.muted)
         }
     }
 
@@ -114,10 +115,11 @@ struct ExtractView: View {
                 Button("Stop") { controller.stop() }
             } else {
                 Button("Done") { controller.close() }
-                    .keyboardShortcut(.defaultAction)
+                    .mainButton()
             }
         }
-        .padding(16)
+        .padding(.horizontal, 22)
+        .padding(.vertical, 16)
     }
 }
 
@@ -130,7 +132,7 @@ private struct PasswordField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(wrong ? "The password is wrong. Try again." : "This archive needs a password.")
-                .foregroundStyle(wrong ? .red : .secondary)
+                .foregroundStyle(wrong ? Theme.critical : Theme.muted)
             HStack {
                 SecureField("Password", text: $password)
                     .textFieldStyle(.roundedBorder)
@@ -138,7 +140,7 @@ private struct PasswordField: View {
                     .onSubmit(submit)
                 Button("Skip") { ExtractController.shared.answerPassword(nil) }
                 Button("Extract", action: submit)
-                    .keyboardShortcut(.defaultAction)
+                    .mainButton()
                     .disabled(password.isEmpty)
             }
             .controlSize(.small)

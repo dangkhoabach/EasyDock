@@ -239,7 +239,7 @@ private struct OverlayView: View {
     private func outline(_ rect: CGRect, number: Int, chosen: Bool) -> some View {
         let frame = rect.insetBy(dx: -6, dy: -6)
         return RoundedRectangle(cornerRadius: 6)
-            .strokeBorder(Color.accentColor, lineWidth: chosen ? 4 : 3)
+            .strokeBorder(Theme.control, lineWidth: chosen ? 4 : 3)
             .background(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.white, lineWidth: chosen ? 7 : 5))
             .contentShape(Rectangle())
             .overlay(alignment: .topLeading) {
@@ -248,7 +248,7 @@ private struct OverlayView: View {
                         .font(.callout.weight(.bold).monospacedDigit())
                         .foregroundStyle(.white)
                         .frame(minWidth: 24, minHeight: 24)
-                        .background(Color.accentColor, in: Circle())
+                        .background(Theme.control, in: Circle())
                         .overlay(Circle().strokeBorder(Color.white, lineWidth: 2))
                         .offset(x: -12, y: -12)
                 }

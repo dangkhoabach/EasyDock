@@ -52,7 +52,7 @@ struct IdleQuitList: View {
                 Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable().frame(width: 18, height: 18)
             }
         } else {
-            Text(verbatim: bundleID).foregroundStyle(.secondary)
+            Text(verbatim: bundleID).foregroundStyle(Theme.muted)
         }
     }
 

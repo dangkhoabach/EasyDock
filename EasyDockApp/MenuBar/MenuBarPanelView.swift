@@ -4,7 +4,7 @@ import SwiftUI
 /// the app-level actions. A fixed size, so switching tabs never makes the
 /// panel jump under the pointer.
 struct MenuBarPanelView: View {
-    static let size = CGSize(width: 360, height: 500)
+    static let size = CGSize(width: 360, height: 586)
 
     @AppStorage("languagePreference") private var languageRaw = AppLocale.systemDefault.rawValue
 
@@ -13,7 +13,10 @@ struct MenuBarPanelView: View {
         // applied here rather than inherited.
         MenuBarPanelContent()
             .environment(\.locale, (AppLocale(rawValue: languageRaw) ?? .systemDefault).locale)
+            .toggleStyle(AccentSwitch())
             .frame(width: Self.size.width, height: Self.size.height)
+            // Over the panel's own blur, so the desktop still shows a little.
+            .background(Theme.sidebar.opacity(0.88))
     }
 }
 
@@ -29,7 +32,6 @@ private struct MenuBarPanelContent: View {
             header
             quickToggles
             tabBar
-            Divider()
             Group {
                 switch navigation.tab {
                 case .overview: OverviewTab()
@@ -47,7 +49,7 @@ private struct MenuBarPanelContent: View {
 
     private var header: some View {
         HStack {
-            Text(verbatim: "EasyDock").font(.headline)
+            Text(verbatim: "EasyDock").font(.title3.bold()).foregroundStyle(Theme.text)
             Spacer()
             if !permissions.allGranted {
                 Button {
@@ -57,18 +59,27 @@ private struct MenuBarPanelContent: View {
                         .font(.caption)
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(.orange)
+                .foregroundStyle(Theme.warning)
                 .help("Open Settings › Permissions")
+            } else if let readings {
+                Text(verbatim: readings).font(.callout).monospacedDigit().foregroundStyle(Theme.muted)
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.top, 10)
-        .padding(.bottom, 6)
+        .padding(.horizontal, 18)
+        .frame(height: 50)
+    }
+
+    /// "CPU 29% · 51 °C", once there is a reading.
+    private var readings: String? {
+        let model = SystemViewModel.shared
+        guard model.hasLoadedOnce else { return nil }
+        let temperature = model.current.cpuTempCelsius.map { " · \(Int($0.rounded())) °C" } ?? ""
+        return "CPU \(Int(model.current.cpuPercent.rounded()))%\(temperature)"
     }
 
     /// One switch per feature that exists so far; each later feature adds its own.
     private var quickToggles: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             QuickToggle(
                 title: "Dock",
                 systemImage: "dock.arrow.down.rectangle",
@@ -107,36 +118,37 @@ private struct MenuBarPanelContent: View {
             ) {
                 keepAwake.toggleSession()
             }
-            Spacer()
         }
-        .padding(.horizontal, 14)
-        .padding(.bottom, 8)
+        .padding(.horizontal, 15)
+        .padding(.bottom, 12)
     }
 
     private var tabBar: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 0) {
             ForEach(Array(preferences.tabOrder.enumerated()), id: \.element) { index, tab in
                 let selected = navigation.tab == tab
                 Button {
                     navigation.tab = tab
                 } label: {
-                    VStack(spacing: 3) {
-                        Image(systemName: tab.systemImage).font(.system(size: 14))
-                        Text(tab.title).font(.caption2)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 5)
-                    .foregroundStyle(selected ? Color.accentColor : Color.secondary)
-                    .background(selected ? Color.accentColor.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 7))
-                    .contentShape(Rectangle())
+                    Text(tab.title)
+                        .font(.callout.weight(selected ? .semibold : .medium))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .padding(.horizontal, 2)
+                        .frame(maxWidth: .infinity, minHeight: 28)
+                        .foregroundStyle(selected ? Theme.text : Theme.muted)
+                        .background(selected ? Theme.accent.opacity(0.24) : .clear, in: Capsule())
+                        .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .command)
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.bottom, 8)
+        .padding(3)
+        .glassSurface()
+        .padding(.horizontal, 15)
+        .padding(.bottom, 6)
     }
 
     private var footer: some View {
@@ -159,14 +171,14 @@ private struct MenuBarPanelContent: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Theme.secondary)
         .help(title)
         .accessibilityLabel(title)
     }
 }
 
-/// A feature's on/off switch in the panel: filled while on, with an orange
-/// dot while something keeps it from working (a missing permission, Stage
+/// A feature's on/off switch in the panel: filled while on, with a warning
+/// sign while something keeps it from working (a missing permission, Stage
 /// Manager); the tooltip says which.
 private struct QuickToggle: View {
     let title: LocalizedStringKey
@@ -178,23 +190,28 @@ private struct QuickToggle: View {
 
     var body: some View {
         Button(action: action) {
-            Label(title, systemImage: systemImage)
-                .font(.caption.weight(.medium))
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .foregroundStyle(isOn ? Color.white : Color.primary)
-                .background(isOn ? Color.accentColor : Color.secondary.opacity(0.15), in: Capsule())
-                .overlay(alignment: .topTrailing) {
-                    if isOn && needsAttention {
-                        Circle().fill(.orange).frame(width: 7, height: 7).offset(x: 1, y: -1)
-                    }
+            let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+            VStack(spacing: 6) {
+                Image(systemName: systemImage).font(.system(size: 16, weight: .medium)).frame(height: 18)
+                Text(title).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .padding(.horizontal, 4)
+            .frame(maxWidth: .infinity)
+            .frame(height: 58)
+            .foregroundStyle(isOn ? Theme.onFill : Theme.text)
+            .background(isOn ? Theme.fill : Theme.card, in: shape)
+            .overlay(shape.strokeBorder(isOn ? .clear : Theme.border))
+            .overlay(alignment: .topTrailing) {
+                if isOn && needsAttention {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.system(size: 9))
+                        .foregroundStyle(Theme.onFill)
+                        .padding(7)
                 }
-                .contentShape(Capsule())
+            }
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
-        // Each at its own width: four switches fit, but the row would
-        // otherwise share it out evenly and wrap the longest title.
-        .fixedSize()
         .help(help)
         .accessibilityValue(isOn ? Text("On") : Text("Off"))
     }

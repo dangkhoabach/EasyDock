@@ -67,6 +67,8 @@ final class QuickConvertController: NSObject, NSWindowDelegate {
             addsToShelf = fromShelf
         }
         let window = self.window ?? makeWindow()
+        // In the language chosen now, which may have changed since it was made.
+        window.title = String(localized: "Quick Convert", bundle: AppLocale.bundle)
         window.center()
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
@@ -83,7 +85,7 @@ final class QuickConvertController: NSObject, NSWindowDelegate {
     private func makeWindow() -> NSWindow {
         let window = NSWindow(contentViewController: NSHostingController(rootView: QuickConvertRoot()))
         window.styleMask = [.titled, .closable]
-        window.title = String(localized: "Quick Convert", bundle: AppLocale.bundle)
+        window.useThemeBackground()
         window.isReleasedWhenClosed = false
         window.delegate = self
         self.window = window

@@ -1,50 +1,105 @@
 import EasyDockCore
 import SwiftUI
 
-/// The Window Snapping tab: the shortcuts, dragging to the screen edges and
-/// the zones, custom sizes, layouts and the apps left alone.
+/// The Window Snapping tab: the positions as pictures with the chosen one
+/// previewed beside them, dragging to the screen edges and the zones, custom
+/// sizes, layouts and the apps left alone.
 struct SnapView: View {
     @Bindable private var viewModel = SettingsViewModel.shared
     private let controller = SnapController.shared
     private let permissions = Permissions.shared
     @State private var macTilingOn = MacTiling.edgeDragIsOn()
+    @State private var selected: SnapAction = .leftHalf
+    /// The preview goes above the tiles when it can't fit beside them.
+    @State private var isNarrow = false
 
     private var settings: AppSettings { viewModel.settings }
 
     var body: some View {
-        Form {
-            Section {
-                Toggle("Snap windows with shortcuts", isOn: $viewModel.settings.snapEnabled)
-                Text("Put the window in front on a half, a quarter, a third or a sixth of its screen, fill the screen or nearly, center it, or send it to another display. Restore puts it back as it was before EasyDock moved it.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                if settings.snapEnabled && !permissions.accessibility {
-                    HStack {
-                        Label("This needs the Accessibility permission.", systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange)
-                        Spacer()
-                        Button("Allow…") { permissions.requestAccessibility() }
-                    }
-                }
-            } header: {
-                Text("Window Snapping")
+        let layout = isNarrow ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
+        layout {
+            if isNarrow { inspector.padding(.horizontal, 20) }
+            positions
+            if !isNarrow { inspector.frame(width: 312).padding(.trailing, 22).padding(.top, 10) }
+        }
+        .onGeometryChange(for: Bool.self) { $0.size.width < 820 } action: { isNarrow = $0 }
+        .page("Window Snapping")
+        .toolbar {
+            ToolbarGap()
+            if #available(macOS 26, *) {
+                ToolbarItem(placement: .primaryAction) { snapToggle }.sharedBackgroundVisibility(.hidden)
+            } else {
+                ToolbarItem(placement: .primaryAction) { snapToggle }
             }
+        }
+        .onAppear {
+            viewModel.loadIfNeeded()
+            macTilingOn = MacTiling.edgeDragIsOn()
+        }
+        // The setting is changed in System Settings, while EasyDock is behind it.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            macTilingOn = MacTiling.edgeDragIsOn()
+        }
+    }
 
-            Group {
-                ForEach(SnapAction.Group.allCases, id: \.self) { group in
-                    Section {
-                        ForEach(SnapAction.allCases.filter { $0.group == group }, id: \.self) { action in
-                            actionRow(action)
+    private var snapToggle: some View {
+        // A toolbar drops a toggle's own label.
+        HStack(spacing: 8) {
+            Text("Snap windows with shortcuts").foregroundStyle(Theme.secondary).accessibilityHidden(true)
+            Toggle("Snap windows with shortcuts", isOn: $viewModel.settings.snapEnabled)
+                .labelsHidden()
+                .controlSize(.small)
+        }
+        .fixedSize()
+    }
+
+    private var inspector: some View {
+        SnapInspector(action: selected, gap: settings.snapGap, isCompact: isNarrow)
+            .disabled(!settings.snapEnabled)
+            .opacity(settings.snapEnabled ? 1 : 0.55)
+    }
+
+    /// The tiles straight on the page, then the options in a form as tall as
+    /// it needs, so both scroll as one.
+    private var positions: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                if settings.snapEnabled && !permissions.accessibility {
+                    NoticeRow("This needs the Accessibility permission.") { permissions.requestAccessibility() }
+                        .padding(14)
+                        .cardSurface()
+                }
+                Group {
+                    ForEach(SnapAction.Group.allCases, id: \.self) { group in
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(group.title)
+                                .font(.callout.weight(.semibold))
+                                .foregroundStyle(Theme.muted)
+                                .padding(.leading, 8)
+                                .accessibilityAddTraits(.isHeader)
+                            SnapTileGrid(group: group, selected: $selected)
                         }
-                    } header: {
-                        Text(group.title)
                     }
                 }
+                .disabled(!settings.snapEnabled)
+                .opacity(settings.snapEnabled ? 1 : 0.55)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 10)
+            options
+        }
+    }
 
+    private var options: some View {
+        Form {
+            Group {
                 Section {
                     Toggle("Press a half or a quarter again for two thirds, then one third", isOn: $viewModel.settings.snapCycleSizes)
-                    Stepper(value: $viewModel.settings.snapGap, in: 0...30, step: 2) {
-                        LabeledContent("Gap between windows", value: "\(settings.snapGap) pt")
+                    LabeledContent("Gap between windows") {
+                        HStack {
+                            Text(verbatim: "\(settings.snapGap) pt").monospacedDigit().foregroundStyle(Theme.muted)
+                            Stepper("Gap between windows", value: $viewModel.settings.snapGap, in: 0...30, step: 2).labelsHidden()
+                        }
                     }
                 } header: {
                     Text("Options")
@@ -55,13 +110,8 @@ struct SnapView: View {
                     Toggle("A snapped window dragged away gets its size back", isOn: $viewModel.settings.snapRestoreOnDrag)
                         .disabled(!settings.snapDragEnabled)
                     if settings.snapDragEnabled && macTilingOn {
-                        HStack {
-                            Label("macOS also tiles windows dropped at the screen edges, so a window would be placed twice. Turn off “Drag windows to screen edges to tile” and “Drag windows to menu bar to fill screen” in Desktop & Dock.",
-                                  systemImage: "exclamationmark.triangle.fill")
-                                .foregroundStyle(.orange)
-                            Spacer()
-                            Button("Open Desktop & Dock…") { MacTiling.openSettings() }
-                        }
+                        NoticeRow("macOS also tiles windows dropped at the screen edges, so a window would be placed twice. Turn off “Drag windows to screen edges to tile” and “Drag windows to menu bar to fill screen” in Desktop & Dock.",
+                                  button: "Open Desktop & Dock…") { MacTiling.openSettings() }
                     }
                     SnapZonesEditor(zones: $viewModel.settings.snapZones, sizes: controller.sizes)
                         .disabled(!settings.snapDragEnabled)
@@ -76,34 +126,14 @@ struct SnapView: View {
                     ExcludedAppsList(bundleIDs: $viewModel.settings.snapExcludedApps)
                     Text("Shortcuts and dragging leave their windows where they are. Layouts still arrange them.")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.muted)
                 } header: {
                     Text("Apps Left Alone")
                 }
             }
             .disabled(!settings.snapEnabled)
         }
-        .formStyle(.grouped)
-        .onAppear {
-            viewModel.loadIfNeeded()
-            macTilingOn = MacTiling.edgeDragIsOn()
-        }
-        // The setting is changed in System Settings, while EasyDock is behind it.
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            macTilingOn = MacTiling.edgeDragIsOn()
-        }
-    }
-
-    @ViewBuilder
-    private func actionRow(_ action: SnapAction) -> some View {
-        HStack(spacing: 10) {
-            SnapAreaIcon(action: action)
-            if let hotKeys = StatusBarController.shared.hotKeys {
-                HotKeyRecorderView(title: Text(verbatim: action.title), target: .snap(action.rawValue), manager: hotKeys)
-            } else {
-                Text(verbatim: action.title)
-            }
-        }
+        .cardForm(scrolls: false)
     }
 }
 
@@ -127,8 +157,13 @@ extension SnapAction.Group {
 struct SnapAreaIcon: View {
     let unit: UnitRect?
     let symbol: String
+    var size = CGSize(width: 26, height: 17)
+    /// In the full accent rather than the quieter one of the tiles at rest.
+    var isStrong = true
 
-    init(action: SnapAction) {
+    init(action: SnapAction, size: CGSize, isStrong: Bool) {
+        self.size = size
+        self.isStrong = isStrong
         unit = SnapGeometry.unitRect(for: action)
         symbol = switch action {
         case .maximizeHeight: "arrow.up.and.down"
@@ -151,23 +186,28 @@ struct SnapAreaIcon: View {
     }
 
     var body: some View {
-        Group {
-            if let unit {
-                GeometryReader { geometry in
-                    let inner = CGSize(width: geometry.size.width - 4, height: geometry.size.height - 4)
-                    ZStack(alignment: .topLeading) {
-                        RoundedRectangle(cornerRadius: 3).strokeBorder(.secondary, lineWidth: 1)
-                        RoundedRectangle(cornerRadius: 1.5)
-                            .fill(Color.accentColor)
-                            .frame(width: max(2, (unit.x1 - unit.x0) * inner.width), height: max(2, (unit.y1 - unit.y0) * inner.height))
-                            .offset(x: 2 + unit.x0 * inner.width, y: 2 + unit.y0 * inner.height)
-                    }
+        let isSmall = size.height < 24
+        let inset: CGFloat = isSmall ? 2 : 3
+        RoundedRectangle(cornerRadius: isSmall ? 3 : 7, style: .continuous)
+            .fill(Theme.well)
+            .strokeBorder(Theme.muted.opacity(0.4))
+            .overlay(alignment: .topLeading) {
+                if let unit {
+                    let inner = CGSize(width: size.width - inset * 2, height: size.height - inset * 2)
+                    RoundedRectangle(cornerRadius: isSmall ? 1.5 : 4, style: .continuous)
+                        .fill(Theme.fill.opacity(isStrong ? 1 : 0.6))
+                        .frame(width: max(2, (unit.x1 - unit.x0) * inner.width), height: max(2, (unit.y1 - unit.y0) * inner.height))
+                        .offset(x: inset + unit.x0 * inner.width, y: inset + unit.y0 * inner.height)
                 }
-            } else {
-                Image(systemName: symbol).foregroundStyle(.secondary)
             }
-        }
-        .frame(width: 26, height: 17)
+            .overlay {
+                if unit == nil {
+                    Image(systemName: symbol)
+                        .font(.system(size: size.height * 0.46, weight: .medium))
+                        .foregroundStyle(isStrong ? Theme.accent : Theme.muted)
+                }
+            }
+            .frame(width: size.width, height: size.height)
         .accessibilityHidden(true)
     }
 }
@@ -222,7 +262,7 @@ struct SnapZonesEditor: View {
             }
             Text("Click a zone on the screen above to choose what a window dropped there does. A zone at an edge shared with another display stays free, so windows can still be dragged across.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.muted)
         }
     }
 
@@ -231,13 +271,13 @@ struct SnapZonesEditor: View {
             let size = geometry.size
             ZStack(alignment: .topLeading) {
                 RoundedRectangle(cornerRadius: 8)
-                    .fill(Color.secondary.opacity(0.08))
+                    .fill(Theme.well)
                 RoundedRectangle(cornerRadius: 8)
-                    .strokeBorder(Color.secondary.opacity(0.5), lineWidth: 1)
+                    .strokeBorder(Theme.muted.opacity(0.5), lineWidth: 1)
                 if let unit = unit(of: zones[selected]) {
                     RoundedRectangle(cornerRadius: 4)
-                        .fill(Color.accentColor.opacity(0.25))
-                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Color.accentColor.opacity(0.7), lineWidth: 1.5))
+                        .fill(Theme.fill.opacity(0.3))
+                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Theme.accent.opacity(0.7), lineWidth: 1.5))
                         .frame(width: (unit.x1 - unit.x0) * (size.width - 16), height: (unit.y1 - unit.y0) * (size.height - 16))
                         .offset(x: 8 + unit.x0 * (size.width - 16), y: 8 + unit.y0 * (size.height - 16))
                 }
@@ -255,7 +295,7 @@ struct SnapZonesEditor: View {
             selected = zone
         } label: {
             RoundedRectangle(cornerRadius: 3)
-                .fill(isSelected ? Color.accentColor : Color.secondary.opacity(zones[zone] == nil ? 0.2 : 0.55))
+                .fill(isSelected ? Theme.accent : Theme.muted.opacity(zones[zone] == nil ? 0.25 : 0.65))
                 .frame(width: rect.width, height: rect.height)
                 .contentShape(Rectangle())
         }
@@ -317,7 +357,7 @@ struct CustomSizesSection: View {
             Button("Add a Size") { controller.addSize() }
             Text("In percent of the screen without the menu bar and the Dock, from its top left corner. A size can have a shortcut and be chosen for a zone.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.muted)
         } header: {
             Text("Custom Sizes")
         }
@@ -359,7 +399,7 @@ struct CustomSizeRow: View {
             if !draft.isValid {
                 Label("Give it a name and keep it on the screen: X plus Width, and Y plus Height, at most 100.", systemImage: "exclamationmark.triangle")
                     .font(.caption)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Theme.warning)
             }
             if let hotKeys = StatusBarController.shared.hotKeys {
                 HotKeyRecorderView(title: "Shortcut", target: .snap(SnapController.key(forSize: size.id)), manager: hotKeys)
@@ -371,13 +411,13 @@ struct CustomSizeRow: View {
 
     private func percent(_ label: LocalizedStringKey, _ value: Binding<Double>) -> some View {
         HStack(spacing: 4) {
-            Text(label).foregroundStyle(.secondary)
+            Text(label).foregroundStyle(Theme.muted)
             TextField(label, value: value, format: .number.precision(.fractionLength(0...1)))
                 .labelsHidden()
                 .textFieldStyle(.roundedBorder)
                 .multilineTextAlignment(.trailing)
                 .frame(width: 52)
-            Text(verbatim: "%").foregroundStyle(.secondary)
+            Text(verbatim: "%").foregroundStyle(Theme.muted)
         }
     }
 }
@@ -397,7 +437,7 @@ struct LayoutsSection: View {
                 .disabled(!permissions.accessibility)
             Text("A layout keeps where the windows of every open app are. Restoring it puts back the windows of the apps that are open, matched by title; apps that aren't open stay closed.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.muted)
         } header: {
             Text("Layouts")
         }
@@ -416,7 +456,7 @@ struct LayoutRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
-                Image(systemName: "rectangle.3.group").foregroundStyle(.secondary)
+                Image(systemName: "rectangle.3.group").foregroundStyle(Theme.muted)
                 TextField("Name", text: $name)
                     .labelsHidden()
                     .textFieldStyle(.roundedBorder)
@@ -424,7 +464,7 @@ struct LayoutRow: View {
                     .onSubmit { SnapController.shared.rename(layout.id, to: name) }
                 Spacer()
                 Text("Windows: \(layout.windows.count)")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.muted)
                     .fixedSize()
                 Button("Restore") { SnapController.shared.restore(layout) }
                 Menu {

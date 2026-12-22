@@ -34,7 +34,7 @@ struct ExcludedAppsList: View {
             }
         } else {
             // Not installed (or uninstalled since): the identifier is all there is to show.
-            Text(verbatim: bundleID).foregroundStyle(.secondary)
+            Text(verbatim: bundleID).foregroundStyle(Theme.muted)
         }
     }
 

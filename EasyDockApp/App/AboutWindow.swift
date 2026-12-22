@@ -19,7 +19,7 @@ enum AboutWindow {
         if let window, window.isVisible {
             window.makeKeyAndOrderFront(nil)
         } else {
-            let hosting = NSHostingView(rootView: AboutView().environment(\.locale, AppLocale.selected.locale))
+            let hosting = NSHostingView(rootView: AboutView().environment(\.locale, AppLocale.selected.locale).tint(Theme.accent))
             let window = NSWindow(contentRect: NSRect(origin: .zero, size: hosting.fittingSize),
                                   styleMask: [.titled, .closable], backing: .buffered, defer: false)
             window.title = String(localized: "About EasyDock", bundle: AppLocale.bundle)

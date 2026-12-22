@@ -1,5 +1,4 @@
 import AppKit
-import Charts
 import EasyDockCore
 import SwiftUI
 
@@ -12,6 +11,8 @@ import SwiftUI
 
 struct OverviewTab: View {
     private let model = SystemViewModel.shared
+    @Environment(\.locale) private var locale
+    private var format: SystemFormat { SystemFormat(locale: locale) }
     private var stats: SystemStats { model.current }
 
     var body: some View {
@@ -33,8 +34,8 @@ struct OverviewTab: View {
                    percent: stats.cpuPercent, history: model.cpuHistory)
             if stats.cpuCores.count > 1 { coreStrip }
             metric("Memory", systemImage: "memorychip",
-                   value: String(format: "%.1f / %.1f GB", Double(stats.ramUsedMB) / 1024, Double(stats.ramTotalMB) / 1024),
-                   percent: ramPercent, history: model.ramHistory)
+                   value: "\(format.gigabytes(stats.ramUsedMB, unit: false)) / \(format.gigabytes(stats.ramTotalMB))",
+                   percent: ramPercent, history: model.ramHistory, issue: stats.issue(.memory))
             sensorRow
             if !stats.peripheralBatteries.isEmpty { devices }
             Divider()
@@ -56,38 +57,37 @@ struct OverviewTab: View {
         stats.ramTotalMB > 0 ? Double(stats.ramUsedMB) / Double(stats.ramTotalMB) * 100 : 0
     }
 
-    private func metric(_ title: LocalizedStringKey, systemImage: String, value: String, percent: Double, history: [Double]) -> some View {
+    private func metric(_ title: LocalizedStringKey, systemImage: String, value: String, percent: Double, history: [Double],
+                        issue: SystemIssue? = nil) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack {
-                Label(title, systemImage: systemImage)
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.secondary)
+                PanelHeading(title, systemImage: systemImage)
                 Spacer()
                 Text(value).font(.caption.weight(.semibold)).monospacedDigit()
             }
-            PanelStatBar(percent: percent)
-            Sparkline(values: history)
+            Meter(fraction: percent / 100, color: issue.map { Tone($0.severity).color } ?? Theme.fill)
+            TrendChart(values: history, color: Theme.accent).frame(height: 26)
         }
     }
 
-    /// One thin bar per logical core, tinted by load; efficiency cores at
-    /// reduced opacity so the two clusters stay apart at this size.
+    /// One thin bar per logical core; efficiency cores at reduced opacity so
+    /// the two clusters stay apart at this size.
     private var coreStrip: some View {
         let levels = stats.cpuTopology.coreLevels()
         let slowest = stats.cpuTopology.levels.map(\.index).max()
         let labelled = levels.count == stats.cpuCores.count && stats.cpuTopology.hasClusters
-        return HStack(spacing: 2) {
+        return HStack(spacing: 4) {
             ForEach(Array(stats.cpuCores.enumerated()), id: \.offset) { index, percent in
                 let isEfficiency = labelled && levels[index].index == slowest
-                Capsule()
-                    .fill(.quaternary)
-                    .frame(height: 14)
+                Rectangle()
+                    .fill(Theme.track)
+                    .frame(height: 22)
                     .overlay(alignment: .bottom) {
-                        Capsule()
-                            .fill(loadColor(percent).opacity(isEfficiency ? 0.55 : 1))
-                            .frame(height: max(2, 14 * min(max(percent, 0), 100) / 100))
+                        Rectangle()
+                            .fill(Theme.fill.opacity(isEfficiency ? 0.6 : 1))
+                            .frame(height: max(2, 22 * min(max(percent, 0), 100) / 100))
                     }
-                    .clipShape(Capsule())
+                    .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
             }
         }
         .accessibilityHidden(true)
@@ -97,14 +97,16 @@ struct OverviewTab: View {
         HStack(spacing: 12) {
             if let temp = stats.cpuTempCelsius {
                 Label("\(Int(temp.rounded()))°C", systemImage: "thermometer.medium")
-                    .foregroundStyle(temp >= 85 ? .red : temp >= 70 ? .yellow : .secondary)
+                    .foregroundStyle(temp >= 85 ? Theme.critical : temp >= 70 ? Theme.warning : Theme.muted)
             }
             if let battery = stats.batteryPercent {
                 Label("\(Int(battery.rounded()))%",
                       systemImage: stats.batteryCharging == true ? "battery.100.bolt" : "battery.100")
+                    .foregroundStyle(stats.issue(.battery).map { Tone($0.severity).color } ?? Theme.muted)
             }
             if stats.diskTotalGB > 0 {
                 Label("\(Int((stats.diskUsedGB / stats.diskTotalGB * 100).rounded()))%", systemImage: "internaldrive")
+                    .foregroundStyle(stats.issue(.storage).map { Tone($0.severity).color } ?? Theme.muted)
             }
             Spacer()
             if stats.networkConnected {
@@ -114,12 +116,13 @@ struct OverviewTab: View {
         }
         .font(.caption)
         .monospacedDigit()
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Theme.muted)
         .labelStyle(CompactLabelStyle())
     }
 
     private func formatKbps(_ kbps: Double) -> String {
-        kbps >= 1024 ? String(format: "%.1f MB/s", kbps / 1024) : String(format: "%.0f KB/s", kbps)
+        let speed = format.speed(kbps)
+        return "\(speed.value) \(speed.unit)"
     }
 }
 
@@ -135,7 +138,7 @@ struct SystemTab: View {
                 Text("CPU").tag(AppList.Sort.cpu)
                 Text("Memory").tag(AppList.Sort.memory)
             }
-            .pickerStyle(.segmented)
+            .segmented()
             .labelsHidden()
             ScrollView {
                 AppList(title: nil, apps: Array(sorted.prefix(12)), sort: sort)
@@ -167,11 +170,13 @@ struct AppList: View {
     /// The app being asked about, and whether it is a force quit. Kept by
     /// process, so the question follows the app when the rows move.
     @State private var pending: (pid: pid_t, force: Bool)?
+    @Environment(\.locale) private var locale
+    private var format: SystemFormat { SystemFormat(locale: locale) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if let title {
-                Text(title).font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                Text(title).font(.caption.weight(.semibold)).foregroundStyle(Theme.secondary)
             }
             ForEach(apps) { app in
                 HStack(spacing: 8) {
@@ -187,14 +192,14 @@ struct AppList: View {
                             self.pending = nil
                         }
                     } else {
-                        Text(sort == .cpu ? String(format: "%.1f%%", app.cpuPercent) : String(format: "%.0f MB", app.memoryMB))
+                        Text(sort == .cpu ? "\(format.decimal(app.cpuPercent, digits: 1))%" : format.memory(app.memoryMB))
                             .font(.caption)
                             .monospacedDigit()
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.muted)
                         Button {
                             pending = (app.id, false)
                         } label: {
-                            Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
+                            Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.muted)
                         }
                         .buttonStyle(.plain)
                         .help("Quit \(app.name)")
@@ -240,9 +245,7 @@ private struct AlwaysOnTopSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Label("Always on Top", systemImage: "pin")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.secondary)
+                PanelHeading("Always on Top", systemImage: "pin")
                 Spacer()
                 Button("Pin Window in Front") { alwaysOnTop.toggleFrontWindow() }
                     .controlSize(.small)
@@ -256,11 +259,11 @@ private struct AlwaysOnTopSection: View {
                         .font(.caption)
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(.orange)
+                .foregroundStyle(Theme.warning)
             } else if alwaysOnTop.pins.isEmpty {
                 Text("Press \(shortcut) to keep the window you're using above the others.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.muted)
             }
             ForEach(alwaysOnTop.pins) { pin in
                 HStack(spacing: 8) {
@@ -296,9 +299,7 @@ private struct CodeScanSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Label("QR Codes", systemImage: "qrcode.viewfinder")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.secondary)
+                PanelHeading("QR Codes", systemImage: "qrcode.viewfinder")
                 Spacer()
                 Button("Scan Screen") { scanner.scanScreen() }
                     .controlSize(.small)
@@ -312,7 +313,7 @@ private struct CodeScanSection: View {
             if scanner.recent.isEmpty {
                 Text("Press \(shortcut) to read the codes on your screen.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.muted)
             } else {
                 ForEach(scanner.recent) { result in
                     Button {
@@ -321,7 +322,7 @@ private struct CodeScanSection: View {
                         HStack(spacing: 8) {
                             Image(systemName: CodeText.symbol(of: result.content, symbology: result.code.symbology))
                                 .frame(width: 18)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Theme.muted)
                             Text(verbatim: CodeText.summary(of: result)).lineLimit(1).truncationMode(.middle)
                             Spacer()
                         }
@@ -331,7 +332,7 @@ private struct CodeScanSection: View {
                     .font(.callout)
                 }
                 HStack {
-                    Text("Kept until EasyDock quits.").font(.caption).foregroundStyle(.secondary)
+                    Text("Kept until EasyDock quits.").font(.caption).foregroundStyle(Theme.muted)
                     Spacer()
                     Button("Clear") { scanner.clearRecent() }
                         .buttonStyle(.borderless)
@@ -353,9 +354,7 @@ private struct DropZoneSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Label("Drop Zone", systemImage: "tray.and.arrow.down")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.secondary)
+                PanelHeading("Drop Zone", systemImage: "tray.and.arrow.down")
                 Spacer()
                 Button(dropZone.isShown ? "Hide" : "Show") {
                     StatusBarController.shared.closePanel()
@@ -365,7 +364,7 @@ private struct DropZoneSection: View {
             }
             Text("Shake a file as you drag it, drag it onto the notch, or press \(shortcut).")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.muted)
         }
     }
 
@@ -382,21 +381,18 @@ private struct KeepAwakeSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Label("Keep Awake", systemImage: "cup.and.saucer")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.secondary)
+                PanelHeading("Keep Awake", systemImage: "cup.and.saucer")
                 Spacer()
                 Toggle("Keep Awake", isOn: Binding(
                     get: { keepAwake.session != nil },
                     set: { $0 ? keepAwake.toggleSession() : keepAwake.stopSession() }
                 ))
-                .toggleStyle(.switch)
                 .controlSize(.mini)
                 .labelsHidden()
             }
             status
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.muted)
             HStack(spacing: 4) {
                 ForEach(KeepAwakePolicy.durations, id: \.self) { minutes in
                     Button {
@@ -406,7 +402,8 @@ private struct KeepAwakeSection: View {
                             .font(.caption.weight(.medium))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 4)
-                            .background(Color.secondary.opacity(0.15), in: Capsule())
+                            .background(Theme.card, in: Capsule())
+                            .overlay(Capsule().strokeBorder(Theme.border))
                             .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
@@ -449,9 +446,7 @@ private struct ColorPickerSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Label("Color Picker", systemImage: "eyedropper")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.secondary)
+                PanelHeading("Color Picker", systemImage: "eyedropper")
                 Spacer()
                 Button("Pick Color") { colorPicker.pick() }
                     .controlSize(.small)
@@ -460,7 +455,7 @@ private struct ColorPickerSection: View {
             if colorPicker.history.isEmpty {
                 Text("Colors you pick show here.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.muted)
             } else {
                 LazyVGrid(columns: Array(repeating: GridItem(.fixed(22), spacing: 8), count: 10), alignment: .leading, spacing: 8) {
                     ForEach(colorPicker.history.all, id: \.self) { color in
@@ -469,7 +464,7 @@ private struct ColorPickerSection: View {
                 }
                 Text(copied.map { "Copied \($0)" } ?? "Click a color to copy it, right-click for more")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.muted)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
@@ -526,40 +521,24 @@ private struct ColorPickerSection: View {
 
 // MARK: - Shared pieces
 
-/// Two capsules: the track and the load, tinted by how high it is.
-struct PanelStatBar: View {
-    let percent: Double
+/// The name of a section of a tab.
+private struct PanelHeading: View {
+    let title: LocalizedStringKey
+    let systemImage: String
 
-    var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule().fill(.quaternary)
-                Capsule()
-                    .fill(loadColor(percent))
-                    .frame(width: geo.size.width * CGFloat(min(max(percent, 0), 100)) / 100)
-            }
-        }
-        .frame(height: 5)
+    init(_ title: LocalizedStringKey, systemImage: String) {
+        self.title = title
+        self.systemImage = systemImage
     }
-}
-
-/// The last couple of minutes of a 0–100 value.
-struct Sparkline: View {
-    let values: [Double]
 
     var body: some View {
-        if values.count > 1 {
-            Chart(Array(values.enumerated()), id: \.offset) { sample in
-                AreaMark(x: .value("Tick", sample.offset), y: .value("Value", sample.element))
-                    .interpolationMethod(.catmullRom)
-            }
-            .chartXAxis(.hidden)
-            .chartYAxis(.hidden)
-            .chartYScale(domain: 0...100)
-            .foregroundStyle(.blue.opacity(0.35))
-            .frame(height: 26)
-            .accessibilityHidden(true)
+        HStack(spacing: 6) {
+            Image(systemName: systemImage).foregroundStyle(Theme.accent).frame(width: 16)
+            Text(title).foregroundStyle(Theme.secondary)
         }
+        .font(.callout.weight(.semibold))
+        .lineLimit(1)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -571,10 +550,4 @@ private struct CompactLabelStyle: LabelStyle {
             configuration.title
         }
     }
-}
-
-private func loadColor(_ percent: Double) -> Color {
-    if percent >= 90 { return .red }
-    if percent >= 70 { return .yellow }
-    return .blue
 }

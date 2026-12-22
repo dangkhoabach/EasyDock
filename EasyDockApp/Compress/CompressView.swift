@@ -8,6 +8,7 @@ struct CompressRoot: View {
     var body: some View {
         CompressView()
             .environment(\.locale, (AppLocale(rawValue: languageRaw) ?? .systemDefault).locale)
+            .toggleStyle(AccentSwitch())
     }
 }
 
@@ -65,9 +66,10 @@ struct CompressView: View {
                 }
             }
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Theme.muted)
         }
-        .padding(16)
+        .padding(.horizontal, 22)
+        .padding(.vertical, 16)
     }
 
     // MARK: - Choices
@@ -77,23 +79,25 @@ struct CompressView: View {
             Section {
                 if controller.makesOneEach {
                     LabeledContent("Name") {
-                        Text("Each item's own name").foregroundStyle(.secondary)
+                        Text("Each item's own name").foregroundStyle(Theme.muted)
                     }
                 } else {
-                    TextField("Name", text: $controller.name)
+                    LabeledContent("Name") {
+                        TextField("Name", text: $controller.name).labelsHidden().frame(maxWidth: 260)
+                    }
                 }
-                Picker("Format", selection: $viewModel.settings.compressFormat) {
+                RowPicker("Format", selection: $viewModel.settings.compressFormat) {
                     ForEach(CompressFormat.allCases, id: \.self) { format in
                         Text(LocalizedStringKey(format.label)).tag(format)
                     }
                 }
                 if settings.compressFormat != .tar {
-                    Picker("Compression", selection: $viewModel.settings.compressLevel) {
+                    RowPicker("Compression", selection: $viewModel.settings.compressLevel) {
                         Text("Fast").tag(CompressLevel.fast)
                         Text("Balanced").tag(CompressLevel.balanced)
                         Text("Smallest").tag(CompressLevel.smallest)
                     }
-                    .pickerStyle(.segmented)
+                    .segmented()
                 }
                 PartSizePicker(size: $viewModel.settings.compressPartSize)
                 if controller.items.count > 1 {
@@ -107,17 +111,16 @@ struct CompressView: View {
                 Label {
                     Text(verbatim: problem)
                 } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.warning)
                 }
                 .font(.caption)
             }
             Text("The archive is saved next to the items and never replaces anything. Finder's .DS_Store and ._ files are left out, and so are Finder tags.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.muted)
         }
-        .formStyle(.grouped)
-        .scrollDisabled(true)
-        .fixedSize(horizontal: false, vertical: true)
+        .cardForm(scrolls: false)
+        .padding(.top, 8)
     }
 
     // MARK: - Progress
@@ -141,7 +144,8 @@ struct CompressView: View {
                     }
                 }
             }
-            .padding(16)
+            .padding(.horizontal, 22)
+            .padding(.vertical, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(minHeight: 60, maxHeight: 320)
@@ -152,12 +156,12 @@ struct CompressView: View {
     private func status(_ state: CompressController.State) -> some View {
         switch state {
         case .waiting:
-            Text("Waiting").foregroundStyle(.secondary)
+            Text("Waiting").foregroundStyle(Theme.muted)
         case .working(let percent, let name):
             VStack(alignment: .leading, spacing: 2) {
-                ProgressView(value: Double(percent), total: 100).frame(maxWidth: 280)
+                ProgressView(value: Double(percent), total: 100).tint(Theme.accent).frame(maxWidth: 280)
                 if let name {
-                    Text(verbatim: name).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                    Text(verbatim: name).foregroundStyle(Theme.muted).lineLimit(1).truncationMode(.middle)
                 }
             }
         case .done(let parts, let size, let leftOut):
@@ -169,13 +173,13 @@ struct CompressView: View {
                         Text(verbatim: bytes(size))
                     }
                 } icon: {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.good)
                 }
                 if !leftOut.isEmpty {
                     Label {
                         Text("\(leftOut.count) files couldn't be read and were left out: \(Self.list(leftOut))")
                     } icon: {
-                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.warning)
                     }
                     .textSelection(.enabled)
                 }
@@ -184,10 +188,10 @@ struct CompressView: View {
             Label {
                 Text(verbatim: message)
             } icon: {
-                Image(systemName: "xmark.circle.fill").foregroundStyle(.red)
+                Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.critical)
             }
         case .stopped:
-            Text("Stopped").foregroundStyle(.secondary)
+            Text("Stopped").foregroundStyle(Theme.muted)
         }
     }
 
@@ -228,16 +232,17 @@ struct CompressView: View {
                 Button("Stop") { controller.stop() }
             } else if controller.isFinished {
                 Button("Done") { controller.done() }
-                    .keyboardShortcut(.defaultAction)
+                    .mainButton()
             } else {
                 Button("Cancel") { controller.close() }
                     .keyboardShortcut(.cancelAction)
                 Button("Compress") { controller.compress() }
-                    .keyboardShortcut(.defaultAction)
+                    .mainButton()
                     .disabled(controller.items.isEmpty || controller.problem != nil)
             }
         }
-        .padding(16)
+        .padding(.horizontal, 22)
+        .padding(.vertical, 16)
     }
 }
 
@@ -250,31 +255,37 @@ private struct PasswordSection: View {
 
     var body: some View {
         Section {
-            HStack {
-                Group {
-                    if shows {
-                        TextField("Password", text: $password)
-                    } else {
-                        SecureField("Password", text: $password)
+            LabeledContent("Password") {
+                HStack {
+                    Group {
+                        if shows {
+                            TextField("Password", text: $password)
+                        } else {
+                            SecureField("Password", text: $password)
+                        }
                     }
+                    .labelsHidden()
+                    .frame(maxWidth: 260)
+                    Button {
+                        shows.toggle()
+                    } label: {
+                        Image(systemName: shows ? "eye.slash" : "eye")
+                    }
+                    .buttonStyle(.borderless)
+                    .help(shows ? Text("Hide the password") : Text("Show the password"))
                 }
-                Button {
-                    shows.toggle()
-                } label: {
-                    Image(systemName: shows ? "eye.slash" : "eye")
-                }
-                .buttonStyle(.borderless)
-                .help(shows ? Text("Hide the password") : Text("Show the password"))
             }
             if !shows, !password.isEmpty {
-                SecureField("Repeat", text: $confirmation)
+                LabeledContent("Repeat") {
+                    SecureField("Repeat", text: $confirmation).labelsHidden().frame(maxWidth: 260)
+                }
             }
         } footer: {
             Text(LocalizedStringKey(format == .zip
                 ? "Optional. AES-256: Finder and Windows Explorer can't open a ZIP locked this way; whoever gets it needs 7-Zip, WinRAR or The Unarchiver. For the strongest lock, choose 7z."
                 : "Optional. AES-256, file names included: nothing in the archive can be seen without it."))
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.muted)
         }
         // Shown, it needs no second typing.
         .onChange(of: shows) { _, shown in if shown { confirmation = password } }
@@ -288,7 +299,7 @@ private struct PartSizePicker: View {
     private static let custom = -1
 
     var body: some View {
-        Picker("Split into parts", selection: Binding(
+        RowPicker("Split into parts", selection: Binding(
             get: { CompressSplit.presets.contains(size) ? size : Self.custom },
             set: { size = $0 == Self.custom ? 50_000_000 : $0 }
         )) {

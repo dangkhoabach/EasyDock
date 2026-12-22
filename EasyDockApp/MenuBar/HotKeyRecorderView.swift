@@ -54,17 +54,16 @@ struct HotKeyRecorderView: View {
                         } else if let current {
                             Text(verbatim: current.displayString)
                         } else {
-                            Text("None").foregroundStyle(.secondary)
+                            Text("None").foregroundStyle(Theme.muted)
                         }
                     }
-                    .frame(minWidth: 110)
                     if recording {
                         Button("Cancel") { stop() }
                     } else if case .snap(let key) = target, current != nil {
                         Button {
                             manager.updateSnap(key, to: nil)
                         } label: {
-                            Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                            Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.muted)
                         }
                         .buttonStyle(.borderless)
                         .help(Text("Remove the shortcut"))
@@ -72,10 +71,10 @@ struct HotKeyRecorderView: View {
                 }
                 if let takenBy {
                     Label("“\(takenBy)” already uses this shortcut. Choose a different one.", systemImage: "exclamationmark.triangle")
-                        .font(.callout).foregroundStyle(.orange)
+                        .font(.callout).foregroundStyle(Theme.warning)
                 } else if failed {
                     Label("Another app already uses this shortcut, so it does nothing here. Choose a different one.", systemImage: "exclamationmark.triangle")
-                        .font(.callout).foregroundStyle(.orange)
+                        .font(.callout).foregroundStyle(Theme.warning)
                 }
             }
         } label: {

@@ -15,7 +15,7 @@ struct AppVolumeView: View {
             }
             Section {
                 if engine.rows.isEmpty {
-                    Text("No app is playing sound.").foregroundStyle(.secondary)
+                    Text("No app is playing sound.").foregroundStyle(Theme.muted)
                 } else {
                     ForEach(engine.rows) { AppVolumeRow(row: $0) }
                 }
@@ -24,13 +24,14 @@ struct AppVolumeView: View {
             } footer: {
                 Text("An app at 100% is left alone. One you turn down or mute keeps that volume the next time it opens. EasyDock takes that app's sound and plays it back quieter, about a hundredth of a second later; macOS shows its recording indicator in the menu bar while such an app plays. Nothing is recorded, stored on disk or sent anywhere.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.muted)
             }
             if AppVolumeControls.isShown {
                 Section { AppVolumeControls() }
             }
         }
-        .formStyle(.grouped)
+        .cardForm()
+        .page("App Volume")
         .onAppear { engine.viewAppeared() }
         .onDisappear { engine.viewDisappeared() }
     }
@@ -51,7 +52,7 @@ struct AppVolumeTab: View {
             }
             if engine.rows.isEmpty {
                 Text("No app is playing sound.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.muted)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView {
@@ -85,7 +86,7 @@ private struct AppVolumeNotice: View {
     var body: some View {
         if !AppVolumeEngine.isSupported {
             Label("App Volume needs macOS 14.4 or later.", systemImage: "info.circle")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.muted)
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else if permissions.systemAudio == .undetermined {
             notice(
@@ -99,11 +100,11 @@ private struct AppVolumeNotice: View {
             )
         } else if permissions.systemAudio == nil {
             Label("This version of macOS does not let EasyDock ask for the permission App Volume needs.", systemImage: "info.circle")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.muted)
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else if engine.isPaused {
             Label("Paused: every app plays at its own volume.", systemImage: "pause.circle")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.muted)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
@@ -112,7 +113,7 @@ private struct AppVolumeNotice: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(text)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
             Button(button, action: action)
         }
@@ -152,12 +153,12 @@ private struct MasterVolumeRow: View {
         let muteTitle: LocalizedStringKey = master.muted ? "Unmute" : "Mute"
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
-                Image(systemName: "hifispeaker.fill").frame(width: 18, height: 18)
-                Text("Master Volume").lineLimit(1).layoutPriority(1)
+                Image(systemName: "hifispeaker.fill").foregroundStyle(Theme.accent).frame(width: 18, height: 18)
+                Text("Master Volume").fontWeight(.semibold).lineLimit(1).layoutPriority(1)
                 if let name = master.deviceName {
                     Text(verbatim: name)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.muted)
                         .lineLimit(1)
                         .help(Text(verbatim: name))
                 }
@@ -166,11 +167,11 @@ private struct MasterVolumeRow: View {
                     Text(verbatim: "\(Int((level * 100).rounded()))%")
                         .font(.caption)
                         .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.muted)
                 }
             }
             if master.deviceName == nil {
-                Text("No sound output.").font(.caption).foregroundStyle(.secondary)
+                Text("No sound output.").font(.caption).foregroundStyle(Theme.muted)
             } else if let level = master.level {
                 HStack(spacing: 8) {
                     Button {
@@ -178,7 +179,7 @@ private struct MasterVolumeRow: View {
                     } label: {
                         Image(systemName: master.muted ? "speaker.slash.fill" : "speaker.wave.2.fill")
                             .frame(width: 20)
-                            .foregroundStyle(master.muted ? Color.red : Color.secondary)
+                            .foregroundStyle(master.muted ? Theme.critical : Theme.muted)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -186,6 +187,7 @@ private struct MasterVolumeRow: View {
                     .help(muteTitle)
                     .accessibilityLabel(muteTitle)
                     Slider(value: Binding(get: { level }, set: { master.setLevel($0) }), in: 0...1)
+                        .tint(Theme.accent)
                         .labelsHidden()
                         .frame(maxWidth: .infinity)
                         .accessibilityLabel(Text("Master Volume"))
@@ -193,7 +195,7 @@ private struct MasterVolumeRow: View {
             } else {
                 Text("The volume of this output is set on the device itself.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.muted)
             }
         }
         .onAppear { master.start() }
@@ -223,20 +225,20 @@ private struct AppVolumeRow: View {
                 if row.isPlaying {
                     Image(systemName: "waveform")
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.muted)
                         .accessibilityLabel("Playing")
                 }
                 if row.failed {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.caption)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Theme.warning)
                         .help("macOS did not let EasyDock change this app's volume on the current output, so it plays at full volume.")
                 }
                 Spacer()
                 Text(verbatim: "\(Int((row.volume.level * 100).rounded()))%")
                     .font(.caption)
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.muted)
             }
             HStack(spacing: 8) {
                 Button {
@@ -244,7 +246,7 @@ private struct AppVolumeRow: View {
                 } label: {
                     Image(systemName: row.volume.muted ? "speaker.slash.fill" : "speaker.wave.2.fill")
                         .frame(width: 20)
-                        .foregroundStyle(row.volume.muted ? Color.red : Color.secondary)
+                        .foregroundStyle(row.volume.muted ? Theme.critical : Theme.muted)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -264,6 +266,7 @@ private struct AppVolumeRow: View {
                 }
                 // In a form a slider otherwise keeps half the row for a label.
                 .labelsHidden()
+                .tint(Theme.accent)
                 .frame(maxWidth: .infinity)
                 .accessibilityLabel(Text(verbatim: row.name))
             }

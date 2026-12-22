@@ -4,63 +4,28 @@ import SwiftUI
 
 /// CPU, memory and temperature over the last hour or day, from the samples
 /// the scheduler records once a minute whether or not this tab is open.
-struct SystemHistoryCard: View {
-    private enum Span: Hashable {
-        case hour, day
+struct SystemHistoryView: View {
+    let span: TimeInterval
 
-        var seconds: TimeInterval { self == .hour ? 3600 : SystemHistoryStore.keptFor }
-    }
-
-    /// In a narrow window the charts go one under the other: side by side,
-    /// the times on their axes ran together.
-    var isCompact = false
-
-    @State private var span: Span = .hour
     @State private var samples: [SystemSample] = []
     @State private var end = Date()
     /// Where the pointer is over any of the three charts; all three show it.
     @State private var hovered: Date?
 
     var body: some View {
-        GroupBox {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Label {
-                        Text("History").font(.subheadline.weight(.medium))
-                    } icon: {
-                        Image(systemName: "chart.xyaxis.line")
-                    }
-                    .foregroundStyle(.secondary)
-                    Spacer()
-                    Picker("", selection: $span) {
-                        Text("1 Hour").tag(Span.hour)
-                        Text("24 Hours").tag(Span.day)
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .fixedSize()
-                }
-
-                if samples.isEmpty {
-                    Text("The history fills in while EasyDock runs, one point a minute.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, minHeight: 80)
-                } else {
-                    let layout = isCompact
-                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
-                        : AnyLayout(HStackLayout(alignment: .top, spacing: 18))
-                    layout {
-                        chart("CPU", unit: "%", color: .blue, fixedTop: 100) { $0.cpuPercent }
-                        chart("Memory", unit: "%", color: .green, fixedTop: 100) { $0.memoryPercent }
-                        if samples.contains(where: { $0.temperatureCelsius != nil }) {
-                            chart("Temperature", unit: "°C", color: .orange, fixedTop: nil) { $0.temperatureCelsius }
-                        }
-                    }
+        VStack(spacing: 14) {
+            if samples.isEmpty {
+                Text("The history fills in while EasyDock runs, one point a minute.")
+                    .foregroundStyle(Theme.muted)
+                    .frame(maxWidth: .infinity, minHeight: 200)
+                    .cardSurface()
+            } else {
+                chart("CPU", systemImage: "cpu", unit: "%", color: Theme.accent, fixedTop: 100) { $0.cpuPercent }
+                chart("Memory", systemImage: "memorychip", unit: "%", color: Theme.partTwo, fixedTop: 100) { $0.memoryPercent }
+                if samples.contains(where: { $0.temperatureCelsius != nil }) {
+                    chart("Temperature", systemImage: "thermometer.medium", unit: "°C", color: Theme.warning, fixedTop: nil) { $0.temperatureCelsius }
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(10)
         }
         // A new point lands once a minute; reading it back is one small query.
         .task(id: span) {
@@ -74,11 +39,12 @@ struct SystemHistoryCard: View {
     private func load() {
         end = Date()
         guard let database = AppDatabase.shared else { return }
-        samples = (try? SystemHistoryStore(dbQueue: database.dbQueue).samples(since: end - span.seconds)) ?? []
+        samples = (try? SystemHistoryStore(dbQueue: database.dbQueue).samples(since: end - span)) ?? []
     }
 
     private func chart(
         _ title: LocalizedStringKey,
+        systemImage: String,
         unit: String,
         color: Color,
         fixedTop: Double?,
@@ -88,17 +54,19 @@ struct SystemHistoryCard: View {
         let shown = hovered.flatMap { time in samples.min { abs($0.time.timeIntervalSince(time)) < abs($1.time.timeIntervalSince(time)) } }
         let reading = shown.flatMap(value) ?? samples.last.flatMap(value)
 
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                Spacer()
-                if let reading {
-                    Text(verbatim: "\(Int(reading.rounded()))\(unit)").font(.callout.weight(.semibold)).monospacedDigit()
-                }
+        return Card(title: title, systemImage: systemImage) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 if let shown {
-                    Text(shown.time, format: .dateTime.hour().minute()).font(.caption).foregroundStyle(.secondary)
+                    Text(shown.time, format: .dateTime.hour().minute())
+                }
+                if let reading {
+                    Text(verbatim: "\(Int(reading.rounded()))\(unit)")
+                        .font(.title3.weight(.bold))
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.text)
                 }
             }
+        } content: {
             Chart {
                 ForEach(Array(runs.enumerated()), id: \.offset) { index, run in
                     ForEach(run, id: \.time) { sample in
@@ -113,31 +81,30 @@ struct SystemHistoryCard: View {
                     }
                 }
                 if let shown {
-                    RuleMark(x: .value("Time", shown.time)).foregroundStyle(.secondary.opacity(0.5))
+                    RuleMark(x: .value("Time", shown.time)).foregroundStyle(Theme.muted.opacity(0.6))
                 }
             }
             .foregroundStyle(color)
-            .chartXScale(domain: (end - span.seconds)...end)
+            .chartXScale(domain: (end - span)...end)
             .chartYScale(domain: 0...(fixedTop ?? max(samples.compactMap(value).max() ?? 0, 1) * 1.1))
             .chartXAxis {
-                AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                    AxisGridLine().foregroundStyle(.quaternary)
+                AxisMarks(values: .automatic(desiredCount: 6)) { _ in
+                    AxisGridLine().foregroundStyle(Theme.border)
                     AxisValueLabel(format: .dateTime.hour().minute())
                 }
             }
             .chartYAxis {
                 AxisMarks(values: .automatic(desiredCount: 3)) { _ in
-                    AxisGridLine().foregroundStyle(.quaternary)
+                    AxisGridLine().foregroundStyle(Theme.border)
                     AxisValueLabel()
                 }
             }
             .chartXSelection(value: $hovered)
-            .frame(height: 110)
+            .frame(height: 150)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(title))
             .accessibilityValue(summary(of: samples.compactMap(value), unit: unit))
         }
-        .frame(maxWidth: .infinity)
     }
 
     /// What VoiceOver reads for a chart: the latest value and the range.

@@ -6,6 +6,8 @@ import SwiftUI
 /// in red once it is low.
 struct PeripheralBatteryRow: View {
     let device: PeripheralBattery
+    /// A bar beside a single battery's level, where there is room for one.
+    var showsMeter = false
 
     var body: some View {
         // A device with one battery fits on one line; earbuds and their case
@@ -21,7 +23,11 @@ struct PeripheralBatteryRow: View {
                 HStack(spacing: 8) {
                     name
                     Spacer(minLength: 8)
-                    levels
+                    if showsMeter, let part = device.parts.first, part.isCharging != true {
+                        BatteryMeter(percent: part.percent, isLow: isLow(part))
+                    } else {
+                        levels
+                    }
                 }
             }
         }
@@ -31,9 +37,10 @@ struct PeripheralBatteryRow: View {
     private var name: some View {
         HStack(spacing: 8) {
             Image(systemName: device.kind.systemImage)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.muted)
                 .frame(width: 18)
             Text(verbatim: device.name)
+                .fontWeight(showsMeter ? .semibold : .regular)
                 .lineLimit(1)
                 .truncationMode(.middle)
         }
@@ -49,17 +56,20 @@ struct PeripheralBatteryRow: View {
         .fixedSize()
     }
 
+    private func isLow(_ part: PeripheralBattery.Part) -> Bool {
+        part.percent <= (device.lowWarningPercent ?? 20) && part.isCharging != true
+    }
+
     private func level(_ part: PeripheralBattery.Part) -> some View {
-        let isLow = part.percent <= (device.lowWarningPercent ?? 20) && part.isCharging != true
-        return HStack(spacing: 3) {
+        HStack(spacing: 3) {
             if let side = sideLabel(part.role) {
-                Text(side).foregroundStyle(.secondary)
+                Text(side).foregroundStyle(Theme.muted)
             }
             Text(verbatim: "\(part.percent)%")
             Image(systemName: batterySymbol(part))
                 .symbolRenderingMode(.hierarchical)
         }
-        .foregroundStyle(isLow ? AnyShapeStyle(.red) : AnyShapeStyle(.primary))
+        .foregroundStyle(isLow(part) ? Theme.critical : Theme.secondary)
     }
 
     private func sideLabel(_ role: PeripheralBattery.Part.Role) -> LocalizedStringKey? {

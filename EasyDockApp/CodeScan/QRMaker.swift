@@ -19,6 +19,7 @@ final class QRMaker: NSObject, NSWindowDelegate {
         controller.sizingOptions = [.preferredContentSize]
         let window = NSWindow(contentViewController: controller)
         window.styleMask = [.titled, .closable]
+        window.useThemeBackground()
         window.title = String(localized: "Make a QR Code", bundle: AppLocale.bundle)
         window.isReleasedWhenClosed = false
         window.delegate = self
@@ -83,7 +84,7 @@ private struct QRMakerView: View {
                         .scaledToFit()
                 } else {
                     Text(bytes > QRCodeImage.maxBytes ? "Too long for a QR code." : "Type or paste what the code should hold.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.muted)
                         .padding()
                 }
             }
@@ -92,7 +93,7 @@ private struct QRMakerView: View {
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
             Text("\(bytes) of \(QRCodeImage.maxBytes) bytes")
                 .font(.caption)
-                .foregroundStyle(bytes > QRCodeImage.maxBytes ? .red : .secondary)
+                .foregroundStyle(bytes > QRCodeImage.maxBytes ? Theme.critical : Theme.muted)
             HStack {
                 Button("Save…") { image.map(QRMaker.shared.save) }
                 Spacer()
@@ -102,7 +103,7 @@ private struct QRMakerView: View {
                 } label: {
                     Label(copied ? "Copied" : "Copy Image", systemImage: copied ? "checkmark" : "doc.on.doc")
                 }
-                .keyboardShortcut(.defaultAction)
+                .mainButton()
             }
             .disabled(image == nil)
         }

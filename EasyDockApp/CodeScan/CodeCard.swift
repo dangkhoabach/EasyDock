@@ -112,7 +112,7 @@ struct CodeCard: View {
         HStack(spacing: 8) {
             Image(systemName: CodeText.symbol(of: result.content, symbology: result.code.symbology))
                 .font(.title3)
-                .foregroundStyle(.tint)
+                .foregroundStyle(Theme.accent)
                 .frame(width: 24)
             Text(CodeText.title(of: result.content)).font(.headline)
             Spacer()
@@ -135,7 +135,7 @@ struct CodeCard: View {
             if let security = network.security { row("Security", security, copyable: false) }
             if network.isHidden { note("A hidden network: it doesn't announce its name, so joining may fail.") }
             if let joinFailure { warning(Text("Couldn't join: \(joinFailure)")) }
-            if joined { Label("Joined \(network.ssid)", systemImage: "checkmark.circle.fill").foregroundStyle(.green).font(.callout) }
+            if joined { Label("Joined \(network.ssid)", systemImage: "checkmark.circle.fill").foregroundStyle(Theme.good).font(.callout) }
         case .payment(let payment):
             paymentDetails(payment)
         case .oneTimePassword(let key):
@@ -254,7 +254,7 @@ struct CodeCard: View {
     private func warning(_ text: Text) -> some View {
         Label { text.fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "exclamationmark.triangle.fill") }
             .font(.caption)
-            .foregroundStyle(.orange)
+            .foregroundStyle(Theme.warning)
     }
 
     // MARK: Actions
@@ -272,6 +272,7 @@ struct CodeCard: View {
                     if joining { ProgressView().controlSize(.small) } else { Text("Join Network") }
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(Theme.control)
                 .disabled(joining || joined)
             case .contact(let contact):
                 primary("Add to Contacts") {
@@ -307,6 +308,7 @@ struct CodeCard: View {
             onDone()
         }
         .buttonStyle(.borderedProminent)
+        .tint(Theme.control)
     }
 
     private func smsURL(_ message: TextMessage) -> URL? {

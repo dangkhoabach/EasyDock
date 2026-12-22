@@ -48,6 +48,9 @@ private struct ClipboardPanelRoot: View {
 
     var body: some View {
         ClipboardListView { ClipboardPanelController.shared.close() }
+            .padding(.top, 8)
+            .toggleStyle(AccentSwitch())
+            .background(Theme.sidebar.opacity(0.88))
             .environment(\.locale, (AppLocale(rawValue: languageRaw) ?? .systemDefault).locale)
     }
 }

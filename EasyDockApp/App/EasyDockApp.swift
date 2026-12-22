@@ -15,6 +15,7 @@ struct EasyDockApp: App {
                 .background(WindowAccessor(delegate: windowDelegate))
                 .environment(\.locale, appLocale.locale)
         }
+        .defaultSize(width: 1200, height: 780)
         // An archive opened from Finder goes to the Extract window through
         // AppDelegate; without this, SwiftUI also opened a second main
         // window for it. When an archive starts the app, there is then no

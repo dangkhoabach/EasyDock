@@ -56,6 +56,8 @@ final class ExtractController: NSObject, NSWindowDelegate {
             items.append(Item(url: url, state: .waiting, fromShelf: fromShelf))
         }
         let window = self.window ?? makeWindow()
+        // In the language chosen now, which may have changed since it was made.
+        window.title = String(localized: "Extract", bundle: AppLocale.bundle)
         if !window.isVisible { window.center() }
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
@@ -75,7 +77,7 @@ final class ExtractController: NSObject, NSWindowDelegate {
     private func makeWindow() -> NSWindow {
         let window = NSWindow(contentViewController: NSHostingController(rootView: ExtractRoot()))
         window.styleMask = [.titled, .closable]
-        window.title = String(localized: "Extract", bundle: AppLocale.bundle)
+        window.useThemeBackground()
         window.isReleasedWhenClosed = false
         window.delegate = self
         self.window = window

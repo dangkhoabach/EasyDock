@@ -8,6 +8,7 @@ struct QuickConvertRoot: View {
     var body: some View {
         QuickConvertView()
             .environment(\.locale, (AppLocale(rawValue: languageRaw) ?? .systemDefault).locale)
+            .toggleStyle(AccentSwitch())
     }
 }
 
@@ -51,7 +52,8 @@ struct QuickConvertView: View {
                     }
                 }
             }
-            .padding(16)
+            .padding(.horizontal, 22)
+            .padding(.vertical, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(minHeight: 60, maxHeight: 220)
@@ -62,27 +64,27 @@ struct QuickConvertView: View {
     private func status(_ state: QuickConvertController.State) -> some View {
         switch state {
         case .waiting:
-            Text("Waiting").foregroundStyle(.secondary)
+            Text("Waiting").foregroundStyle(Theme.muted)
         case .working(let fraction):
             if let fraction {
-                ProgressView(value: fraction).frame(maxWidth: 200)
+                ProgressView(value: fraction).tint(Theme.accent).frame(maxWidth: 200)
             } else {
-                Text("Converting…").foregroundStyle(.secondary)
+                Text("Converting…").foregroundStyle(Theme.muted)
             }
         case .done(let url):
             Label {
                 Text(verbatim: url.lastPathComponent)
             } icon: {
-                Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.good)
             }
         case .failed(let message):
             Label {
                 Text(verbatim: message)
             } icon: {
-                Image(systemName: "xmark.circle.fill").foregroundStyle(.red)
+                Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.critical)
             }
         case .unsupported:
-            Text("Not a picture or a video: left as it is").foregroundStyle(.secondary)
+            Text("Not a picture or a video: left as it is").foregroundStyle(Theme.muted)
         }
     }
 
@@ -90,12 +92,12 @@ struct QuickConvertView: View {
         Form {
             if controller.hasImages {
                 Section {
-                    Picker("Format", selection: $settings.settings.convertImageFormat) {
+                    RowPicker("Format", selection: $settings.settings.convertImageFormat) {
                         ForEach(ImageFormat.allCases, id: \.self) { format in
                             Text(verbatim: format.label).tag(format)
                         }
                     }
-                    Picker("Size", selection: $settings.settings.convertMaxDimension) {
+                    RowPicker("Size", selection: $settings.settings.convertMaxDimension) {
                         ForEach(QuickConvert.sizeChoices, id: \.self) { size in
                             if size == 0 {
                                 Text("Same as the original").tag(size)
@@ -111,6 +113,7 @@ struct QuickConvertView: View {
                                 Slider(value: Binding(get: { Double(settings.settings.convertQuality) },
                                                       set: { settings.settings.convertQuality = Int($0.rounded()) }),
                                        in: 40...100, step: 5)
+                                    .tint(Theme.accent)
                                 Text(verbatim: "\(settings.settings.convertQuality)").monospacedDigit().frame(width: 30, alignment: .trailing)
                             }
                         }
@@ -122,7 +125,7 @@ struct QuickConvertView: View {
             }
             if controller.hasVideos {
                 Section {
-                    Picker("Convert to", selection: $settings.settings.convertVideoPreset) {
+                    RowPicker("Convert to", selection: $settings.settings.convertVideoPreset) {
                         ForEach(VideoPreset.allCases, id: \.self) { preset in
                             Text(LocalizedStringKey(preset.label)).tag(preset)
                         }
@@ -133,11 +136,10 @@ struct QuickConvertView: View {
             }
             Text("Each new file is saved next to its original; nothing is replaced.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.muted)
         }
-        .formStyle(.grouped)
-        .scrollDisabled(true)
-        .fixedSize(horizontal: false, vertical: true)
+        .cardForm(scrolls: false)
+        .padding(.top, 8)
     }
 
     private var buttons: some View {
@@ -150,16 +152,17 @@ struct QuickConvertView: View {
                 Button("Stop") { controller.cancel() }
             } else if controller.isFinished {
                 Button("Done") { controller.close() }
-                    .keyboardShortcut(.defaultAction)
+                    .mainButton()
             } else {
                 Button("Cancel") { controller.close() }
                     .keyboardShortcut(.cancelAction)
                 Button("Convert") { controller.convert() }
-                    .keyboardShortcut(.defaultAction)
+                    .mainButton()
                     .disabled(!controller.hasImages && !controller.hasVideos)
             }
         }
-        .padding(16)
+        .padding(.horizontal, 22)
+        .padding(.vertical, 16)
     }
 }
 

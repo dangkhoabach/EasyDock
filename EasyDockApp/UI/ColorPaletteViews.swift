@@ -11,7 +11,7 @@ struct PalettesSection: View {
             if colorPicker.palettes.isEmpty {
                 Text("Keep the colors of a brand or a project together, then copy them as CSS variables, JSON, SwiftUI or Tailwind. Right-click a color in the menu bar panel to add it to a palette.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.muted)
             }
             ForEach(colorPicker.palettes) { palette in
                 PaletteRow(palette: palette)
@@ -72,7 +72,7 @@ private struct PaletteRow: View {
                     .onChange(of: newHex) { invalidHex = false }
                 if invalidHex {
                     Label("Not a HEX color", systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Theme.warning)
                         .font(.caption)
                 }
             }
@@ -174,7 +174,7 @@ struct ContrastSection: View {
 
     private func result(_ passes: Bool) -> some View {
         Label(passes ? "Pass" : "Fail", systemImage: passes ? "checkmark.circle.fill" : "xmark.circle.fill")
-            .foregroundStyle(passes ? .green : .red)
+            .foregroundStyle(passes ? Theme.good : Theme.critical)
     }
 }
 

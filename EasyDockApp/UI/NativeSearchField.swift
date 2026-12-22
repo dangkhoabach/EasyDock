@@ -13,11 +13,10 @@ import SwiftUI
 /// entirely: it looks identical because it *is* the same control.
 struct NativeSearchField: NSViewRepresentable {
     @Binding var text: String
-    var placeholder: String
+    let placeholder: String.LocalizationValue
 
     func makeNSView(context: Context) -> NSSearchField {
         let field = NSSearchField()
-        field.placeholderString = placeholder
         field.delegate = context.coordinator
         field.sendsWholeSearchString = false
         field.sendsSearchStringImmediately = true
@@ -29,6 +28,10 @@ struct NativeSearchField: NSViewRepresentable {
         if nsView.stringValue != text {
             nsView.stringValue = text
         }
+        // Here and by the environment's locale, so it follows a change of the
+        // app's language while the field stays.
+        _ = context.environment.locale
+        nsView.placeholderString = String(localized: placeholder, bundle: AppLocale.bundle)
     }
 
     func makeCoordinator() -> Coordinator {

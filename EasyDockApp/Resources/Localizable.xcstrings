@@ -2,32 +2,22 @@
   "sourceLanguage": "en",
   "strings": {
     "": {},
-    "%.0f MB": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%.0f MB"
-          }
-        }
-      }
-    },
-    "%.0f MB (%.1f%%)": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%.0f MB (%.1f%%)"
-          }
-        }
-      }
-    },
     "%.1f%%": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "%.1f%%"
+          }
+        }
+      }
+    },
+    "%.1f%% of the memory": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%.1f%% bộ nhớ"
           }
         }
       }
@@ -43,22 +33,22 @@
         }
       }
     },
-    "%@ / %@": {
+    "%@ GB free": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ / %2$@"
+            "value": "Còn %@ GB"
           }
         }
       }
     },
-    "%@ available": {
+    "%@ of %@ GB used": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Còn trống %@"
+            "value": "Đã dùng %@ trên %@ GB"
           }
         }
       }
@@ -810,6 +800,16 @@
         }
       }
     },
+    "All calm": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi thứ ổn"
+          }
+        }
+      }
+    },
     "All desktops": {
       "localizations": {
         "vi": {
@@ -846,6 +846,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gần tối đa"
+          }
+        }
+      }
+    },
+    "Almost full": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sắp đầy"
           }
         }
       }
@@ -1116,6 +1126,16 @@
         }
       }
     },
+    "Batteries": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pin"
+          }
+        }
+      }
+    },
     "Battery": {
       "localizations": {
         "vi": {
@@ -1162,6 +1182,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pin: N/A"
+          }
+        }
+      }
+    },
+    "Bottom": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dưới"
           }
         }
       }
@@ -1256,12 +1286,42 @@
         }
       }
     },
+    "Bottom left": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dưới trái"
+          }
+        }
+      }
+    },
     "Bottom left corner": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Góc dưới trái"
+          }
+        }
+      }
+    },
+    "Bottom middle": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dưới giữa"
+          }
+        }
+      }
+    },
+    "Bottom right": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dưới phải"
           }
         }
       }
@@ -1944,6 +2004,16 @@
         }
       }
     },
+    "Critically short": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thiếu trầm trọng"
+          }
+        }
+      }
+    },
     "Custom Sizes": {
       "localizations": {
         "vi": {
@@ -2036,12 +2106,12 @@
         }
       }
     },
-    "Devices": {
+    "Disconnected": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thiết bị"
+            "value": "Mất kết nối"
           }
         }
       }
@@ -2329,6 +2399,16 @@
         }
       }
     },
+    "Every window with its picture, not only the apps.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện từng cửa sổ kèm hình, không chỉ biểu tượng app."
+          }
+        }
+      }
+    },
     "Everyday Mac utilities, made easy.": {
       "localizations": {
         "vi": {
@@ -2451,6 +2531,16 @@
         }
       }
     },
+    "Fill": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đầy"
+          }
+        }
+      }
+    },
     "Fill, Center and Restore": {
       "localizations": {
         "vi": {
@@ -2481,6 +2571,16 @@
         }
       }
     },
+    "First": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đầu"
+          }
+        }
+      }
+    },
     "First Third": {
       "localizations": {
         "vi": {
@@ -2497,6 +2597,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "2/3 đầu"
+          }
+        }
+      }
+    },
+    "First two": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai phần đầu"
           }
         }
       }
@@ -2581,6 +2691,16 @@
         }
       }
     },
+    "Full height": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đầy chiều cao"
+          }
+        }
+      }
+    },
     "GPU": {
       "localizations": {
         "vi": {
@@ -2641,6 +2761,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dẫn đến một địa chỉ IP trần, không phải trang có tên."
+          }
+        }
+      }
+    },
+    "Graphics": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đồ họa"
           }
         }
       }
@@ -2858,6 +2988,16 @@
         }
       }
     },
+    "In points, on the main display": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tính bằng point, trên màn hình chính"
+          }
+        }
+      }
+    },
     "In use": {
       "extractionState": "manual",
       "localizations": {
@@ -3030,6 +3170,26 @@
         }
       }
     },
+    "Larger": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To hơn"
+          }
+        }
+      }
+    },
+    "Last": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuối"
+          }
+        }
+      }
+    },
     "Last Third": {
       "localizations": {
         "vi": {
@@ -3046,6 +3206,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "2/3 cuối"
+          }
+        }
+      }
+    },
+    "Last two": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai phần cuối"
           }
         }
       }
@@ -3077,6 +3247,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bố cục"
+          }
+        }
+      }
+    },
+    "Left": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trái"
           }
         }
       }
@@ -3174,12 +3354,12 @@
         }
       }
     },
-    "Loading": {
+    "Live": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đang tải"
+            "value": "Hiện tại"
           }
         }
       }
@@ -3200,6 +3380,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cạnh dài nhất %@ px"
+          }
+        }
+      }
+    },
+    "Low": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yếu"
           }
         }
       }
@@ -3369,6 +3559,16 @@
         }
       }
     },
+    "Memory running short": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sắp thiếu bộ nhớ"
+          }
+        }
+      }
+    },
     "Memory running short: name the heaviest apps not in use": {
       "localizations": {
         "vi": {
@@ -3405,6 +3605,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nội dung"
+          }
+        }
+      }
+    },
+    "Middle": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữa"
           }
         }
       }
@@ -3541,6 +3751,16 @@
         }
       }
     },
+    "Nearly": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gần đầy"
+          }
+        }
+      }
+    },
     "Needs Accessibility and Screen Recording": {
       "localizations": {
         "vi": {
@@ -3577,6 +3797,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bảng màu mới"
+          }
+        }
+      }
+    },
+    "Next": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kế tiếp"
           }
         }
       }
@@ -3977,6 +4207,16 @@
         }
       }
     },
+    "Open History": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở lịch sử"
+          }
+        }
+      }
+    },
     "Open Privacy Settings": {
       "localizations": {
         "vi": {
@@ -4296,16 +4536,6 @@
         }
       }
     },
-    "Per-core usage": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mức dùng từng nhân"
-          }
-        }
-      }
-    },
     "Permissions": {
       "localizations": {
         "vi": {
@@ -4373,6 +4603,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hình ảnh"
+          }
+        }
+      }
+    },
+    "Picture, %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh, %@"
           }
         }
       }
@@ -4469,6 +4709,16 @@
         }
       }
     },
+    "Plenty left": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Còn nhiều"
+          }
+        }
+      }
+    },
     "Press %@ to keep the window you're using above the others.": {
       "localizations": {
         "vi": {
@@ -4509,12 +4759,12 @@
         }
       }
     },
-    "Pressure: %@": {
+    "Previous": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Áp lực: %@"
+            "value": "Trước đó"
           }
         }
       }
@@ -4539,6 +4789,16 @@
         }
       }
     },
+    "Processor": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ xử lý"
+          }
+        }
+      }
+    },
     "Productivity": {
       "localizations": {
         "vi": {
@@ -4556,16 +4816,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đưa mọi app về 100%"
-          }
-        }
-      }
-    },
-    "Put the window in front on a half, a quarter, a third or a sixth of its screen, fill the screen or nearly, center it, or send it to another display. Restore puts it back as it was before EasyDock moved it.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đặt cửa sổ đang dùng vào nửa, 1/4, 1/3 hay 1/6 màn hình của nó, phóng đầy hay gần đầy màn hình, căn giữa, hoặc chuyển sang màn hình khác. Khôi phục đưa cửa sổ về như trước khi EasyDock dời nó."
           }
         }
       }
@@ -4893,6 +5143,16 @@
         }
       }
     },
+    "Right": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phải"
+          }
+        }
+      }
+    },
     "Right Half": {
       "localizations": {
         "vi": {
@@ -4960,6 +5220,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ứng dụng đang chạy"
+          }
+        }
+      }
+    },
+    "Running short": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sắp thiếu"
           }
         }
       }
@@ -5094,12 +5364,12 @@
         }
       }
     },
-    "Search": {
+    "Search what you copied": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tìm kiếm"
+            "value": "Tìm trong những gì đã copy"
           }
         }
       }
@@ -5315,6 +5585,26 @@
         }
       }
     },
+    "Show the Busiest Apps": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem app dùng CPU nhiều nhất"
+          }
+        }
+      }
+    },
+    "Show the Heaviest Apps": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem app dùng bộ nhớ nhiều nhất"
+          }
+        }
+      }
+    },
     "Show the password": {
       "localizations": {
         "vi": {
@@ -5393,6 +5683,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đã bỏ qua vì đang mở: %@."
+          }
+        }
+      }
+    },
+    "Smaller": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhỏ hơn"
           }
         }
       }
@@ -5539,6 +5839,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lưu trữ"
+          }
+        }
+      }
+    },
+    "Storage almost full": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ổ đĩa sắp đầy"
           }
         }
       }
@@ -5942,6 +6252,86 @@
         }
       }
     },
+    "The window in front fills the height of its screen and keeps its width. Restore puts it back.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cửa sổ phía trước cao hết màn hình và giữ nguyên chiều rộng. Khôi phục đưa nó về như cũ."
+          }
+        }
+      }
+    },
+    "The window in front goes back to where it was before EasyDock moved it.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cửa sổ phía trước trở về chỗ cũ, như trước khi EasyDock di chuyển nó."
+          }
+        }
+      }
+    },
+    "The window in front goes to another display, to the same place on it.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cửa sổ phía trước chuyển sang màn hình khác, vào đúng vị trí tương ứng."
+          }
+        }
+      }
+    },
+    "The window in front goes to the middle of its screen and keeps its size. Restore puts it back.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cửa sổ phía trước vào giữa màn hình và giữ nguyên kích thước. Khôi phục đưa nó về như cũ."
+          }
+        }
+      }
+    },
+    "The window in front goes to this edge and keeps its size.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cửa sổ phía trước sát vào cạnh này và giữ nguyên kích thước."
+          }
+        }
+      }
+    },
+    "The window in front grows a little on each side that has room.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cửa sổ phía trước to thêm một chút ở mỗi cạnh còn chỗ."
+          }
+        }
+      }
+    },
+    "The window in front shrinks a little on each side.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cửa sổ phía trước nhỏ lại một chút ở mỗi cạnh."
+          }
+        }
+      }
+    },
+    "The window in front takes this part of its screen. Restore puts it back.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cửa sổ phía trước chiếm phần này của màn hình. Khôi phục đưa nó về như cũ."
+          }
+        }
+      }
+    },
     "Theme": {
       "localizations": {
         "vi": {
@@ -5998,6 +6388,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "1/3 màn hình"
+          }
+        }
+      }
+    },
+    "This Mac": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy Mac này"
           }
         }
       }
@@ -6135,6 +6535,56 @@
         }
       }
     },
+    "To the bottom": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sát dưới"
+          }
+        }
+      }
+    },
+    "To the left": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sát trái"
+          }
+        }
+      }
+    },
+    "To the right": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sát phải"
+          }
+        }
+      }
+    },
+    "To the top": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sát trên"
+          }
+        }
+      }
+    },
+    "Too hot": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quá nóng"
+          }
+        }
+      }
+    },
     "Too long for a QR code.": {
       "localizations": {
         "vi": {
@@ -6151,6 +6601,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Công cụ"
+          }
+        }
+      }
+    },
+    "Top": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trên"
           }
         }
       }
@@ -6225,12 +6685,42 @@
         }
       }
     },
+    "Top left": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trên trái"
+          }
+        }
+      }
+    },
     "Top left corner": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Góc trên trái"
+          }
+        }
+      }
+    },
+    "Top middle": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trên giữa"
+          }
+        }
+      }
+    },
+    "Top right": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trên phải"
           }
         }
       }
@@ -6481,16 +6971,6 @@
         }
       }
     },
-    "Warning": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cảnh báo"
-          }
-        }
-      }
-    },
     "Website": {
       "localizations": {
         "vi": {
@@ -6507,6 +6987,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Những gì EasyDock đã chuyển vào Thùng rác vẫn nằm đó cho tới khi bạn đổ Thùng rác. CleanAway miễn phí và tự mang cài đặt cùng lịch sử của bạn sang khi mở lần đầu."
+          }
+        }
+      }
+    },
+    "What you copy, kept encrypted on this Mac and searchable.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Những gì bạn copy, được mã hóa trên máy Mac này và tìm lại được."
           }
         }
       }
@@ -6743,6 +7233,26 @@
         }
       }
     },
+    "down": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tải xuống"
+          }
+        }
+      }
+    },
+    "free": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "còn trống"
+          }
+        }
+      }
+    },
     "libwebp": {
       "comment": "The name of a library used by EasyDock.",
       "isCommentAutoGenerated": true
@@ -6798,12 +7308,42 @@
         }
       }
     },
+    "no shortcut": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chưa có phím"
+          }
+        }
+      }
+    },
+    "of %@ GB": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "trên %@ GB"
+          }
+        }
+      }
+    },
     "pid %d": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "pid %d"
+          }
+        }
+      }
+    },
+    "up": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tải lên"
           }
         }
       }

@@ -92,6 +92,7 @@ final class CompressController: NSObject, NSWindowDelegate {
     private func makeWindow() -> NSWindow {
         let window = NSWindow(contentViewController: NSHostingController(rootView: CompressRoot()))
         window.styleMask = [.titled, .closable]
+        window.useThemeBackground()
         window.isReleasedWhenClosed = false
         window.delegate = self
         self.window = window

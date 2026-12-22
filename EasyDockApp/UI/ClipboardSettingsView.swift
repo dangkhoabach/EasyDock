@@ -12,17 +12,23 @@ struct ClipboardSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Record copies", isOn: $viewModel.settings.clipboardEnabled)
+                FeatureToggle(title: "Record copies", detail: "What you copy, kept encrypted on this Mac and searchable.",
+                              systemImage: "doc.on.clipboard", isOn: $viewModel.settings.clipboardEnabled)
+                LabeledContent {
+                    Button("Open History") { ClipboardPanelController.shared.open() }
+                } label: {
+                    Text("\(store.items.count) items")
+                }
                 if let hotKeys = StatusBarController.shared.hotKeys {
                     HotKeyRecorderView(title: "Open the clipboard history", action: .clipboardPanel, manager: hotKeys)
                 }
                 Toggle("Paste the chosen item into the app in front", isOn: $viewModel.settings.clipboardPasteDirectly)
-                Picker("Keep", selection: $viewModel.settings.clipboardMaxItems) {
+                RowPicker("Keep", selection: $viewModel.settings.clipboardMaxItems) {
                     Text("100 items").tag(100)
                     Text("500 items").tag(500)
                     Text("1,000 items").tag(1000)
                 }
-                Picker("For", selection: $viewModel.settings.clipboardMaxDays) {
+                RowPicker("For", selection: $viewModel.settings.clipboardMaxDays) {
                     Text("7 days").tag(7)
                     Text("30 days").tag(30)
                     Text("90 days").tag(90)
@@ -30,9 +36,9 @@ struct ClipboardSettingsView: View {
                 }
                 Text("Pinned items are kept whatever these say. Everything is encrypted on this Mac with a key in your Keychain and never leaves it. Images over 10 MB are not kept.")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.muted)
                 if let failure = store.failure {
-                    Label(failure, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                    Label(failure, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Theme.warning)
                 }
             } header: {
                 Text("History")
@@ -40,7 +46,7 @@ struct ClipboardSettingsView: View {
 
             Section {
                 Toggle("Copy screenshots to the clipboard", isOn: $viewModel.settings.clipboardCopyScreenshots)
-                Picker("Thumbnail in the corner", selection: thumbnail) {
+                RowPicker("Thumbnail in the corner", selection: thumbnail) {
                     Text("From macOS").tag(Thumbnail.macOS)
                     Text("From EasyDock").tag(Thumbnail.easyDock)
                     Text("None").tag(Thumbnail.none)
@@ -49,7 +55,7 @@ struct ClipboardSettingsView: View {
                 Text("Screenshots")
             } footer: {
                 Text("A screenshot macOS saves as a file is copied as well, ready to paste. While macOS shows its thumbnail, the file isn't saved yet: the copy follows when the thumbnail goes, or at once if you swipe it away. With EasyDock's thumbnail or none, macOS's is turned off and the copy is at once. Click EasyDock's thumbnail to open the screenshot, drag it into another app, or swipe it to the right.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(Theme.muted)
             }
 
             Section {
@@ -58,7 +64,7 @@ struct ClipboardSettingsView: View {
                 Text("Apps Never Recorded")
             } footer: {
                 Text("Copies that password managers mark as concealed are never recorded, from any app.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(Theme.muted)
             }
 
             Section {
@@ -78,7 +84,8 @@ struct ClipboardSettingsView: View {
                 }
             }
         }
-        .formStyle(.grouped)
+        .cardForm()
+        .page("Clipboard")
         .onAppear {
             viewModel.loadIfNeeded()
             macOSThumbnail = ScreenshotCopier.macOSThumbnail

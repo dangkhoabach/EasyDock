@@ -46,29 +46,29 @@ struct SettingsView: View {
             } footer: {
                 if !permissions.allGranted {
                     Text("After you allow it in System Settings, macOS may ask to quit and reopen EasyDock.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).foregroundStyle(Theme.muted)
                 }
             }
 
             Section("Appearance") {
-                Picker("Theme", selection: $themeRaw) {
+                RowPicker("Theme", selection: $themeRaw) {
                     ForEach(ThemePreference.allCases) { theme in
                         Text(theme.label).tag(theme.rawValue)
                     }
                 }
-                .pickerStyle(.segmented)
-                Picker("Language", selection: Binding(
+                .segmented()
+                RowPicker("Language", selection: Binding(
                     get: { AppLocale(rawValue: languageRaw) ?? .systemDefault },
                     set: { languageRaw = $0.rawValue }
                 )) {
                     Text(verbatim: "VI").tag(AppLocale.vi)
                     Text(verbatim: "EN").tag(AppLocale.en)
                 }
-                .pickerStyle(.segmented)
+                .segmented()
             }
 
             Section("Menu Bar") {
-                Picker("Menu bar icon", selection: $menuBar.iconMode) {
+                RowPicker("Menu bar icon", selection: $menuBar.iconMode) {
                     ForEach(MenuBarIconMode.allCases) { mode in
                         Text(mode.label).tag(mode)
                     }
@@ -80,7 +80,7 @@ struct SettingsView: View {
                     VStack(alignment: .trailing, spacing: 4) {
                         ForEach(Array(menuBar.tabOrder.enumerated()), id: \.element) { index, tab in
                             HStack(spacing: 6) {
-                                Text(verbatim: "⌘\(index + 1)").monospacedDigit().foregroundStyle(.secondary)
+                                Text(verbatim: "⌘\(index + 1)").monospacedDigit().foregroundStyle(Theme.muted)
                                 Label(tab.title, systemImage: tab.systemImage)
                                     .frame(width: 130, alignment: .leading)
                                 Button { menuBar.move(tab, by: -1) } label: { Image(systemName: "chevron.up") }
@@ -95,7 +95,7 @@ struct SettingsView: View {
                     }
                 }
                 Text("Right-click the icon for a short menu. In the panel, ⌘1 to ⌘5 switch tabs and Esc closes it.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(Theme.muted)
             }
 
             Section("General") {
@@ -103,10 +103,10 @@ struct SettingsView: View {
                 if loginItemNeedsApproval {
                     Label("Waiting for your approval in System Settings › General › Login Items. Until then EasyDock won't start at login.",
                           systemImage: "exclamationmark.triangle.fill")
-                        .font(.caption).foregroundStyle(.orange)
+                        .font(.caption).foregroundStyle(Theme.warning)
                 }
                 if let loginItemError {
-                    Text(loginItemError).font(.caption).foregroundStyle(.red)
+                    Text(loginItemError).font(.caption).foregroundStyle(Theme.critical)
                 }
             }
 
@@ -121,7 +121,7 @@ struct SettingsView: View {
                     }
                 ))
                 Text("Checks updates.dangkhoabach.vn once a day. Turning this off means updates only happen when you ask for them.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(Theme.muted)
                 HStack {
                     Spacer()
                     Button("Check Now") { AppUpdater.checkForUpdates() }
@@ -130,7 +130,8 @@ struct SettingsView: View {
 
             thirdPartySection
         }
-        .formStyle(.grouped)
+        .cardForm()
+        .page("Settings")
         .onAppear {
             automaticUpdateChecks = AppUpdater.automaticallyChecksForUpdates
             permissions.refresh()
@@ -164,7 +165,7 @@ struct SettingsView: View {
                 HStack {
                     Spacer()
                     Button("Done") { isShowingLicenses = false }
-                        .keyboardShortcut(.defaultAction)
+                        .mainButton()
                 }
                 .padding(12)
             }
@@ -194,7 +195,7 @@ struct SettingsView: View {
         } footer: {
             if let date = viewModel.signalBarImportDate {
                 Text("Imported from SignalBar on \(date, format: .dateTime.day().month().year()).")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(Theme.muted)
             }
         }
     }
@@ -209,19 +210,19 @@ struct SettingsView: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
-                Text(title)
+                Text(title).accessibilityHidden(true)
                 Spacer()
-                NumberField(value: value, range: range)
+                NumberField(value: value, range: range).accessibilityLabel(title)
                 if let suffix {
-                    Text(suffix).foregroundStyle(.secondary)
+                    Text(suffix).foregroundStyle(Theme.muted)
                 }
-                Stepper("", value: value, in: range, step: step)
+                Stepper(title, value: value, in: range, step: step)
                     .labelsHidden()
             }
             if let zeroMeans, value.wrappedValue == 0 {
                 Text("0 = \(zeroMeans)")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.muted)
             }
         }
     }
@@ -281,14 +282,14 @@ struct SettingsView: View {
         HStack(alignment: .firstTextBaseline) {
             // A permission only one feature needs is not a warning while it is missing.
             Image(systemName: granted ? "checkmark.circle.fill" : optional ? "circle" : "exclamationmark.circle.fill")
-                .foregroundStyle(granted ? Color.green : optional ? Color.secondary : Color.orange)
+                .foregroundStyle(granted ? Theme.good : optional ? Theme.muted : Theme.warning)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                Text(detail).font(.caption).foregroundStyle(.secondary)
+                Text(detail).font(.caption).foregroundStyle(Theme.muted)
             }
             Spacer()
             if granted {
-                Text("Allowed").foregroundStyle(.secondary)
+                Text("Allowed").foregroundStyle(Theme.muted)
             } else {
                 Button("Allow…", action: request)
             }
