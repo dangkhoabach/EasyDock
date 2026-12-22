@@ -4,7 +4,7 @@ import SwiftUI
 /// the app-level actions. A fixed size, so switching tabs never makes the
 /// panel jump under the pointer.
 struct MenuBarPanelView: View {
-    static let size = CGSize(width: 360, height: 586)
+    static let size = CGSize(width: 380, height: 586)
 
     @AppStorage("languagePreference") private var languageRaw = AppLocale.systemDefault.rawValue
 
@@ -124,7 +124,7 @@ private struct MenuBarPanelContent: View {
     }
 
     private var tabBar: some View {
-        HStack(spacing: 0) {
+        TabRow {
             ForEach(Array(preferences.tabOrder.enumerated()), id: \.element) { index, tab in
                 let selected = navigation.tab == tab
                 Button {
@@ -174,6 +174,28 @@ private struct MenuBarPanelContent: View {
         .foregroundStyle(Theme.secondary)
         .help(title)
         .accessibilityLabel(title)
+    }
+}
+
+/// Tabs as wide as their names plus the same room for each. With equal widths
+/// a long name touched the ends of its capsule while a short one had room to spare.
+private struct TabRow: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        return CGSize(
+            width: proposal.width ?? sizes.map(\.width).reduce(0, +),
+            height: sizes.map(\.height).max() ?? 0
+        )
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let widths = subviews.map { $0.sizeThatFits(.unspecified).width }
+        let room = (bounds.width - widths.reduce(0, +)) / CGFloat(max(subviews.count, 1))
+        var x = bounds.minX
+        for (subview, width) in zip(subviews, widths) {
+            subview.place(at: CGPoint(x: x, y: bounds.minY), proposal: ProposedViewSize(width: width + room, height: bounds.height))
+            x += width + room
+        }
     }
 }
 
