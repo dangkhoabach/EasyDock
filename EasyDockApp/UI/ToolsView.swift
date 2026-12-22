@@ -170,7 +170,9 @@ private struct ToolLauncher: View {
                     .minimumScaleFactor(0.8)
             }
             .padding(.horizontal, 6)
-            .frame(maxWidth: .infinity)
+            // Room for the longest name at full size: with less, the tiles go
+            // into three columns rather than shrink their names.
+            .frame(minWidth: 120, maxWidth: .infinity)
             .frame(height: 74)
             .background(filled ? Theme.fill : Theme.selection, in: shape)
             .contentShape(shape)

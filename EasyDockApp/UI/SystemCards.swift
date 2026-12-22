@@ -309,7 +309,7 @@ struct TemperatureCard: View {
         Card(title: "Temperature", systemImage: "thermometer.medium") {
             if let issue = stats.issue(.temperature) {
                 StatusBadge("Too hot", tone: Tone(issue.severity))
-            } else if let fans { fans.monospacedDigit().lineLimit(1) }
+            }
         } content: {
             if let celsius = stats.cpuTempCelsius {
                 BigFigure(value: "\(Int(celsius.rounded()))", unit: "°C")
@@ -341,7 +341,8 @@ struct TemperatureCard: View {
                             .popover(isPresented: $isShowingSensors, arrowEdge: .bottom) { sensors }
                     }
                 }
-                if stats.issue(.temperature) != nil, let fans { fans }
+                // Not beside the title: two fans are cut off there in three columns.
+                if let fans { fans.monospacedDigit() }
             }
             .font(.caption)
             .foregroundStyle(Theme.muted)

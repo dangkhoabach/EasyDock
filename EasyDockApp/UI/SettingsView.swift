@@ -182,12 +182,12 @@ struct SettingsView: View {
             labeledStepper(
                 "High temperature alert",
                 value: $viewModel.settings.systemTempAlertThresholdCelsius, in: 0...100,
-                suffix: "°C", zeroMeans: "off"
+                suffix: "°C", zeroNote: "0 = off"
             )
             labeledStepper(
                 "Low battery alert",
                 value: $viewModel.settings.batteryLowAlertThresholdPercent, in: 0...100,
-                suffix: "%", zeroMeans: "off"
+                suffix: "%", zeroNote: "0 = off"
             )
             Toggle("Memory running short: name the heaviest apps not in use", isOn: $viewModel.settings.memoryPressureAlerts)
         } header: {
@@ -206,7 +206,7 @@ struct SettingsView: View {
     @ViewBuilder
     private func labeledStepper(
         _ title: LocalizedStringKey, value: Binding<Int>, in range: ClosedRange<Int>, step: Int = 1,
-        suffix: String? = nil, zeroMeans: String? = nil
+        suffix: String? = nil, zeroNote: LocalizedStringKey? = nil
     ) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
@@ -219,8 +219,8 @@ struct SettingsView: View {
                 Stepper(title, value: value, in: range, step: step)
                     .labelsHidden()
             }
-            if let zeroMeans, value.wrappedValue == 0 {
-                Text("0 = \(zeroMeans)")
+            if let zeroNote, value.wrappedValue == 0 {
+                Text(zeroNote)
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
             }
