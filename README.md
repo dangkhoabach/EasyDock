@@ -295,8 +295,11 @@ xcodebuild test -project EasyDock.xcodeproj -scheme EasyDockApp -destination 'pl
 
 The first build also compiles 7-Zip, in about ten seconds for each architecture.
 
-The app icon is drawn by code: `swift scripts/generate-app-icon.swift`. Releases are built,
-verified and packaged locally: see [docs/release.md](docs/release.md).
+The app icon is `EasyDockApp/Resources/AppIcon.icon`, an Icon Composer document with a default,
+a dark and a one-color look; macOS 26 and later pick one by the icon style set in System
+Settings, and earlier versions show the default. The pictures in `AppIcon.appiconset` are drawn
+by code, `swift scripts/generate-app-icon.swift`, and show the default look too. Releases are
+built, verified and packaged locally: see [docs/release.md](docs/release.md).
 
 ## Forking
 
