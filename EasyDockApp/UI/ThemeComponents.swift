@@ -450,6 +450,44 @@ extension View {
     }
 }
 
+/// A choice of views in a window's toolbar, like the tabs of the menu bar
+/// panel. In a toolbar the system's segments are all as wide as the longest
+/// name, which then sits against the end of the glass, and they take no
+/// extra width.
+struct ToolbarTabs<Value: Hashable>: View {
+    let label: LocalizedStringKey
+    let tabs: [(value: Value, title: LocalizedStringKey)]
+    @Binding var selection: Value
+
+    var body: some View {
+        if #available(macOS 26, *) { picker } else { picker.glassSurface() }
+    }
+
+    private var picker: some View {
+        HStack(spacing: 0) {
+            ForEach(tabs, id: \.value) { tab in
+                Button {
+                    selection = tab.value
+                } label: {
+                    Text(tab.title)
+                        .fontWeight(.medium)
+                        .fixedSize()
+                        .padding(.horizontal, 13)
+                        .frame(height: 28)
+                        .foregroundStyle(selection == tab.value ? Theme.text : Theme.muted)
+                        .background(selection == tab.value ? Theme.accent.opacity(0.24) : .clear, in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selection == tab.value ? .isSelected : [])
+            }
+        }
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(label)
+    }
+}
+
 /// First among a page's own controls, so they go to the far end: with the
 /// window's title hidden, nothing else keeps them there.
 struct ToolbarGap: ToolbarContent {

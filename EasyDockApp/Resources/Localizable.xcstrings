@@ -184,6 +184,16 @@
         }
       }
     },
+    "%lld processes": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tiến trình"
+          }
+        }
+      }
+    },
     "%lld sensors": {
       "localizations": {
         "vi": {
@@ -1086,6 +1096,16 @@
         }
       }
     },
+    "Background Processes": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiến trình nền"
+          }
+        }
+      }
+    },
     "Balanced": {
       "localizations": {
         "vi": {
@@ -1352,6 +1372,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "CPU"
+          }
+        }
+      }
+    },
+    "CPU Time": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thời gian CPU"
           }
         }
       }
@@ -1679,6 +1709,16 @@
         }
       }
     },
+    "Collapse": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thu gọn"
+          }
+        }
+      }
+    },
     "Color Picker": {
       "localizations": {
         "vi": {
@@ -1921,6 +1961,36 @@
         }
       }
     },
+    "Copy Name": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao chép tên"
+          }
+        }
+      }
+    },
+    "Copy PID": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao chép PID"
+          }
+        }
+      }
+    },
+    "Copy Path": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao chép đường dẫn"
+          }
+        }
+      }
+    },
     "Copy as": {
       "localizations": {
         "vi": {
@@ -2112,6 +2182,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mất kết nối"
+          }
+        }
+      }
+    },
+    "Disk": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ổ đĩa"
           }
         }
       }
@@ -2348,6 +2428,16 @@
         }
       }
     },
+    "EasyDock leaves this one alone: ending it would end EasyDock or log you out.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EasyDock không đụng tới tiến trình này: kết thúc nó sẽ tắt EasyDock hoặc đăng xuất bạn."
+          }
+        }
+      }
+    },
     "EasyDock needs permissions to work.": {
       "extractionState": "stale",
       "localizations": {
@@ -2415,6 +2505,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tiện ích hằng ngày cho máy Mac, dùng thật dễ."
+          }
+        }
+      }
+    },
+    "Expand": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở rộng"
           }
         }
       }
@@ -2551,12 +2651,12 @@
         }
       }
     },
-    "Filter apps": {
+    "Filter processes": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lọc ứng dụng"
+            "value": "Lọc tiến trình"
           }
         }
       }
@@ -3035,6 +3135,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nó dừng ngay, và mọi thứ chưa lưu sẽ mất."
+          }
+        }
+      }
+    },
+    "It stops where it is and uses no processor until you resume it. Its windows don't answer meanwhile.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nó dừng tại chỗ và không dùng CPU cho tới khi bạn cho chạy tiếp. Trong lúc đó các cửa sổ của nó không phản hồi."
           }
         }
       }
@@ -4237,22 +4347,22 @@
         }
       }
     },
+    "Open Processes": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở Tiến trình"
+          }
+        }
+      }
+    },
     "Open Settings › Permissions": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Mở Cài đặt › Quyền"
-          }
-        }
-      }
-    },
-    "Open System": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mở Hệ thống"
           }
         }
       }
@@ -4490,6 +4600,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tạm dừng"
+          }
+        }
+      }
+    },
+    "Pause Updates": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạm dừng cập nhật"
+          }
+        }
+      }
+    },
+    "Paused": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tạm dừng"
           }
         }
       }
@@ -4789,7 +4919,7 @@
         }
       }
     },
-    "Process": {
+    "Processes": {
       "localizations": {
         "vi": {
           "stringUnit": {
@@ -5149,6 +5279,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tiếp tục"
+          }
+        }
+      }
+    },
+    "Resume Updates": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cập nhật tiếp"
+          }
+        }
+      }
+    },
+    "Reveal in Finder": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện trong Finder"
           }
         }
       }
@@ -5514,16 +5664,6 @@
         }
       }
     },
-    "Show All (%lld)": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hiện tất cả (%lld)"
-          }
-        }
-      }
-    },
     "Show Drop Zone": {
       "extractionState": "manual",
       "localizations": {
@@ -5541,16 +5681,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hiện EasyDock"
-          }
-        }
-      }
-    },
-    "Show Fewer": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thu gọn"
           }
         }
       }
@@ -5873,6 +6003,56 @@
         }
       }
     },
+    "Suspend": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạm ngưng"
+          }
+        }
+      }
+    },
+    "Suspend “%@” (pid %d)?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạm ngưng “%1$@” (pid %2$d)?"
+          }
+        }
+      }
+    },
+    "Suspend “%@”?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạm ngưng “%@”?"
+          }
+        }
+      }
+    },
+    "Suspended": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã tạm ngưng"
+          }
+        }
+      }
+    },
+    "Suspend…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạm ngưng…"
+          }
+        }
+      }
+    },
     "Swap": {
       "localizations": {
         "vi": {
@@ -5931,6 +6111,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ghi âm hệ thống (System Audio Recording)"
+          }
+        }
+      }
+    },
+    "System Processes": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiến trình hệ thống"
           }
         }
       }
@@ -6484,6 +6674,16 @@
         }
       }
     },
+    "Threads": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luồng"
+          }
+        }
+      }
+    },
     "Thumbnail in the corner": {
       "localizations": {
         "vi": {
@@ -6895,6 +7095,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chỉ dùng để chụp ảnh thu nhỏ cửa sổ trong bộ chuyển cửa sổ. Không ghi lại hay lưu gì cả."
+          }
+        }
+      }
+    },
+    "User": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Người dùng"
           }
         }
       }
@@ -7338,16 +7548,6 @@
         }
       }
     },
-    "pid %d": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "pid %d"
-          }
-        }
-      }
-    },
     "up": {
       "localizations": {
         "vi": {
@@ -7364,16 +7564,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "“%@” đã dùng phím tắt này. Hãy chọn phím tắt khác."
-          }
-        }
-      }
-    },
-    "“%@” can't be quit from EasyDock": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không thể thoát “%@” từ EasyDock"
           }
         }
       }

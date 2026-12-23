@@ -13,7 +13,22 @@ private actor StubStats: SystemStatsProvider {
 }
 
 private struct StubProcesses: ProcessListProvider {
-    func processUsages() async -> [ProcessUsage] { [] }
+    func processUsages(includingSystem: Bool) async -> [ProcessUsage] { [] }
+}
+
+/// A made-up program with a helper and a daemon, under pids macOS never
+/// hands out; keeps what it was asked for.
+private actor RecordingProcesses: ProcessListProvider {
+    private(set) var askedForSystem: [Bool] = []
+
+    func processUsages(includingSystem: Bool) async -> [ProcessUsage] {
+        askedForSystem.append(includingSystem)
+        return [
+            ProcessUsage(pid: 1_000_010, name: "program", cpuPercent: 2, memoryMB: 100, responsiblePID: 1_000_010),
+            ProcessUsage(pid: 1_000_011, name: "helper", cpuPercent: 3, memoryMB: 50, parentPID: 1_000_010),
+            ProcessUsage(pid: 1_000_012, name: "daemon", cpuPercent: 0, memoryMB: 0, belongsToUser: false, isMeasured: includingSystem),
+        ]
+    }
 }
 
 @MainActor
@@ -44,6 +59,34 @@ private struct StubProcesses: ProcessListProvider {
         defer { model.stop() }
         #expect(model.hasLoadedOnce)
         #expect(model.current.cpuPercent == 42)
+    }
+
+    /// The figures of the system's processes cost a run of `ps`: read for
+    /// the page that lists them, and no longer once it is closed.
+    @Test func theSystemsProcessesAreReadOnlyWhenAskedFor() async {
+        let processes = RecordingProcesses()
+        let model = SystemViewModel(statsProvider: StubStats(), processProvider: processes)
+        await model.refresh()
+        model.includeSystemProcesses(true)
+        await model.refresh()
+        #expect(model.processes.last?.isMeasured == true)
+        model.includeSystemProcesses(false)
+        await model.refresh()
+        #expect(await processes.askedForSystem == [false, true, false])
+        #expect(model.processes.last?.isMeasured == false)
+    }
+
+    /// A helper counts towards its leader; neither is an app macOS knows,
+    /// so the list of apps stays without them.
+    @Test func processesAreGathered() async {
+        let model = SystemViewModel(statsProvider: StubStats(), processProvider: RecordingProcesses())
+        await model.refresh()
+        await model.refresh()
+        #expect(model.processes.count == 3)
+        #expect(model.groups.map(\.members.count) == [2, 1])
+        #expect(model.groups.first?.cpuPercent == 5)
+        #expect(model.groups.map(\.kind) == [.background, .system])
+        #expect(model.topApps.isEmpty)
     }
 
     /// As many columns as this Mac has cores, so the card keeps its shape.

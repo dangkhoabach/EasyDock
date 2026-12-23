@@ -42,11 +42,19 @@ them a click away in the menu bar.
   app and goes on a swipe to the right. Works on macOS 14 and later.
 - **System.** CPU with its performance and efficiency cores, GPU, memory, disks, battery and its
   health, the battery of a connected mouse, keyboard, trackpad or headphones (each AirPod and the
-  case), temperatures, network, the last hour or day of CPU, memory and temperature, and every app
-  and process with Quit and Force Quit. A badge beside the title says all is calm or names what
+  case), temperatures, network, the last hour or day of CPU, memory and temperature, and the
+  busiest apps. A badge beside the title says all is calm or names what
   needs a look: heat, memory, storage or battery. Alerts when the Mac runs hot or the battery runs
   low, and when memory runs short, naming the heaviest apps you aren't using. Apps you choose can
   be quit once they go unused for a while, the normal way: unsaved work asks first.
+- **Processes.** Every process on the Mac, after Windows Task Manager. Apps come with their
+  helpers as one line that opens to each of them, then the background processes and the
+  system's; All Processes lists every one on its own line. CPU as a share of the whole Mac,
+  processor time, memory, disk reads and writes, threads, PID and user; the Mac's totals stand
+  over the columns, and a cell is tinted by how much it holds. Sort by any column, filter by
+  name or PID, pause the list, move with the arrow keys. Quit, Force Quit, Suspend and Resume
+  ask first and reach your own processes; Reveal in Finder and copying the name, PID or path
+  are in the context menu.
 - **Always on Top.** ⌃⌥T keeps the window you are using above the others, as PowerToys does
   on Windows. macOS doesn't let an app put another app's window above the one in use, so
   EasyDock shows a live copy of the pinned window above the others while you work elsewhere;
@@ -184,7 +192,7 @@ crashing.
 | `SLSCopyManagedDisplaySpaces` | Which desktop each display shows, and which Spaces are full-screen apps, for the current desktop option |
 | `_AXUIElementGetWindow`, `_AXUIElementCreateWithRemoteToken` | Match an Accessibility window to a window number, and reach windows on other Spaces |
 | `GetProcessForPID`, `_SLPSSetFrontProcessWithOptions`, `SLPSPostEventRecordTo` | Bring one particular window forward, not just its app |
-| `responsibility_get_pid_responsible_for_pid` | Count an app's helper processes with it when memory runs short, and give them their app's volume |
+| `responsibility_get_pid_responsible_for_pid` | Count an app's helper processes with it in Processes and when memory runs short, and give them their app's volume |
 | `TCCAccessPreflight`, `TCCAccessRequest` | Know whether System Audio Recording is allowed, and ask for it: a tap made without it plays silence in the app's place |
 | `IOPSCopyPowerSourcesByType` | The battery of connected mice, keyboards and headphones, as `pmset -g accps` lists them, with no Bluetooth permission |
 
@@ -215,8 +223,11 @@ the system.
 - A password copied by a browser extension counts as copied in the browser, unless the
   extension marks it as concealed, as most password managers do.
 - Text over 1 MB and images over 40 megapixels are not kept in the clipboard history.
-- The process list counts each app's main process; helpers such as browser tabs are listed
-  under All Processes.
+- Processes: macOS tells an app without administrator rights less about the processes of the
+  system and of other users. EasyDock reads their processor time and memory through `ps`, and
+  that memory is the resident size, not the footprint Activity Monitor shows; their disk use and
+  threads show a dash, and so does every figure of `kernel_task`. They can't be quit or
+  suspended from EasyDock.
 - Quick Convert writes what macOS and libwebp can: no WebM, MKV or AVI.
 - Extract doesn't read LZ4. A link inside an archive that leads outside it is left out.
 - Compress makes no RAR (only RARLAB's own software may) and no ZST (7-Zip only reads it).

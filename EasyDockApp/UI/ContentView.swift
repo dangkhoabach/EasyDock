@@ -28,6 +28,8 @@ struct ContentView: View {
                     AppVolumeView()
                 case .system:
                     SystemView()
+                case .processes:
+                    ProcessesView()
                 }
             }
             .safeAreaInset(edge: .top, spacing: 0) { CleanupMovedBanner() }

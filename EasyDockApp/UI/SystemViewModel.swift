@@ -21,9 +21,9 @@ enum AppRunState: String {
     }
 }
 
-/// A user-facing app (not a raw OS process) and its resource usage — the
-/// `ProcessListProvider` pid matched against `NSWorkspace.runningApplications`
-/// for a real name/icon, Task-Manager-"Apps"-tab style.
+/// A user-facing app and what it uses, the processes that work for it
+/// counted in: its `ProcessGroup` with the name and icon of the running
+/// application that leads it.
 struct AppUsage: Identifiable {
     var id: Int32
     var name: String
@@ -86,12 +86,14 @@ final class SystemViewModel {
     var uploadHistory: [Double] = []
     var tempHistory: [Double] = []
     var topApps = AppUsage.placeholders
-    /// Every OS process, unmatched against `NSRunningApplication`. Kept
-    /// alongside `topApps` rather than replacing it: the app list is the
-    /// readable default, but it hides daemons — when `mds_stores` or
-    /// `kernel_task` is the one eating the CPU, the app list shows nothing
-    /// unusual and the user has no way to find the real culprit.
-    var allProcesses: [ProcessUsage] = []
+    /// Every process there is, for the Processes page; the system's own
+    /// come unmeasured unless that page asked for them.
+    var processes: [ProcessUsage] = []
+    /// The same processes, each app with its helpers as one.
+    var groups: [ProcessGroup] = []
+    /// The running application behind a group's leader, for its icon and a
+    /// polite Quit. Replaced with `groups`, which is what a view watches.
+    @ObservationIgnored private(set) var applications: [pid_t: NSRunningApplication] = [:]
 
     /// False until there is a reading to show. `current` and `topApps` hold
     /// made-up values until then, which a view draws only redacted, as grey
@@ -128,9 +130,17 @@ final class SystemViewModel {
         loopTask = nil
     }
 
+    /// How many open pages list the system's processes too. Their figures
+    /// cost a run of `ps` every round, so nothing else asks for them.
+    private var systemProcessUsers = 0
+
+    func includeSystemProcesses(_ include: Bool) {
+        systemProcessUsers = max(0, systemProcessUsers + (include ? 1 : -1))
+    }
+
     func refresh() async {
         let stats = await statsProvider.snapshot()
-        let usages = await processProvider.processUsages()
+        let usages = await processProvider.processUsages(includingSystem: systemProcessUsers > 0)
         guard hasBaseline else {
             hasBaseline = true
             return
@@ -144,53 +154,51 @@ final class SystemViewModel {
         if let temp = stats.cpuTempCelsius {
             appendClamped(&tempHistory, temp)
         }
-        topApps = topApps(from: usages)
-        allProcesses = usages.sorted { $0.cpuPercent > $1.cpuPercent }
+        show(usages)
         hasLoadedOnce = true
     }
 
-    /// Matches raw process usages against `NSWorkspace.runningApplications`
-    /// (only user-facing apps — Dock apps and menu-bar/accessory apps, not
-    /// invisible background agents/daemons) so the list reads like Task
-    /// Manager's "Apps" tab instead of a wall of unfamiliar process names
-    /// like `mds_stores` or `com.apple.WebKit.Networking`. Each app keeps
-    /// only its own main process's usage — helper/renderer subprocesses
-    /// (e.g. Chrome's per-tab processes) aren't summed in, so a heavy
-    /// multi-process app can under-report versus Activity Monitor.
-    ///
-    /// Returns every matched app (no top-N cap) sorted by CPU descending —
-    /// `SystemView` re-sorts/filters this on top per the Table's own sort
-    /// order and search text, so the default order here only matters before
-    /// the user has touched either.
-    private func topApps(from usages: [ProcessUsage]) -> [AppUsage] {
+    /// Gathers the processes under the apps macOS says are running. An app
+    /// with windows leads a group of its own; a menu bar app does so unless
+    /// it works for another app. The list of apps (`topApps`) has them all,
+    /// each with what its whole group uses.
+    private func show(_ usages: [ProcessUsage]) {
+        let running = NSWorkspace.shared.runningApplications
         // `uniquingKeysWith`, not `uniqueKeysWithValues`: the latter traps on
-        // a repeated key, and `proc_listpids` racing a fork can hand back the
-        // same slot twice. A crash every few months on a duplicate pid is a
-        // steep price for a lookup table where either entry will do.
+        // a repeated key, and the list can name a pid twice while an app
+        // starts.
+        let byPID = Dictionary(running.map { ($0.processIdentifier, $0) }, uniquingKeysWith: { first, _ in first })
+        var names: [pid_t: String] = [:]
         let usageByPID = Dictionary(usages.map { ($0.pid, $0) }, uniquingKeysWith: { first, _ in first })
+        let named = running.filter { $0.activationPolicy != .prohibited && usageByPID[$0.processIdentifier] != nil }
+        let shown = Self.disambiguated(named.map { app in
+            let processName = usageByPID[app.processIdentifier]?.name ?? ""
+            return (Self.displayName(localizedName: app.localizedName, bundleName: Self.bundleName(app), processName: processName),
+                    Self.bundleName(app))
+        })
+        for (app, name) in zip(named, shown) { names[app.processIdentifier] = name }
+
+        let windowed = Set(running.filter { $0.activationPolicy == .regular }.map(\.processIdentifier))
+        let groups = ProcessGroup.groups(of: usages, apps: windowed, names: names)
         let totalRAMMB = Double(current.ramTotalMB)
         let own = ProcessInfo.processInfo.processIdentifier
-        var apps = NSWorkspace.shared.runningApplications.compactMap { app -> AppUsage? in
+
+        applications = byPID
+        processes = usages
+        self.groups = groups
+        topApps = groups.compactMap { group -> AppUsage? in
             // Not EasyDock itself, nor loginwindow, whose end logs the user out.
-            guard app.activationPolicy != .prohibited, app.processIdentifier != own,
-                  app.bundleIdentifier != "com.apple.loginwindow",
-                  let usage = usageByPID[app.processIdentifier]
+            guard let app = byPID[group.id], app.activationPolicy != .prohibited, group.id != own,
+                  app.bundleIdentifier != "com.apple.loginwindow"
             else { return nil }
-            let status: AppRunState = app.isHidden ? .hidden : (app.isActive ? .active : .background)
+            let memoryMB = group.memoryMB
             return AppUsage(
-                id: app.processIdentifier,
-                name: Self.displayName(localizedName: app.localizedName, bundleName: Self.bundleName(app), processName: usage.name),
-                icon: app.icon,
-                cpuPercent: usage.cpuPercent,
-                memoryMB: usage.memoryMB,
-                memoryPercent: totalRAMMB > 0 ? usage.memoryMB / totalRAMMB * 100 : 0,
-                status: status,
-                runningApplication: app
+                id: group.id, name: group.name, icon: app.icon, cpuPercent: group.cpuPercent, memoryMB: memoryMB,
+                memoryPercent: totalRAMMB > 0 ? memoryMB / totalRAMMB * 100 : 0,
+                status: app.isHidden ? .hidden : (app.isActive ? .active : .background), runningApplication: app
             )
         }
-        let names = Self.disambiguated(apps.map { ($0.name, Self.bundleName($0.runningApplication)) })
-        for index in apps.indices { apps[index].name = names[index] }
-        return apps.sorted { $0.cpuPercent > $1.cpuPercent }
+        .sorted { $0.cpuPercent > $1.cpuPercent }
     }
 
     private static func bundleName(_ app: NSRunningApplication) -> String? {

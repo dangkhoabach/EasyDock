@@ -18,6 +18,7 @@ final class AppNavigationState {
     func handleNotificationRoute(_ route: String) {
         switch route {
         case "/system": sidebarSelection = .system
+        case "/processes": sidebarSelection = .processes
         default: break
         }
     }

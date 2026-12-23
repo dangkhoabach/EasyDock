@@ -140,7 +140,7 @@ struct SystemTab: View {
                 AppList(title: nil, apps: Array(sorted.prefix(12)), sort: sort)
                     .placeholder(while: !model.hasLoadedOnce)
             }
-            Button("Open System") { showMainWindowTab(.system) }
+            Button("Open Processes") { showMainWindowTab(.processes) }
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .padding(14)
