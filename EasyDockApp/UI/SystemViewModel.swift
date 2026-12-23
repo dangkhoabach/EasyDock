@@ -39,6 +39,28 @@ struct AppUsage: Identifiable {
     var runningApplication: NSRunningApplication
 }
 
+extension AppUsage {
+    /// Rows to draw as grey blocks, with names of different lengths.
+    @MainActor static let placeholders = (0..<12).map { index in
+        AppUsage(id: Int32(-1 - index), name: String(repeating: "n", count: 8 + index * 5 % 9), icon: NSApp.applicationIconImage,
+                 cpuPercent: 0, memoryMB: 0, memoryPercent: 0, status: .background, runningApplication: .current)
+    }
+}
+
+extension SystemStats {
+    /// A usual reading's shape, to draw as grey blocks: this Mac's cores and
+    /// memory, and the lines most Macs have.
+    static let placeholder = SystemStats(
+        cpuCores: Array(repeating: 0, count: SystemStatsService.cpuTopology.coreLevels().count),
+        cpuTopology: SystemStatsService.cpuTopology,
+        ramTotalMB: ProcessInfo.processInfo.physicalMemory >> 20, swapTotalMB: 1, ramAppMB: 1, diskTotalGB: 1000,
+        gpuName: ProcessorCard.chipName, gpuPercent: 0,
+        networkConnected: true, networkType: "Wi-Fi", networkLocalIP: "192.168.1.10",
+        cpuTempCelsius: 40,
+        temperatures: [.gpu, .battery, .system].map { TemperatureReading(name: "", celsius: 40, category: $0) }
+    )
+}
+
 /// Drives the System pane: polls `SystemStatsProvider` every 2s
 /// and keeps a rolling 1-minute window per metric for the sparklines —
 /// same `Task.sleep`-loop shape as `MenuBarStatsViewModel`.
@@ -57,13 +79,13 @@ final class SystemViewModel {
     private let processProvider: ProcessListProvider
     private var loopTask: Task<Void, Never>?
 
-    var current = SystemStats()
+    var current = SystemStats.placeholder
     var cpuHistory: [Double] = []
     var ramHistory: [Double] = []
     var downloadHistory: [Double] = []
     var uploadHistory: [Double] = []
     var tempHistory: [Double] = []
-    var topApps: [AppUsage] = []
+    var topApps = AppUsage.placeholders
     /// Every OS process, unmatched against `NSRunningApplication`. Kept
     /// alongside `topApps` rather than replacing it: the app list is the
     /// readable default, but it hides daemons — when `mds_stores` or
@@ -71,12 +93,13 @@ final class SystemViewModel {
     /// unusual and the user has no way to find the real culprit.
     var allProcesses: [ProcessUsage] = []
 
-    /// True until the first `refresh()` completes. `current` starts as all
-    /// zeros (`SystemStats()`'s default init), which would otherwise flash
-    /// as real "CPU: 0%" values for the brief async gap before the first
-    /// real snapshot lands — this flag lets the view show a skeleton
-    /// instead of misleading zeroed-out numbers.
+    /// False until there is a reading to show. `current` and `topApps` hold
+    /// made-up values until then, which a view draws only redacted, as grey
+    /// blocks.
     var hasLoadedOnce = false
+    /// The load and the network speeds are differences between two readings,
+    /// so the first reading has 0 for all of them and is never shown.
+    private var hasBaseline = false
 
     init(statsProvider: SystemStatsProvider, processProvider: ProcessListProvider) {
         self.statsProvider = statsProvider
@@ -93,7 +116,7 @@ final class SystemViewModel {
         loopTask = Task { [weak self] in
             while let self, !Task.isCancelled {
                 await self.refresh()
-                try? await Task.sleep(nanoseconds: Self.refreshIntervalSecs * 1_000_000_000)
+                try? await Task.sleep(for: self.hasLoadedOnce ? .seconds(Self.refreshIntervalSecs) : .milliseconds(250))
             }
         }
     }
@@ -105,8 +128,13 @@ final class SystemViewModel {
         loopTask = nil
     }
 
-    private func refresh() async {
+    func refresh() async {
         let stats = await statsProvider.snapshot()
+        let usages = await processProvider.processUsages()
+        guard hasBaseline else {
+            hasBaseline = true
+            return
+        }
         current = stats
         appendClamped(&cpuHistory, stats.cpuPercent)
         let ramPercent = stats.ramTotalMB > 0 ? Double(stats.ramUsedMB) / Double(stats.ramTotalMB) * 100 : 0
@@ -116,7 +144,6 @@ final class SystemViewModel {
         if let temp = stats.cpuTempCelsius {
             appendClamped(&tempHistory, temp)
         }
-        let usages = await processProvider.processUsages()
         topApps = topApps(from: usages)
         allProcesses = usages.sorted { $0.cpuPercent > $1.cpuPercent }
         hasLoadedOnce = true

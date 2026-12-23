@@ -57,25 +57,26 @@ struct TrendChart: View {
     var top: Double = 100
 
     var body: some View {
-        if values.count > 1 {
-            // Monotone: Catmull-Rom curves overshoot between samples and
-            // drew peaks that were never measured.
-            Chart(Array(values.enumerated()), id: \.offset) { sample in
-                AreaMark(x: .value("Tick", sample.offset), y: .value("Value", sample.element))
-                    .interpolationMethod(.monotone)
-                    .foregroundStyle(color.opacity(0.18))
-                LineMark(x: .value("Tick", sample.offset), y: .value("Value", sample.element))
-                    .interpolationMethod(.monotone)
-                    .lineStyle(StrokeStyle(lineWidth: 2))
-                    .foregroundStyle(color)
-            }
-            .chartXAxis(.hidden)
-            .chartYAxis(.hidden)
-            .chartXScale(domain: 0...(values.count - 1))
-            .chartYScale(domain: 0...max(top, values.max() ?? 0))
-            // The figure above already says the current value.
-            .accessibilityHidden(true)
+        // Nothing to draw from one reading, but the room is taken: the card
+        // keeps its height when the line comes in.
+        let shown = values.count > 1 ? values : []
+        // Monotone: Catmull-Rom curves overshoot between samples and
+        // drew peaks that were never measured.
+        Chart(Array(shown.enumerated()), id: \.offset) { sample in
+            AreaMark(x: .value("Tick", sample.offset), y: .value("Value", sample.element))
+                .interpolationMethod(.monotone)
+                .foregroundStyle(color.opacity(0.18))
+            LineMark(x: .value("Tick", sample.offset), y: .value("Value", sample.element))
+                .interpolationMethod(.monotone)
+                .lineStyle(StrokeStyle(lineWidth: 2))
+                .foregroundStyle(color)
         }
+        .chartXAxis(.hidden)
+        .chartYAxis(.hidden)
+        .chartXScale(domain: 0...max(shown.count - 1, 1))
+        .chartYScale(domain: 0...max(top, shown.max() ?? 0))
+        // The figure above already says the current value.
+        .accessibilityHidden(true)
     }
 }
 
@@ -127,7 +128,7 @@ struct ProcessorCard: View {
         }
     }
 
-    private static let chipName: String? = {
+    nonisolated static let chipName: String? = {
         var size = 0
         guard sysctlbyname("machdep.cpu.brand_string", nil, &size, nil, 0) == 0, size > 1 else { return nil }
         var bytes = [UInt8](repeating: 0, count: size)

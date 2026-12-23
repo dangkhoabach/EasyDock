@@ -204,7 +204,7 @@ struct SystemView: View {
                 }
             }
         }
-        // Zeros until the first reading lands, which would pass for real ones.
+        // The cards at once, their figures as grey blocks until the first reading.
         .redacted(reason: viewModel.hasLoadedOnce ? [] : .placeholder)
     }
 
@@ -255,6 +255,10 @@ struct SystemView: View {
             .segmented()
             .labelsHidden()
             .fixedSize()
+            // One grey block while loading: redacted, its two names are a white
+            // bar and a black one.
+            .opacity(viewModel.hasLoadedOnce ? 1 : 0)
+            .overlay { if !viewModel.hasLoadedOnce { SkeletonBlock(height: 24) } }
         } content: {
             VStack(spacing: 0) {
                 processesHeaderRow

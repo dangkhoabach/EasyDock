@@ -16,16 +16,12 @@ struct OverviewTab: View {
     private var stats: SystemStats { model.current }
 
     var body: some View {
-        if !model.hasLoadedOnce {
-            ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else {
-            // Scrolls only when the devices make it taller than the panel,
-            // which keeps the header and footer in place.
-            ScrollView {
-                content
-            }
-            .scrollBounceBehavior(.basedOnSize)
+        // Scrolls only when the devices make it taller than the panel,
+        // which keeps the header and footer in place.
+        ScrollView {
+            content.placeholder(while: !model.hasLoadedOnce)
         }
+        .scrollBounceBehavior(.basedOnSize)
     }
 
     private var content: some View {
@@ -142,6 +138,7 @@ struct SystemTab: View {
             .labelsHidden()
             ScrollView {
                 AppList(title: nil, apps: Array(sorted.prefix(12)), sort: sort)
+                    .placeholder(while: !model.hasLoadedOnce)
             }
             Button("Open System") { showMainWindowTab(.system) }
                 .frame(maxWidth: .infinity, alignment: .trailing)

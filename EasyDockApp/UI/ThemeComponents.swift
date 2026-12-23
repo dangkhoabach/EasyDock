@@ -13,8 +13,19 @@ struct Card<Trailing: View, Content: View, Chart: View>: View {
     @ViewBuilder var trailing: () -> Trailing
     @ViewBuilder var content: () -> Content
     @ViewBuilder var chart: () -> Chart
+    @Environment(\.redactionReasons) private var redactionReasons
 
     var body: some View {
+        Group {
+            // Inside the card, or the light would sweep its surface too.
+            if redactionReasons.contains(.placeholder) { inside.skeleton() } else { inside }
+        }
+        .cardSurface()
+        // Read whole: VoiceOver otherwise goes row by row across two cards.
+        .accessibilityElement(children: .contain)
+    }
+
+    private var inside: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 8) {
@@ -42,9 +53,6 @@ struct Card<Trailing: View, Content: View, Chart: View>: View {
         }
         // Takes the height of the tallest card beside it.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .cardSurface()
-        // Read whole: VoiceOver otherwise goes row by row across two cards.
-        .accessibilityElement(children: .contain)
     }
 }
 
@@ -61,6 +69,17 @@ extension View {
         return background(Theme.card, in: shape)
             .clipShape(shape)
             .overlay(shape.strokeBorder(Theme.border))
+    }
+}
+
+// MARK: - Loading
+
+extension View {
+    /// The view itself as grey blocks, for as long as its figures are not in.
+    /// For views without a surface; a `Card` does this by itself when redacted.
+    @ViewBuilder
+    func placeholder(while isLoading: Bool) -> some View {
+        if isLoading { redacted(reason: .placeholder).skeleton() } else { self }
     }
 }
 
@@ -214,6 +233,7 @@ struct StatusBadge: View {
     let tone: Tone
     /// Only the symbol, where the words don't fit.
     var isCompact = false
+    @Environment(\.redactionReasons) private var redactionReasons
 
     init(_ key: LocalizedStringKey, tone: Tone) {
         text = Text(key)
@@ -221,6 +241,8 @@ struct StatusBadge: View {
     }
 
     var body: some View {
+        // No verdict before there is a reading.
+        let color = redactionReasons.contains(.placeholder) ? Tone.neutral.color : tone.color
         HStack(spacing: 4) {
             if let systemImage = tone.systemImage {
                 Image(systemName: systemImage).imageScale(.small).accessibilityHidden(true)
@@ -228,10 +250,10 @@ struct StatusBadge: View {
             if !isCompact { text.lineLimit(1) }
         }
         .font(.caption.weight(.semibold))
-        .foregroundStyle(tone.color)
+        .foregroundStyle(color)
         .padding(.horizontal, 8)
         .frame(height: 21)
-        .background(tone.color.opacity(0.13), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+        .background(color.opacity(0.13), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
         .fixedSize()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text)

@@ -3364,6 +3364,16 @@
         }
       }
     },
+    "Loading": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tải"
+          }
+        }
+      }
+    },
     "Local IP: %@": {
       "localizations": {
         "vi": {

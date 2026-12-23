@@ -135,7 +135,7 @@ public actor SystemStatsService: SystemStatsProvider {
     /// re-running four `sysctlbyname` calls on every 2s poll would be pure
     /// waste. `static` rather than an instance property so both the light
     /// and full snapshots share the one read.
-    private static let cpuTopology: CPUTopology = {
+    static let cpuTopology: CPUTopology = {
         let logical = sysctlInt("hw.logicalcpu") ?? ProcessInfo.processInfo.processorCount
         let levelCount = sysctlInt("hw.nperflevels") ?? 1
         guard levelCount > 1 else { return .flat(coreCount: logical) }
