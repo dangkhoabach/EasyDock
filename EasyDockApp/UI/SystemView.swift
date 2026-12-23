@@ -81,15 +81,10 @@ struct SystemView: View {
         .toolbar {
             ToolbarGap()
             ToolbarItem(placement: .primaryAction) {
-                Picker("Show", selection: $mode) {
-                    Text("Live").tag(Mode.live)
-                    Text("1 Hour").tag(Mode.hour)
-                    Text("24 Hours").tag(Mode.day)
-                }
-                .pickerStyle(.segmented)
-                .controlSize(.large)
-                .labelsHidden()
+                if #available(macOS 26, *) { modePicker } else { modePicker.glassSurface() }
             }
+            // Without it, the glass of the two becomes one.
+            if #available(macOS 26, *) { ToolbarSpacer(.fixed, placement: .primaryAction) }
             // A real window-toolbar search field, which gets the system's own
             // material there.
             ToolbarItem(placement: .primaryAction) {
@@ -97,6 +92,33 @@ struct SystemView: View {
                     .frame(minWidth: 160)
             }
         }
+    }
+
+    /// Like the tabs of the menu bar panel. In a toolbar the system's segments
+    /// are all as wide as the longest name, which then sits against the end of
+    /// the glass, and they take no extra width.
+    private var modePicker: some View {
+        HStack(spacing: 0) {
+            ForEach([(Mode.live, "Live"), (.hour, "1 Hour"), (.day, "24 Hours")] as [(Mode, LocalizedStringKey)], id: \.0) { value, title in
+                Button {
+                    mode = value
+                } label: {
+                    Text(title)
+                        .fontWeight(.medium)
+                        .fixedSize()
+                        .padding(.horizontal, 13)
+                        .frame(height: 28)
+                        .foregroundStyle(mode == value ? Theme.text : Theme.muted)
+                        .background(mode == value ? Theme.accent.opacity(0.24) : .clear, in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(mode == value ? .isSelected : [])
+            }
+        }
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Show")
     }
 
     private func sample(_ isSeen: Bool) {

@@ -12,6 +12,9 @@ struct SnapView: View {
     @State private var selected: SnapAction = .leftHalf
     /// The preview goes above the tiles when it can't fit beside them.
     @State private var isNarrow = false
+    /// A scroll bar that is always there, as with a mouse, sits right against
+    /// the preview; one that comes and goes lies over the margin of the tiles.
+    @State private var hasFixedScrollBar = NSScroller.preferredScrollerStyle == .legacy
 
     private var settings: AppSettings { viewModel.settings }
 
@@ -20,7 +23,9 @@ struct SnapView: View {
         layout {
             if isNarrow { inspector.padding(.horizontal, 20) }
             positions
-            if !isNarrow { inspector.frame(width: 312).padding(.trailing, 22).padding(.top, 10) }
+            if !isNarrow {
+                inspector.frame(width: 312).padding(.leading, hasFixedScrollBar ? 19 : 0).padding(.trailing, 22).padding(.top, 10)
+            }
         }
         .onGeometryChange(for: Bool.self) { $0.size.width < 820 } action: { isNarrow = $0 }
         .page("Window Snapping")
@@ -39,6 +44,9 @@ struct SnapView: View {
         // The setting is changed in System Settings, while EasyDock is behind it.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             macTilingOn = MacTiling.edgeDragIsOn()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSScroller.preferredScrollerStyleDidChangeNotification)) { _ in
+            hasFixedScrollBar = NSScroller.preferredScrollerStyle == .legacy
         }
     }
 
