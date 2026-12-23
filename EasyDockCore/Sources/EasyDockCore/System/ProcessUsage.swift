@@ -34,11 +34,27 @@ public struct ProcessUsage: Sendable, Equatable, Identifiable {
     /// Read and written together; nil where macOS doesn't say.
     public var diskBytesPerSecond: Double?
     public var threads: Int?
+    /// Bytes a second over the network; nil while nobody counts them.
+    public var networkInBytesPerSecond: Double?
+    public var networkOutBytesPerSecond: Double?
+    /// Share of the graphics processor's time; nil where macOS doesn't say.
+    public var gpuPercent: Double?
+    /// Watts the processor spends on it; nil where macOS doesn't say.
+    public var powerWatts: Double?
+    /// An app that has stopped taking the events sent to it, as the window
+    /// server sees it.
+    public var isNotResponding: Bool
+
+    public var networkBytesPerSecond: Double? {
+        guard networkInBytesPerSecond != nil || networkOutBytesPerSecond != nil else { return nil }
+        return (networkInBytesPerSecond ?? 0) + (networkOutBytesPerSecond ?? 0)
+    }
 
     public init(pid: Int32, name: String, cpuPercent: Double, memoryMB: Double, parentPID: Int32 = 0, responsiblePID: Int32? = nil,
                 userID: UInt32 = 0, userName: String = "", startTime: UInt64 = 0, isSuspended: Bool = false, path: String? = nil,
                 belongsToUser: Bool = true, isMeasured: Bool = true, cpuTime: Double = 0, diskBytesPerSecond: Double? = nil,
-                threads: Int? = nil) {
+                threads: Int? = nil, networkInBytesPerSecond: Double? = nil, networkOutBytesPerSecond: Double? = nil,
+                gpuPercent: Double? = nil, powerWatts: Double? = nil, isNotResponding: Bool = false) {
         self.pid = pid
         self.name = name
         self.cpuPercent = cpuPercent
@@ -55,6 +71,11 @@ public struct ProcessUsage: Sendable, Equatable, Identifiable {
         self.cpuTime = cpuTime
         self.diskBytesPerSecond = diskBytesPerSecond
         self.threads = threads
+        self.networkInBytesPerSecond = networkInBytesPerSecond
+        self.networkOutBytesPerSecond = networkOutBytesPerSecond
+        self.gpuPercent = gpuPercent
+        self.powerWatts = powerWatts
+        self.isNotResponding = isNotResponding
     }
 }
 
@@ -62,8 +83,10 @@ public struct ProcessUsage: Sendable, Equatable, Identifiable {
 /// package, which deliberately links no system frameworks beyond
 /// Foundation/Security.
 public protocol ProcessListProvider: Sendable {
-    /// Every process there is, unsorted. The figures of the system's own
-    /// processes cost a run of `ps`, so they are read only when asked for;
-    /// without them those processes come back unmeasured.
-    func processUsages(includingSystem: Bool) async -> [ProcessUsage]
+    /// Every process there is, unsorted. In full, the system's own processes
+    /// have figures too, and every process its network and graphics use:
+    /// those cost a run of `ps` every round and a helper that counts the
+    /// traffic, so they are read only when asked for. Without them the
+    /// system's processes come back unmeasured.
+    func processUsages(inFull: Bool) async -> [ProcessUsage]
 }

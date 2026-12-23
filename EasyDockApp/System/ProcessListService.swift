@@ -11,10 +11,26 @@ import Foundation
 ///   time, the footprint Activity Monitor shows, bytes read and written;
 /// - the system's and other users' processes from `ps`, which macOS lets
 ///   read them: processor time and resident memory, nothing more. That costs
-///   a short-lived process every round, so it runs only when asked for.
+///   a short-lived process every round, so it runs only when asked for;
+/// - with those, what each process sends and receives (`ProcessNetworkSampler`)
+///   and its time on the graphics processor (`ProcessGraphics`).
 ///
 /// The load is the processor time used between two rounds, as a share of
-/// all cores together (see `ProcessRates`).
+/// all cores together (see `ProcessRates`); the other rates are made the
+/// same way.
+/// What is read of one line when it is chosen; see `ProcessListService.details`.
+struct ProcessDetails: Sendable, Equatable {
+    /// The command the first process was started with.
+    var arguments: [String]?
+    /// Since they started, of all of them together.
+    var diskBytesRead: UInt64?
+    var diskBytesWritten: UInt64?
+    var energyJoules: Double?
+    /// An Intel program on a Mac with Apple's chip; nil on an Intel Mac,
+    /// where every program is one.
+    var isTranslated: Bool?
+}
+
 public actor ProcessListService: ProcessListProvider {
     /// What stays the same for as long as a process lives, read once.
     private struct Identity {
@@ -27,6 +43,7 @@ public actor ProcessListService: ProcessListProvider {
     private var identities: [pid_t: Identity] = [:]
     private var userNames: [uid_t: String] = [:]
     private var rates = ProcessRates()
+    private let network = ProcessNetworkSampler()
     private let ownUser = getuid()
 
     /// `proc_pid_rusage` counts processor time in Mach ticks, which are not
@@ -39,9 +56,11 @@ public actor ProcessListService: ProcessListProvider {
 
     public init() {}
 
-    public func processUsages(includingSystem: Bool) async -> [ProcessUsage] {
+    public func processUsages(inFull: Bool) async -> [ProcessUsage] {
         let table = Self.processTable()
-        let fromPS = includingSystem ? Self.psFigures() : [:]
+        let fromPS = inFull ? Self.psFigures() : [:]
+        let graphics = inFull ? ProcessGraphics.times() : [:]
+        let traffic = inFull ? network.totals(alive: Set(table.map(\.kp_proc.p_pid))) : nil
 
         var readings: [ProcessReading] = []
         readings.reserveCapacity(table.count)
@@ -78,9 +97,17 @@ public actor ProcessListService: ProcessListProvider {
                 reading.memoryBytes = usage.ri_phys_footprint
                 reading.diskBytes = usage.ri_diskio_bytesread + usage.ri_diskio_byteswritten
                 reading.threads = Self.threadCount(of: pid)
+                // Counted on Apple's own chips only; nothing on others.
+                reading.energyNanojoules = usage.ri_energy_nj > 0 ? usage.ri_energy_nj : nil
             } else if let figures = fromPS[pid] {
                 reading.cpuNanos = figures.cpuNanos
                 reading.memoryBytes = figures.residentBytes
+            }
+            // A process the driver or `nettop` doesn't list uses none of it.
+            if !graphics.isEmpty { reading.gpuNanos = graphics[pid] ?? 0 }
+            if let traffic {
+                reading.networkInBytes = traffic[pid]?.received ?? 0
+                reading.networkOutBytes = traffic[pid]?.sent ?? 0
             }
             readings.append(reading)
         }
@@ -131,12 +158,54 @@ public actor ProcessListService: ProcessListProvider {
         return length > 0 ? String(decoding: buffer.prefix(Int(length)), as: UTF8.self) : nil
     }
 
-    private static func resourceUsage(of pid: pid_t) -> rusage_info_v4? {
-        var usage = rusage_info_v4()
+    private static func resourceUsage(of pid: pid_t) -> rusage_info_v6? {
+        var usage = rusage_info_v6()
         let status = withUnsafeMutablePointer(to: &usage) {
-            $0.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) { proc_pid_rusage(pid, RUSAGE_INFO_V4, $0) }
+            $0.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) { proc_pid_rusage(pid, RUSAGE_INFO_V6, $0) }
         }
         return status == 0 ? usage : nil
+    }
+
+    // MARK: - One process in detail
+
+    /// What the page shows of the chosen line only, read when it is chosen:
+    /// the totals since the processes started, and how the first of them was
+    /// started. Of the user's own processes; the rest stays nil.
+    nonisolated static func details(of processes: [ProcessUsage]) -> ProcessDetails {
+        var details = ProcessDetails()
+        for process in processes {
+            // The same process still, not another with its pid.
+            guard process.belongsToUser, startTime(of: process.pid) == process.startTime, let usage = resourceUsage(of: process.pid)
+            else { continue }
+            details.diskBytesRead = (details.diskBytesRead ?? 0) + usage.ri_diskio_bytesread
+            details.diskBytesWritten = (details.diskBytesWritten ?? 0) + usage.ri_diskio_byteswritten
+            if usage.ri_energy_nj > 0 { details.energyJoules = (details.energyJoules ?? 0) + Double(usage.ri_energy_nj) / 1_000_000_000 }
+        }
+        if let leader = processes.first, startTime(of: leader.pid) == leader.startTime {
+            details.arguments = arguments(of: leader.pid)
+            #if arch(arm64)
+            details.isTranslated = isTranslated(leader.pid)
+            #endif
+        }
+        return details
+    }
+
+    private static func arguments(of pid: pid_t) -> [String]? {
+        var name = [CTL_KERN, KERN_PROCARGS2, pid]
+        var size = 0
+        guard sysctl(&name, 3, nil, &size, nil, 0) == 0, size > 0 else { return nil }
+        var bytes = [UInt8](repeating: 0, count: size)
+        guard sysctl(&name, 3, &bytes, &size, nil, 0) == 0 else { return nil }
+        return ProcessArguments.parse(Array(bytes.prefix(size)))
+    }
+
+    /// An Intel program that Rosetta runs.
+    private static func isTranslated(_ pid: pid_t) -> Bool? {
+        var name = [CTL_KERN, KERN_PROC, KERN_PROC_PID, pid]
+        var entry = kinfo_proc()
+        var size = MemoryLayout<kinfo_proc>.stride
+        guard sysctl(&name, 4, &entry, &size, nil, 0) == 0, size > 0 else { return nil }
+        return entry.kp_proc.p_flag & P_TRANSLATED != 0
     }
 
     private static func threadCount(of pid: pid_t) -> Int? {

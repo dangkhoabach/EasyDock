@@ -17,19 +17,41 @@ public struct ProcessGroup: Sendable, Equatable, Identifiable {
     /// The leader first, then the others.
     public var members: [ProcessUsage]
 
+    public init(kind: Kind, name: String, leader: ProcessUsage, members: [ProcessUsage]) {
+        self.kind = kind
+        self.name = name
+        self.leader = leader
+        self.members = members
+    }
+
+    /// A process on its own, where a line of the page stands for just one.
+    public init(_ usage: ProcessUsage) {
+        self.init(kind: usage.belongsToUser ? .background : .system, name: usage.name, leader: usage, members: [usage])
+    }
+
     public var cpuPercent: Double { members.reduce(0) { $0 + $1.cpuPercent } }
     public var memoryMB: Double { members.reduce(0) { $0 + $1.memoryMB } }
     public var cpuTime: Double { members.reduce(0) { $0 + $1.cpuTime } }
     public var isMeasured: Bool { members.contains(where: \.isMeasured) }
 
-    /// nil when none of them has the figure.
-    public var diskBytesPerSecond: Double? {
-        let known = members.compactMap(\.diskBytesPerSecond)
-        return known.isEmpty ? nil : known.reduce(0, +)
-    }
+    /// nil when none of them has the figure; so are the ones after it.
+    public var diskBytesPerSecond: Double? { sum(\.diskBytesPerSecond) }
 
     public var threads: Int? {
         let known = members.compactMap(\.threads)
+        return known.isEmpty ? nil : known.reduce(0, +)
+    }
+
+    public var networkInBytesPerSecond: Double? { sum(\.networkInBytesPerSecond) }
+    public var networkOutBytesPerSecond: Double? { sum(\.networkOutBytesPerSecond) }
+    public var networkBytesPerSecond: Double? { sum(\.networkBytesPerSecond) }
+    public var gpuPercent: Double? { sum(\.gpuPercent).map { min($0, 100) } }
+    public var powerWatts: Double? { sum(\.powerWatts) }
+    /// The app itself; a helper is never asked.
+    public var isNotResponding: Bool { leader.isNotResponding }
+
+    private func sum(_ figure: KeyPath<ProcessUsage, Double?>) -> Double? {
+        let known = members.compactMap { $0[keyPath: figure] }
         return known.isEmpty ? nil : known.reduce(0, +)
     }
 

@@ -6,7 +6,8 @@ import SwiftUI
 /// the apps with their helpers as one line each ("Apps"), or every process
 /// on a line of its own ("All Processes"). A click on a column sorts by it,
 /// the tint of a cell says how much of the whole it holds, and the selected
-/// line can be quit, force quit, suspended or resumed.
+/// line can be quit, force quit, suspended or resumed, and shown in detail
+/// beside the table.
 struct ProcessesView: View {
     enum Mode: String {
         case apps, all
@@ -29,6 +30,7 @@ struct ProcessesView: View {
         var groups: [ProcessGroup]
         var processes: [ProcessUsage]
         var stats: SystemStats
+        var history: ProcessHistory
     }
 
     private let model = SystemViewModel.shared
@@ -37,11 +39,13 @@ struct ProcessesView: View {
     @AppStorage(ProcessesView.sortAscendingKey) private var sortAscending = false
     /// The kinds whose lines are folded away, by their numbers.
     @AppStorage("processes.collapsed") private var collapsedKinds = ""
+    /// The columns switched off, by their names.
+    @AppStorage("processes.hiddenColumns") private var hiddenColumnNames = ""
+    @AppStorage("processes.showsDetails") private var showsDetails = false
     @State private var expanded: Set<Int32> = []
     @State private var selection: String?
     @State private var searchText = ""
     @State private var paused: Reading?
-    @State private var width: CGFloat = 0
     @State private var rowWidth: CGFloat = 0
     @State private var isSeen = false
     @State private var isSampling = false
@@ -51,13 +55,40 @@ struct ProcessesView: View {
     private static let outerPadding: CGFloat = 22
 
     private var reading: Reading {
-        paused ?? Reading(groups: model.groups, processes: model.processes, stats: model.current)
+        paused ?? Reading(groups: model.groups, processes: model.processes, stats: model.current, history: model.processHistory)
     }
 
     private var sort: ProcessSort { ProcessSort(sortKey, ascending: sortAscending) }
 
     private var collapsed: Set<ProcessGroup.Kind> {
         Set(collapsedKinds.split(separator: ",").compactMap { Int($0).flatMap(ProcessGroup.Kind.init) })
+    }
+
+    private var hiddenColumns: Set<ProcessColumn> {
+        Set(hiddenColumnNames.split(separator: ",").compactMap { ProcessColumn(rawValue: String($0)) })
+    }
+
+    private func shows(_ column: ProcessColumn) -> Binding<Bool> {
+        Binding {
+            !hiddenColumns.contains(column)
+        } set: { shown in
+            var hidden = hiddenColumns
+            if shown { hidden.remove(column) } else { hidden.insert(column) }
+            hiddenColumnNames = hidden.map(\.rawValue).sorted().joined(separator: ",")
+        }
+    }
+
+    /// A tick for every column, in the toolbar's menu and on a right click
+    /// of the column titles, where Task Manager has it.
+    @ViewBuilder private var columnToggles: some View {
+        Section("Columns") {
+            ForEach(ProcessColumn.allCases) { column in
+                Toggle(column.title, isOn: shows(column))
+            }
+        }
+        Section {
+            Text("A narrow window leaves some of them out.")
+        }
     }
 
     private func rows(of reading: Reading) -> [ProcessTableRow] {
@@ -70,14 +101,22 @@ struct ProcessesView: View {
     var body: some View {
         let reading = reading
         let rows = rows(of: reading)
-        VStack(spacing: 10) {
-            table(rows, reading)
-            footer(rows, reading)
+        // The room the page has, not the room its content takes: measured
+        // on the content, a table too wide for the page kept the page too
+        // wide, and no column was ever dropped.
+        GeometryReader { proxy in
+            VStack(spacing: 10) {
+                HStack(alignment: .top, spacing: 12) {
+                    table(rows, reading, width: proxy.size.width)
+                    if showsDetails { details(rows, reading) }
+                }
+                footer(rows, reading)
+            }
+            .padding(.horizontal, Self.outerPadding)
+            .padding(.top, 4)
+            .padding(.bottom, 14)
+            .frame(width: proxy.size.width, height: proxy.size.height)
         }
-        .padding(.horizontal, Self.outerPadding)
-        .padding(.top, 4)
-        .padding(.bottom, 14)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .onAppear { see(!NSApp.isHidden) }
         .onDisappear { see(false) }
         // The closed window is only ordered out, so this page never
@@ -104,8 +143,33 @@ struct ProcessesView: View {
             }
             if #available(macOS 26, *) { ToolbarSpacer(.fixed, placement: .primaryAction) }
             ToolbarItem(placement: .primaryAction) {
+                // 140 and not the 160 of other pages: in the smallest window,
+                // in Vietnamese, that is what is left once the toolbar shows
+                // the button that holds what doesn't fit.
                 NativeSearchField(text: $searchText, placeholder: "Filter processes")
-                    .frame(minWidth: 160)
+                    .frame(minWidth: 140)
+            }
+            // After the search field: when the window is too narrow for all
+            // of them, the toolbar puts its last items into a menu, and the
+            // field is not the one to go.
+            if #available(macOS 26, *) { ToolbarSpacer(.fixed, placement: .primaryAction) }
+            ToolbarItem(placement: .primaryAction) {
+                Menu {
+                    columnToggles
+                } label: {
+                    Label("Columns", systemImage: "tablecells")
+                }
+                .menuIndicator(.hidden)
+                .help(Text("Columns"))
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    showsDetails.toggle()
+                } label: {
+                    Label(showsDetails ? "Hide Details" : "Show Details", systemImage: "sidebar.trailing")
+                }
+                .keyboardShortcut("i", modifiers: .command)
+                .help(showsDetails ? Text("Hide Details") : Text("Show Details"))
             }
         }
     }
@@ -122,7 +186,7 @@ struct ProcessesView: View {
     private func sample(_ wanted: Bool) {
         guard wanted != isSampling else { return }
         isSampling = wanted
-        model.includeSystemProcesses(wanted)
+        model.readProcessesInFull(wanted)
         wanted ? model.start() : model.stop()
     }
 
@@ -135,8 +199,10 @@ struct ProcessesView: View {
 
     // MARK: - Table
 
-    private func table(_ rows: [ProcessTableRow], _ reading: Reading) -> some View {
-        let columns = ProcessColumn.fitting(width - 2 * Self.outerPadding)
+    private func table(_ rows: [ProcessTableRow], _ reading: Reading, width: CGFloat) -> some View {
+        let taken = 2 * Self.outerPadding + (showsDetails ? ProcessDetailView.width + 12 : 0)
+        let columns = ProcessColumn.fitting(width - taken, hidden: hiddenColumns,
+                                            nameWidth: showsDetails ? 170 : ProcessColumn.nameMinWidth)
         let memoryTotalMB = Double(reading.stats.ramTotalMB)
         return ScrollViewReader { proxy in
             VStack(spacing: 0) {
@@ -150,9 +216,11 @@ struct ProcessesView: View {
                     }
                 }
                 // As wide as the lines: a scroll bar that is always shown takes
-                // its room from them, not from the header.
-                .frame(width: rowWidth > 0 ? rowWidth : nil)
+                // its room from them, not from the header. No wider, but
+                // narrower at once when the table has to give room.
+                .frame(maxWidth: rowWidth > 0 ? rowWidth : .infinity)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .contextMenu { columnToggles }
                 Divider()
                 if !model.hasLoadedOnce {
                     SkeletonRows(count: 16, icon: 18)
@@ -199,7 +267,9 @@ struct ProcessesView: View {
         return ProcessTotals(
             cpuPercent: stats.cpuPercent,
             memoryPercent: stats.ramTotalMB > 0 ? Double(stats.ramUsedMB) / Double(stats.ramTotalMB) * 100 : 0,
-            diskBytesPerSecond: reading.processes.reduce(0) { $0 + ($1.diskBytesPerSecond ?? 0) }
+            diskBytesPerSecond: reading.processes.reduce(0) { $0 + ($1.diskBytesPerSecond ?? 0) },
+            networkBytesPerSecond: (stats.networkDownloadKbps + stats.networkUploadKbps) * 1024,
+            gpuPercent: stats.gpuPercent
         )
     }
 
@@ -213,7 +283,21 @@ struct ProcessesView: View {
                 selection = row.id
                 tableFocused = true
             }
-            .contextMenu { if let target { menu(for: target) } }
+            // With the click that selects the line, not in its place.
+            .simultaneousGesture(TapGesture(count: 2).onEnded {
+                guard target != nil else { return }
+                showsDetails = true
+            })
+            .contextMenu {
+                if let target {
+                    Button("Show Details") {
+                        selection = row.id
+                        showsDetails = true
+                    }
+                    Divider()
+                    menu(for: target)
+                }
+            }
             .id(row.id)
     }
 
@@ -225,6 +309,19 @@ struct ProcessesView: View {
         }
     }
 
+    /// The selected line in detail: its group, or the process as one.
+    private func details(_ rows: [ProcessTableRow], _ reading: Reading) -> some View {
+        let row = selection.flatMap { id in rows.first { $0.id == id } }
+        let subject: ProcessGroup? = switch row?.content {
+        case let .group(group, _): group
+        case let .process(usage, _): ProcessGroup(usage)
+        default: nil
+        }
+        let parent = subject.flatMap { subject in reading.processes.first { $0.pid == subject.leader.parentPID } }
+        return ProcessDetailView(subject: subject, icon: row.flatMap(icon), series: reading.history.series(of: subject?.members ?? []),
+                                 parentName: parent?.name)
+    }
+
     private func isFolded(_ row: ProcessTableRow) -> Bool {
         if case let .section(kind, _) = row.content { collapsed.contains(kind) } else { false }
     }
@@ -232,7 +329,7 @@ struct ProcessesView: View {
     /// The app to ask the polite way; a background program is not one, and
     /// gets a signal.
     private func application(of pid: Int32) -> NSRunningApplication? {
-        model.applications[pid].flatMap { $0.activationPolicy == .prohibited ? nil : $0 }
+        model.applications[pid]
     }
 
     private func target(of row: ProcessTableRow) -> ProcessControl.Target? {

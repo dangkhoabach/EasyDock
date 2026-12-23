@@ -2,24 +2,6 @@ import AppKit
 import EasyDockCore
 import Foundation
 import Observation
-import SwiftUI
-
-/// Coarse approximation of Windows Task Manager's Status column.
-/// `NSRunningApplication` exposes no "Not Responding" signal (that requires
-/// pinging the app's main thread/window server, which is a much bigger
-/// feature on its own), so this sticks to the 3 states AppKit already knows
-/// for free: `isHidden`/`isActive`.
-enum AppRunState: String {
-    case active, hidden, background
-
-    var label: LocalizedStringKey {
-        switch self {
-        case .active: "Active"
-        case .hidden: "Hidden"
-        case .background: "Background"
-        }
-    }
-}
 
 /// A user-facing app and what it uses, the processes that work for it
 /// counted in: its `ProcessGroup` with the name and icon of the running
@@ -30,8 +12,6 @@ struct AppUsage: Identifiable {
     var icon: NSImage?
     var cpuPercent: Double
     var memoryMB: Double
-    var memoryPercent: Double
-    var status: AppRunState
     /// Kept for "Quit"/"Force Quit" row actions — `terminate()`/
     /// `forceTerminate()` need the live `NSRunningApplication`, not just its
     /// pid (the app isn't sandboxed, so no extra entitlement is needed to
@@ -43,7 +23,7 @@ extension AppUsage {
     /// Rows to draw as grey blocks, with names of different lengths.
     @MainActor static let placeholders = (0..<12).map { index in
         AppUsage(id: Int32(-1 - index), name: String(repeating: "n", count: 8 + index * 5 % 9), icon: NSApp.applicationIconImage,
-                 cpuPercent: 0, memoryMB: 0, memoryPercent: 0, status: .background, runningApplication: .current)
+                 cpuPercent: 0, memoryMB: 0, runningApplication: .current)
     }
 }
 
@@ -92,8 +72,12 @@ final class SystemViewModel {
     /// The same processes, each app with its helpers as one.
     var groups: [ProcessGroup] = []
     /// The running application behind a group's leader, for its icon and a
-    /// polite Quit. Replaced with `groups`, which is what a view watches.
+    /// polite Quit; background programs, which get a signal, are left out.
+    /// Replaced with `groups`, which is what a view watches.
     @ObservationIgnored private(set) var applications: [pid_t: NSRunningApplication] = [:]
+    /// The last two minutes of every process, for the one the Processes page
+    /// shows in detail.
+    @ObservationIgnored private(set) var processHistory = ProcessHistory(limit: historyLimit)
 
     /// False until there is a reading to show. `current` and `topApps` hold
     /// made-up values until then, which a view draws only redacted, as grey
@@ -130,17 +114,19 @@ final class SystemViewModel {
         loopTask = nil
     }
 
-    /// How many open pages list the system's processes too. Their figures
-    /// cost a run of `ps` every round, so nothing else asks for them.
-    private var systemProcessUsers = 0
+    /// How many open pages show the processes in full: the system's with
+    /// their figures, and the network and graphics use of every one. That
+    /// costs a run of `ps` every round and a helper that counts the traffic,
+    /// so nothing else asks for it.
+    private var fullProcessUsers = 0
 
-    func includeSystemProcesses(_ include: Bool) {
-        systemProcessUsers = max(0, systemProcessUsers + (include ? 1 : -1))
+    func readProcessesInFull(_ inFull: Bool) {
+        fullProcessUsers = max(0, fullProcessUsers + (inFull ? 1 : -1))
     }
 
     func refresh() async {
         let stats = await statsProvider.snapshot()
-        let usages = await processProvider.processUsages(includingSystem: systemProcessUsers > 0)
+        let usages = await processProvider.processUsages(inFull: fullProcessUsers > 0)
         guard hasBaseline else {
             hasBaseline = true
             return
@@ -163,14 +149,28 @@ final class SystemViewModel {
     /// it works for another app. The list of apps (`topApps`) has them all,
     /// each with what its whole group uses.
     private func show(_ usages: [ProcessUsage]) {
-        let running = NSWorkspace.shared.runningApplications
+        // One pass: the kind of each app is read once and sorts it both ways.
+        var apps: [NSRunningApplication] = []
+        var windowed: Set<pid_t> = []
+        for app in NSWorkspace.shared.runningApplications {
+            let policy = app.activationPolicy
+            if policy != .prohibited { apps.append(app) }
+            if policy == .regular { windowed.insert(app.processIdentifier) }
+        }
+        // Only an app with windows gets events to leave waiting.
+        let stuck = windowed.filter { PrivateAPIs.isNotResponding(pid: $0) == true }
+        var usages = usages
+        if !stuck.isEmpty {
+            for index in usages.indices where stuck.contains(usages[index].pid) { usages[index].isNotResponding = true }
+        }
+        processHistory.record(usages)
         // `uniquingKeysWith`, not `uniqueKeysWithValues`: the latter traps on
         // a repeated key, and the list can name a pid twice while an app
         // starts.
-        let byPID = Dictionary(running.map { ($0.processIdentifier, $0) }, uniquingKeysWith: { first, _ in first })
+        let byPID = Dictionary(apps.map { ($0.processIdentifier, $0) }, uniquingKeysWith: { first, _ in first })
         var names: [pid_t: String] = [:]
         let usageByPID = Dictionary(usages.map { ($0.pid, $0) }, uniquingKeysWith: { first, _ in first })
-        let named = running.filter { $0.activationPolicy != .prohibited && usageByPID[$0.processIdentifier] != nil }
+        let named = apps.filter { usageByPID[$0.processIdentifier] != nil }
         let shown = Self.disambiguated(named.map { app in
             let processName = usageByPID[app.processIdentifier]?.name ?? ""
             return (Self.displayName(localizedName: app.localizedName, bundleName: Self.bundleName(app), processName: processName),
@@ -178,9 +178,7 @@ final class SystemViewModel {
         })
         for (app, name) in zip(named, shown) { names[app.processIdentifier] = name }
 
-        let windowed = Set(running.filter { $0.activationPolicy == .regular }.map(\.processIdentifier))
         let groups = ProcessGroup.groups(of: usages, apps: windowed, names: names)
-        let totalRAMMB = Double(current.ramTotalMB)
         let own = ProcessInfo.processInfo.processIdentifier
 
         applications = byPID
@@ -188,14 +186,12 @@ final class SystemViewModel {
         self.groups = groups
         topApps = groups.compactMap { group -> AppUsage? in
             // Not EasyDock itself, nor loginwindow, whose end logs the user out.
-            guard let app = byPID[group.id], app.activationPolicy != .prohibited, group.id != own,
+            guard let app = byPID[group.id], group.id != own,
                   app.bundleIdentifier != "com.apple.loginwindow"
             else { return nil }
-            let memoryMB = group.memoryMB
             return AppUsage(
-                id: group.id, name: group.name, icon: app.icon, cpuPercent: group.cpuPercent, memoryMB: memoryMB,
-                memoryPercent: totalRAMMB > 0 ? memoryMB / totalRAMMB * 100 : 0,
-                status: app.isHidden ? .hidden : (app.isActive ? .active : .background), runningApplication: app
+                id: group.id, name: group.name, icon: app.icon, cpuPercent: group.cpuPercent, memoryMB: group.memoryMB,
+                runningApplication: app
             )
         }
         .sorted { $0.cpuPercent > $1.cpuPercent }

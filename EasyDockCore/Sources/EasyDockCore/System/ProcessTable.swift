@@ -1,7 +1,7 @@
 import Foundation
 
 public enum ProcessSortKey: String, Sendable, CaseIterable {
-    case name, pid, user, cpu, cpuTime, memory, disk, threads
+    case name, pid, user, cpu, cpuTime, memory, disk, threads, network, gpu, power
 }
 
 public struct ProcessSort: Sendable, Equatable {
@@ -111,6 +111,9 @@ public enum ProcessTable {
         case .memory: compare(a.isMeasured ? a.memoryMB : nil, b.isMeasured ? b.memoryMB : nil)
         case .disk: compare(a.diskBytesPerSecond, b.diskBytesPerSecond)
         case .threads: compare(a.threads, b.threads)
+        case .network: compare(a.networkBytesPerSecond, b.networkBytesPerSecond)
+        case .gpu: compare(a.gpuPercent, b.gpuPercent)
+        case .power: compare(a.powerWatts, b.powerWatts)
         }
         return decided ?? ((a.pid < b.pid) == (sort.key == .pid ? sort.ascending : true))
     }
@@ -126,6 +129,9 @@ private protocol ProcessFigures {
     var memoryMB: Double { get }
     var diskBytesPerSecond: Double? { get }
     var threads: Int? { get }
+    var networkBytesPerSecond: Double? { get }
+    var gpuPercent: Double? { get }
+    var powerWatts: Double? { get }
 }
 
 extension ProcessUsage: ProcessFigures {}

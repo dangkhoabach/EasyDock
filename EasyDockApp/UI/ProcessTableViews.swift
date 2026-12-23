@@ -5,7 +5,7 @@ import SwiftUI
 /// The columns after the name. A narrow window drops the ones that say
 /// least first, so the name keeps its room.
 enum ProcessColumn: String, CaseIterable, Identifiable {
-    case pid, user, threads, cpuTime, cpu, memory, disk
+    case pid, user, threads, cpuTime, cpu, memory, disk, network, gpu, power
 
     var id: Self { self }
 
@@ -20,7 +20,9 @@ enum ProcessColumn: String, CaseIterable, Identifiable {
         case .threads: 70
         case .cpuTime: 100
         case .cpu: 72
-        case .memory, .disk: 90
+        case .memory, .disk, .network: 90
+        case .gpu: 64
+        case .power: 78
         }
     }
 
@@ -33,6 +35,9 @@ enum ProcessColumn: String, CaseIterable, Identifiable {
         case .cpu: "CPU"
         case .memory: "Memory"
         case .disk: "Disk"
+        case .network: "Network"
+        case .gpu: "GPU"
+        case .power: "Power"
         }
     }
 
@@ -45,28 +50,72 @@ enum ProcessColumn: String, CaseIterable, Identifiable {
         case .cpu: .cpu
         case .memory: .memory
         case .disk: .disk
+        case .network: .network
+        case .gpu: .gpu
+        case .power: .power
         }
     }
 
-    /// The three that are tinted by how much they hold.
-    var isHeat: Bool { self == .cpu || self == .memory || self == .disk }
-
-    static func fitting(_ width: CGFloat) -> [ProcessColumn] {
-        var columns = allCases
-        for dropped in [ProcessColumn.user, .threads, .cpuTime, .pid] {
-            guard nameMinWidth + columns.reduce(0, { $0 + $1.width }) > width else { break }
+    /// The columns the user left on that fit the width, in their order. The
+    /// name gives up some of its room while the details stand beside the
+    /// table, and the load is the last column to go.
+    static func fitting(_ width: CGFloat, hidden: Set<ProcessColumn> = [], nameWidth: CGFloat = nameMinWidth) -> [ProcessColumn] {
+        var columns = allCases.filter { !hidden.contains($0) }
+        for dropped in [ProcessColumn.user, .threads, .cpuTime, .pid, .power, .gpu, .network, .disk, .memory] {
+            guard nameWidth + columns.reduce(0, { $0 + $1.width }) > width else { break }
             columns.removeAll { $0 == dropped }
         }
         return columns
     }
 }
 
-/// What the whole Mac uses, written large over the three tinted columns as
-/// in Windows Task Manager.
+/// What the whole Mac uses, written large over the tinted columns as in
+/// Windows Task Manager.
 struct ProcessTotals {
     var cpuPercent: Double
     var memoryPercent: Double
     var diskBytesPerSecond: Double
+    var networkBytesPerSecond: Double
+    /// nil on a Mac whose graphics processor doesn't say.
+    var gpuPercent: Double?
+}
+
+/// Figures of the Processes page in words, the same in a line and in the
+/// details.
+struct ProcessFormat {
+    let locale: Locale
+    private var format: SystemFormat { SystemFormat(locale: locale) }
+
+    /// "850 KB/s" or "2.1 MB/s".
+    func rate(_ bytesPerSecond: Double) -> String {
+        let speed = format.speed(bytesPerSecond / 1024)
+        return "\(speed.value) \(speed.unit)"
+    }
+
+    func percent(_ value: Double) -> String {
+        "\(format.decimal(value, digits: 1))%"
+    }
+
+    /// "350 mW" or "4.2 W".
+    func power(_ watts: Double) -> String {
+        watts >= 1 ? "\(format.decimal(watts, digits: 1)) W" : "\(format.decimal(watts * 1000, digits: 0)) mW"
+    }
+
+    /// "12 mWh" or "1.4 Wh".
+    func energy(_ joules: Double) -> String {
+        let wattHours = joules / 3600
+        return wattHours >= 1 ? "\(format.decimal(wattHours, digits: 1)) Wh" : "\(format.decimal(wattHours * 1000, digits: 0)) mWh"
+    }
+
+    func bytes(_ count: UInt64) -> String {
+        format.memory(Double(count) / 1_048_576)
+    }
+
+    /// "0:04:37", hours unbounded, as Task Manager writes processor time.
+    static func duration(_ seconds: Double) -> String {
+        let whole = Int(max(seconds, 0))
+        return String(format: "%d:%02d:%02d", whole / 3600, whole / 60 % 60, whole % 60)
+    }
 }
 
 /// The names of the columns; a click sorts by one, a second turns the order.
@@ -95,13 +144,13 @@ struct ProcessHeaderRow: View {
 
     private func total(of column: ProcessColumn) -> String? {
         guard let totals else { return nil }
-        let format = SystemFormat(locale: locale)
+        let format = ProcessFormat(locale: locale)
         switch column {
         case .cpu: return "\(Int(totals.cpuPercent.rounded()))%"
         case .memory: return "\(Int(totals.memoryPercent.rounded()))%"
-        case .disk:
-            let speed = format.speed(totals.diskBytesPerSecond / 1024)
-            return "\(speed.value) \(speed.unit)"
+        case .disk: return format.rate(totals.diskBytesPerSecond)
+        case .network: return format.rate(totals.networkBytesPerSecond)
+        case .gpu: return totals.gpuPercent.map { "\(Int($0.rounded()))%" }
         default: return nil
         }
     }
@@ -157,11 +206,9 @@ struct ProcessRowView: View {
         case let .section(kind, count):
             section(kind, count: count)
         case let .group(group, isExpanded):
-            line(Figures(group), name: group.name, isLeader: true, isChild: false,
-                 memberCount: group.members.count, isExpanded: isExpanded, isSuspended: group.leader.isSuspended)
+            line(group, name: group.name, isLeader: true, isChild: false, memberCount: group.members.count, isExpanded: isExpanded)
         case let .process(usage, isChild):
-            line(Figures(usage), name: usage.name, isLeader: false, isChild: isChild,
-                 memberCount: 1, isExpanded: false, isSuspended: usage.isSuspended)
+            line(ProcessGroup(usage), name: usage.name, isLeader: false, isChild: isChild, memberCount: 1, isExpanded: false)
         }
     }
 
@@ -198,8 +245,10 @@ struct ProcessRowView: View {
         }
     }
 
-    private func line(_ figures: Figures, name: String, isLeader: Bool, isChild: Bool, memberCount: Int, isExpanded: Bool,
-                      isSuspended: Bool) -> some View {
+    /// `figures` is the group, or the process as a group of one: the same
+    /// sums either way.
+    private func line(_ figures: ProcessGroup, name: String, isLeader: Bool, isChild: Bool, memberCount: Int,
+                      isExpanded: Bool) -> some View {
         HStack(spacing: 0) {
             HStack(spacing: 7) {
                 if isLeader {
@@ -233,6 +282,7 @@ struct ProcessRowView: View {
                     .foregroundStyle(isChild ? Theme.secondary : Theme.text)
                     .lineLimit(1)
                     .truncationMode(.middle)
+                    .layoutPriority(1)
                 if memberCount > 1 {
                     Text(verbatim: "\(memberCount)")
                         .font(.caption)
@@ -243,12 +293,11 @@ struct ProcessRowView: View {
                         .background(Theme.well, in: Capsule())
                         .help(Text("\(memberCount) processes"))
                 }
-                if isSuspended {
-                    Text("Suspended")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(Theme.warning)
-                        .lineLimit(1)
-                        .fixedSize()
+                if figures.isNotResponding {
+                    state("Not Responding", systemImage: "exclamationmark.circle.fill", color: Theme.critical)
+                }
+                if figures.leader.isSuspended {
+                    state("Suspended", systemImage: "pause.circle.fill", color: Theme.warning)
                 }
                 Spacer(minLength: 0)
             }
@@ -268,53 +317,29 @@ struct ProcessRowView: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    // MARK: - Cells
-
-    /// What a line shows after the name, the same for a group and a process.
-    private struct Figures {
-        var pid: Int32
-        var user: String
-        var isMeasured: Bool
-        var cpuPercent: Double
-        var cpuTime: Double
-        var memoryMB: Double
-        var diskBytesPerSecond: Double?
-        var threads: Int?
-
-        init(_ group: ProcessGroup) {
-            pid = group.leader.pid
-            user = group.leader.userName
-            isMeasured = group.isMeasured
-            cpuPercent = group.cpuPercent
-            cpuTime = group.cpuTime
-            memoryMB = group.memoryMB
-            diskBytesPerSecond = group.diskBytesPerSecond
-            threads = group.threads
+    /// In words where there is room after the name, as a symbol where
+    /// there isn't: the name is what a narrow table keeps.
+    private func state(_ title: LocalizedStringKey, systemImage: String, color: Color) -> some View {
+        ViewThatFits(in: .horizontal) {
+            Text(title).font(.caption.weight(.medium)).lineLimit(1).fixedSize()
+            Image(systemName: systemImage).font(.caption).help(Text(title)).accessibilityLabel(Text(title))
         }
-
-        init(_ usage: ProcessUsage) {
-            pid = usage.pid
-            user = usage.userName
-            isMeasured = usage.isMeasured
-            cpuPercent = usage.cpuPercent
-            cpuTime = usage.cpuTime
-            memoryMB = usage.memoryMB
-            diskBytesPerSecond = usage.diskBytesPerSecond
-            threads = usage.threads
-        }
+        .foregroundStyle(color)
     }
+
+    // MARK: - Cells
 
     /// What macOS doesn't tell is a dash, never a zero.
     private static let unknown = "–"
 
     @ViewBuilder
-    private func cell(_ column: ProcessColumn, _ figures: Figures) -> some View {
-        let format = SystemFormat(locale: locale)
+    private func cell(_ column: ProcessColumn, _ figures: ProcessGroup) -> some View {
+        let format = ProcessFormat(locale: locale)
         switch column {
         case .pid:
-            plain(String(figures.pid), column)
+            plain(String(figures.leader.pid), column)
         case .user:
-            Text(verbatim: figures.user)
+            Text(verbatim: figures.leader.userName)
                 .foregroundStyle(Theme.muted)
                 .lineLimit(1)
                 .padding(.horizontal, 10)
@@ -322,19 +347,28 @@ struct ProcessRowView: View {
         case .threads:
             plain(figures.threads.map { $0.formatted(.number.locale(locale)) } ?? Self.unknown, column)
         case .cpuTime:
-            plain(figures.isMeasured ? Self.duration(figures.cpuTime) : Self.unknown, column)
+            plain(figures.isMeasured ? ProcessFormat.duration(figures.cpuTime) : Self.unknown, column)
         case .cpu:
-            heat(figures.isMeasured ? "\(format.decimal(figures.cpuPercent, digits: 1))%" : nil, column,
+            heat(figures.isMeasured ? format.percent(figures.cpuPercent) : nil, column,
                  share: figures.cpuPercent / 100, isIdle: figures.cpuPercent < 0.05)
         case .memory:
-            heat(figures.isMeasured ? format.memory(figures.memoryMB) : nil, column,
+            heat(figures.isMeasured ? SystemFormat(locale: locale).memory(figures.memoryMB) : nil, column,
                  share: memoryTotalMB > 0 ? figures.memoryMB / memoryTotalMB : 0, isIdle: false)
         case .disk:
             // 50 MB a second is a disk kept busy.
-            heat(figures.diskBytesPerSecond.map { rate in
-                let speed = format.speed(rate / 1024)
-                return "\(speed.value) \(speed.unit)"
-            }, column, share: (figures.diskBytesPerSecond ?? 0) / 52_428_800, isIdle: (figures.diskBytesPerSecond ?? 0) < 512)
+            heat(figures.diskBytesPerSecond.map(format.rate), column,
+                 share: (figures.diskBytesPerSecond ?? 0) / 52_428_800, isIdle: (figures.diskBytesPerSecond ?? 0) < 512)
+        case .network:
+            // 100 megabits a second, a fast home line in full use.
+            heat(figures.networkBytesPerSecond.map(format.rate), column,
+                 share: (figures.networkBytesPerSecond ?? 0) / 12_500_000, isIdle: (figures.networkBytesPerSecond ?? 0) < 512)
+        case .gpu:
+            heat(figures.gpuPercent.map(format.percent), column,
+                 share: (figures.gpuPercent ?? 0) / 100, isIdle: (figures.gpuPercent ?? 0) < 0.05)
+        case .power:
+            // Two cores flat out take about 8 W.
+            heat(figures.powerWatts.map(format.power), column,
+                 share: (figures.powerWatts ?? 0) / 8, isIdle: (figures.powerWatts ?? 0) < 0.0005)
         }
     }
 
@@ -360,12 +394,6 @@ struct ProcessRowView: View {
             .background(Theme.fill.opacity(text == nil ? 0.03 : 0.06 + 0.44 * min(max(share, 0), 1).squareRoot()), in: Rectangle())
             .padding(.leading, 1)
             .padding(.bottom, 1)
-    }
-
-    /// "0:04:37", hours unbounded, as Task Manager writes processor time.
-    static func duration(_ seconds: Double) -> String {
-        let whole = Int(max(seconds, 0))
-        return String(format: "%d:%02d:%02d", whole / 3600, whole / 60 % 60, whole % 60)
     }
 }
 

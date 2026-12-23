@@ -19,10 +19,19 @@ public struct ProcessReading: Sendable, Equatable {
     /// Bytes read and written since it started.
     public var diskBytes: UInt64?
     public var threads: Int?
+    /// Bytes received and sent, counted from any moment on.
+    public var networkInBytes: UInt64?
+    public var networkOutBytes: UInt64?
+    /// Nanoseconds of the graphics processor's time.
+    public var gpuNanos: UInt64?
+    /// Nanojoules the processor has spent on it.
+    public var energyNanojoules: UInt64?
 
     public init(pid: Int32, name: String, parentPID: Int32 = 0, responsiblePID: Int32? = nil, userID: UInt32 = 0, userName: String = "",
                 startTime: UInt64 = 0, isSuspended: Bool = false, path: String? = nil, belongsToUser: Bool = true,
-                cpuNanos: UInt64? = nil, memoryBytes: UInt64 = 0, diskBytes: UInt64? = nil, threads: Int? = nil) {
+                cpuNanos: UInt64? = nil, memoryBytes: UInt64 = 0, diskBytes: UInt64? = nil, threads: Int? = nil,
+                networkInBytes: UInt64? = nil, networkOutBytes: UInt64? = nil, gpuNanos: UInt64? = nil,
+                energyNanojoules: UInt64? = nil) {
         self.pid = pid
         self.name = name
         self.parentPID = parentPID
@@ -37,6 +46,10 @@ public struct ProcessReading: Sendable, Equatable {
         self.memoryBytes = memoryBytes
         self.diskBytes = diskBytes
         self.threads = threads
+        self.networkInBytes = networkInBytes
+        self.networkOutBytes = networkOutBytes
+        self.gpuNanos = gpuNanos
+        self.energyNanojoules = energyNanojoules
     }
 }
 
@@ -46,6 +59,10 @@ public struct ProcessRates: Sendable {
         let startTime: UInt64
         let cpuNanos: UInt64?
         let diskBytes: UInt64?
+        let networkInBytes: UInt64?
+        let networkOutBytes: UInt64?
+        let gpuNanos: UInt64?
+        let energyNanojoules: UInt64?
     }
 
     private var previous: [Int32: Counters] = [:]
@@ -63,24 +80,35 @@ public struct ProcessRates: Sendable {
         current.reserveCapacity(readings.count)
 
         let usages = readings.map { reading in
-            current[reading.pid] = Counters(startTime: reading.startTime, cpuNanos: reading.cpuNanos, diskBytes: reading.diskBytes)
+            current[reading.pid] = Counters(
+                startTime: reading.startTime, cpuNanos: reading.cpuNanos, diskBytes: reading.diskBytes,
+                networkInBytes: reading.networkInBytes, networkOutBytes: reading.networkOutBytes, gpuNanos: reading.gpuNanos,
+                energyNanojoules: reading.energyNanojoules
+            )
             let before = previous[reading.pid].flatMap { $0.startTime == reading.startTime ? $0 : nil }
-            var cpuPercent = 0.0
-            var diskRate: Double? = reading.diskBytes == nil ? nil : 0
-            if let elapsed, let before {
-                if let cpu = reading.cpuNanos, let old = before.cpuNanos, cpu >= old {
-                    cpuPercent = min(Double(cpu - old) / 1_000_000_000 / elapsed / cores * 100, 100)
-                }
-                if let disk = reading.diskBytes, let old = before.diskBytes, disk >= old {
-                    diskRate = Double(disk - old) / elapsed
-                }
+
+            /// How much a counter grows in a second: nil where there is no
+            /// counter, nothing where there is none to compare with yet or it
+            /// fell, as one does when what it counted has closed.
+            func rate(_ counter: UInt64?, _ old: KeyPath<Counters, UInt64?>) -> Double? {
+                guard let counter else { return nil }
+                guard let elapsed, let before, let old = before[keyPath: old], counter >= old else { return 0 }
+                return Double(counter - old) / elapsed
             }
+
             return ProcessUsage(
-                pid: reading.pid, name: reading.name, cpuPercent: cpuPercent, memoryMB: Double(reading.memoryBytes) / 1_048_576,
+                pid: reading.pid, name: reading.name,
+                cpuPercent: min((rate(reading.cpuNanos, \.cpuNanos) ?? 0) / 1_000_000_000 / cores * 100, 100),
+                memoryMB: Double(reading.memoryBytes) / 1_048_576,
                 parentPID: reading.parentPID, responsiblePID: reading.responsiblePID, userID: reading.userID, userName: reading.userName,
                 startTime: reading.startTime, isSuspended: reading.isSuspended, path: reading.path, belongsToUser: reading.belongsToUser,
                 isMeasured: reading.cpuNanos != nil, cpuTime: Double(reading.cpuNanos ?? 0) / 1_000_000_000,
-                diskBytesPerSecond: diskRate, threads: reading.threads
+                diskBytesPerSecond: rate(reading.diskBytes, \.diskBytes), threads: reading.threads,
+                networkInBytesPerSecond: rate(reading.networkInBytes, \.networkInBytes),
+                networkOutBytesPerSecond: rate(reading.networkOutBytes, \.networkOutBytes),
+                // There is one graphics processor, whatever the number of cores.
+                gpuPercent: rate(reading.gpuNanos, \.gpuNanos).map { min($0 / 1_000_000_000 * 100, 100) },
+                powerWatts: rate(reading.energyNanojoules, \.energyNanojoules).map { $0 / 1_000_000_000 }
             )
         }
         previous = current

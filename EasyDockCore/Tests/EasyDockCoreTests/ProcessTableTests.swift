@@ -61,6 +61,45 @@ import Testing
         #expect(rates.usages(from: [reading(10, cpuSeconds: 901.6)], at: start + 4, coreCount: 8)[0].cpuPercent == 10)
     }
 
+    /// Counted in full only once the page is open: the jump from no counter
+    /// to a total is not a rate, and the next round is.
+    @Test func networkGraphicsAndPowerAreRatesToo() {
+        var rates = ProcessRates()
+        var reading = reading(10, cpuSeconds: 1)
+        _ = rates.usages(from: [reading], at: start, coreCount: 8)
+        reading.networkInBytes = 5_000
+        reading.networkOutBytes = 1_000
+        reading.gpuNanos = 40_000_000_000
+        reading.energyNanojoules = 9_000_000_000
+        let first = rates.usages(from: [reading], at: start + 2, coreCount: 8)[0]
+        #expect(first.networkBytesPerSecond == 0)
+        #expect(first.gpuPercent == 0)
+        #expect(first.powerWatts == 0)
+        reading.networkInBytes = 9_000
+        reading.networkOutBytes = 2_000
+        reading.gpuNanos = 40_500_000_000
+        reading.energyNanojoules = 17_000_000_000
+        let second = rates.usages(from: [reading], at: start + 4, coreCount: 8)[0]
+        #expect(second.networkInBytesPerSecond == 2_000)
+        #expect(second.networkOutBytesPerSecond == 500)
+        #expect(second.networkBytesPerSecond == 2_500)
+        // Half a second of the one graphics processor in two.
+        #expect(second.gpuPercent == 25)
+        #expect(second.powerWatts == 4)
+        // Its window closed, and the count of its graphics time with it.
+        reading.gpuNanos = 0
+        #expect(rates.usages(from: [reading], at: start + 6, coreCount: 8)[0].gpuPercent == 0)
+    }
+
+    @Test func whatNobodyCountsStaysUnknown() {
+        var rates = ProcessRates()
+        _ = rates.usages(from: [reading(10, cpuSeconds: 1)], at: start, coreCount: 8)
+        let usage = rates.usages(from: [reading(10, cpuSeconds: 2)], at: start + 2, coreCount: 8)[0]
+        #expect(usage.networkBytesPerSecond == nil)
+        #expect(usage.gpuPercent == nil)
+        #expect(usage.powerWatts == nil)
+    }
+
     @Test func readsWhatPSPrints() {
         let figures = PSOutput.parse("    0  36000 203:34.10\n  407 166048 263:21.17\n73241   3264   0:00.02\nnot a line\n")
         #expect(figures.count == 3)
@@ -125,6 +164,41 @@ import Testing
         #expect(group(401)?.isMeasured == false)
     }
 
+    @Test func aGroupAddsUpWhatItsProcessesUse() {
+        var members = [usage(100, "Browser", responsible: 100), usage(101, "Helper", parent: 100), usage(102, "GPU", parent: 100)]
+        members[0].networkInBytesPerSecond = 3_000
+        members[0].networkOutBytesPerSecond = 500
+        members[1].networkInBytesPerSecond = 1_000
+        members[1].gpuPercent = 70
+        members[2].gpuPercent = 45
+        members[0].powerWatts = 1.5
+        members[2].powerWatts = 2
+        members[0].isNotResponding = true
+        let group = ProcessGroup.groups(of: members, apps: [100])[0]
+        #expect(group.networkInBytesPerSecond == 4_000)
+        #expect(group.networkBytesPerSecond == 4_500)
+        // Never more than the whole graphics processor.
+        #expect(group.gpuPercent == 100)
+        #expect(group.powerWatts == 3.5)
+        #expect(group.isNotResponding)
+        // None of them has the figure: unknown, not nothing.
+        #expect(self.group(400)?.networkBytesPerSecond == nil)
+        #expect(self.group(400)?.gpuPercent == nil)
+        #expect(self.group(400)?.isNotResponding == false)
+    }
+
+    @Test func sortsByNetworkGraphicsAndPower() {
+        var list = [usage(10, "a"), usage(11, "b"), usage(12, "c")]
+        list[0].networkInBytesPerSecond = 10
+        list[1].networkOutBytesPerSecond = 90
+        list[1].gpuPercent = 2
+        list[2].gpuPercent = 8
+        list[0].powerWatts = 0.4
+        #expect(ProcessTable.flat(list, sort: ProcessSort(.network)).map(\.id) == ["p11", "p10", "p12"])
+        #expect(ProcessTable.flat(list, sort: ProcessSort(.gpu)).map(\.id) == ["p12", "p11", "p10"])
+        #expect(ProcessTable.flat(list, sort: ProcessSort(.power, ascending: true)).map(\.id) == ["p10", "p11", "p12"])
+    }
+
     @Test func launchdGathersNothing() {
         #expect(group(1)?.members.count == 1)
         #expect(groups.reduce(0) { $0 + $1.members.count } == sample.count)
@@ -180,5 +254,124 @@ import Testing
         // Not measured at all: after the idle ones, whichever way.
         #expect(ProcessTable.flat(sample, sort: ProcessSort(.cpu, ascending: true)).last?.id == "p401")
         #expect(ProcessTable.flat(sample, sort: ProcessSort(.cpu)).last?.id == "p401")
+    }
+}
+
+@Suite struct NettopStreamTests {
+    private let title = ",bytes_in,bytes_out,\r\n"
+
+    @Test func theFirstBlockIsNotCounted() {
+        var stream = NettopStream()
+        stream.append(title + "apsd.378,841350,509859,\r\n")
+        #expect(!stream.isCounting)
+        #expect(stream.totals.isEmpty)
+    }
+
+    @Test func laterBlocksAddUp() {
+        var stream = NettopStream()
+        stream.append(title + "apsd.378,841350,509859,\r\n" + title + "apsd.378,100,20,\r\ncurl.901,4000,60,\r\n")
+        #expect(stream.isCounting)
+        stream.append(title + "apsd.378,0,0,\r\ncurl.901,6000,40,\r\n")
+        #expect(stream.totals[378] == NettopStream.Traffic(received: 100, sent: 20))
+        #expect(stream.totals[901] == NettopStream.Traffic(received: 10_000, sent: 100))
+    }
+
+    /// The text arrives in pieces that end anywhere.
+    @Test func aLineCutInTwoIsReadOnce() {
+        var stream = NettopStream()
+        stream.append(title + title + "curl.9")
+        #expect(stream.totals.isEmpty)
+        stream.append("01,4000,")
+        stream.append("60,\r\ncurl.901,1,")
+        #expect(stream.totals[901] == NettopStream.Traffic(received: 4_000, sent: 60))
+    }
+
+    @Test func namesMayHoldDotsAndCommas() {
+        #expect(NettopStream.row("com.apple.WebKit.Networking.4321,10,20,")?.0 == 4321)
+        #expect(NettopStream.row("Some App, Inc.77,10,20,")?.1 == NettopStream.Traffic(received: 10, sent: 20))
+        #expect(NettopStream.row("no figures here") == nil)
+        #expect(NettopStream.row("name.x,1,2,") == nil)
+    }
+
+    /// What a terminal puts before the first title.
+    @Test func noiseBeforeTheTitleIsLeftOut() {
+        var stream = NettopStream()
+        stream.append("^D\u{8}\u{8}" + title + "a.1,5,5,\r\n^D\u{8}\u{8}" + title + "a.1,7,8,\r\n")
+        #expect(stream.totals == [1: NettopStream.Traffic(received: 7, sent: 8)])
+    }
+
+    @Test func endedProcessesAreForgotten() {
+        var stream = NettopStream()
+        stream.append(title + title + "a.1,7,8,\r\nb.2,1,1,\r\n")
+        stream.keep([2, 3])
+        #expect(stream.totals.keys.sorted() == [2])
+    }
+}
+
+@Suite struct ProcessHistoryTests {
+    private func usage(_ pid: Int32, cpu: Double, memory: Double, startTime: UInt64 = 1, measured: Bool = true) -> ProcessUsage {
+        ProcessUsage(pid: pid, name: "p\(pid)", cpuPercent: cpu, memoryMB: memory, startTime: startTime, isMeasured: measured)
+    }
+
+    @Test func keepsTheLastReadingsOfEachProcess() {
+        var history = ProcessHistory(limit: 3)
+        for round in 1...5 { history.record([usage(10, cpu: Double(round), memory: 100)]) }
+        let series = history.series(of: [usage(10, cpu: 0, memory: 0)])
+        #expect(series.cpuPercent == [3, 4, 5])
+        #expect(series.memoryMB == [100, 100, 100])
+    }
+
+    /// A helper that started later counts from where it started.
+    @Test func aGroupIsTheSumOfItsProcesses() {
+        var history = ProcessHistory()
+        history.record([usage(10, cpu: 1, memory: 50)])
+        history.record([usage(10, cpu: 2, memory: 50), usage(11, cpu: 10, memory: 20)])
+        history.record([usage(10, cpu: 3, memory: 50), usage(11, cpu: 20, memory: 30)])
+        let series = history.series(of: [usage(10, cpu: 0, memory: 0), usage(11, cpu: 0, memory: 0)])
+        #expect(series.cpuPercent == [1, 12, 23])
+        #expect(series.memoryMB == [50, 70, 80])
+    }
+
+    @Test func aReusedPIDAndAnEndedProcessStartAgain() {
+        var history = ProcessHistory()
+        history.record([usage(10, cpu: 1, memory: 50), usage(11, cpu: 1, memory: 1)])
+        history.record([usage(10, cpu: 9, memory: 5, startTime: 2)])
+        #expect(history.series(of: [usage(10, cpu: 0, memory: 0, startTime: 2)]).cpuPercent == [9])
+        #expect(history.series(of: [usage(10, cpu: 0, memory: 0)]).cpuPercent.isEmpty)
+        #expect(history.series(of: [usage(11, cpu: 0, memory: 0)]).cpuPercent.isEmpty)
+    }
+
+    /// No line with a hole in it: what could not be read starts over.
+    @Test func whatCouldNotBeReadIsNotDrawnAsNothing() {
+        var history = ProcessHistory()
+        history.record([usage(10, cpu: 4, memory: 50)])
+        history.record([usage(10, cpu: 0, memory: 0, measured: false)])
+        history.record([usage(10, cpu: 6, memory: 50)])
+        #expect(history.series(of: [usage(10, cpu: 0, memory: 0)]).cpuPercent == [6])
+    }
+}
+
+@Suite struct ProcessArgumentsTests {
+    private func bytes(count: Int32, _ strings: [String], padding: Int = 3) -> [UInt8] {
+        var bytes = withUnsafeBytes(of: count) { Array($0) }
+        bytes += Array("/usr/bin/tool".utf8) + Array(repeating: 0, count: padding)
+        for string in strings { bytes += Array(string.utf8) + [0] }
+        return bytes
+    }
+
+    /// The environment after the arguments is never read.
+    @Test func readsTheArgumentsAndStopsThere() {
+        let all = bytes(count: 3, ["tool", "--name", "two words", "SECRET=1", "HOME=/Users/alex"])
+        #expect(ProcessArguments.parse(all) == ["tool", "--name", "two words"])
+    }
+
+    @Test func anEmptyArgumentIsOne() {
+        #expect(ProcessArguments.parse(bytes(count: 3, ["tool", "", "x"])) == ["tool", "", "x"])
+    }
+
+    @Test func whatIsCutShortIsNotGuessed() {
+        #expect(ProcessArguments.parse(bytes(count: 4, ["tool", "a"])) == nil)
+        #expect(ProcessArguments.parse([1, 0]) == nil)
+        #expect(ProcessArguments.parse(bytes(count: 0, [])) == nil)
     }
 }

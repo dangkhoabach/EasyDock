@@ -13,20 +13,20 @@ private actor StubStats: SystemStatsProvider {
 }
 
 private struct StubProcesses: ProcessListProvider {
-    func processUsages(includingSystem: Bool) async -> [ProcessUsage] { [] }
+    func processUsages(inFull: Bool) async -> [ProcessUsage] { [] }
 }
 
 /// A made-up program with a helper and a daemon, under pids macOS never
 /// hands out; keeps what it was asked for.
 private actor RecordingProcesses: ProcessListProvider {
-    private(set) var askedForSystem: [Bool] = []
+    private(set) var askedInFull: [Bool] = []
 
-    func processUsages(includingSystem: Bool) async -> [ProcessUsage] {
-        askedForSystem.append(includingSystem)
+    func processUsages(inFull: Bool) async -> [ProcessUsage] {
+        askedInFull.append(inFull)
         return [
             ProcessUsage(pid: 1_000_010, name: "program", cpuPercent: 2, memoryMB: 100, responsiblePID: 1_000_010),
             ProcessUsage(pid: 1_000_011, name: "helper", cpuPercent: 3, memoryMB: 50, parentPID: 1_000_010),
-            ProcessUsage(pid: 1_000_012, name: "daemon", cpuPercent: 0, memoryMB: 0, belongsToUser: false, isMeasured: includingSystem),
+            ProcessUsage(pid: 1_000_012, name: "daemon", cpuPercent: 0, memoryMB: 0, belongsToUser: false, isMeasured: inFull),
         ]
     }
 }
@@ -61,18 +61,19 @@ private actor RecordingProcesses: ProcessListProvider {
         #expect(model.current.cpuPercent == 42)
     }
 
-    /// The figures of the system's processes cost a run of `ps`: read for
-    /// the page that lists them, and no longer once it is closed.
+    /// The figures of the system's processes cost a run of `ps`, and the
+    /// network use of every process a helper: read for the page that lists
+    /// them, and no longer once it is closed.
     @Test func theSystemsProcessesAreReadOnlyWhenAskedFor() async {
         let processes = RecordingProcesses()
         let model = SystemViewModel(statsProvider: StubStats(), processProvider: processes)
         await model.refresh()
-        model.includeSystemProcesses(true)
+        model.readProcessesInFull(true)
         await model.refresh()
         #expect(model.processes.last?.isMeasured == true)
-        model.includeSystemProcesses(false)
+        model.readProcessesInFull(false)
         await model.refresh()
-        #expect(await processes.askedForSystem == [false, true, false])
+        #expect(await processes.askedInFull == [false, true, false])
         #expect(model.processes.last?.isMeasured == false)
     }
 

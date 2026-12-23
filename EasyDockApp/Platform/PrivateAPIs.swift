@@ -22,6 +22,7 @@ enum PrivateAPIs {
     private typealias SetFrontProcess = @convention(c) (UnsafeMutablePointer<ProcessSerialNumber>, CGWindowID, UInt32) -> Int32
     private typealias PostEventRecord = @convention(c) (UnsafeMutablePointer<ProcessSerialNumber>, UnsafeMutablePointer<UInt8>) -> Int32
     private typealias ResponsiblePID = @convention(c) (pid_t) -> pid_t
+    private typealias IsAppUnresponsive = @convention(c) (Int32, UnsafePointer<ProcessSerialNumber>) -> Bool
     private typealias CopyPowerSourcesByType = @convention(c) (Int32) -> Unmanaged<CFTypeRef>?
     private typealias TCCPreflight = @convention(c) (CFString, CFDictionary?) -> Int
     private typealias TCCRequest = @convention(c) (CFString, CFDictionary?, @escaping @convention(block) (Bool) -> Void) -> Void
@@ -45,6 +46,8 @@ enum PrivateAPIs {
     private static let setFrontProcess = symbol("_SLPSSetFrontProcessWithOptions", as: SetFrontProcess.self)
     private static let postEventRecord = symbol("SLPSPostEventRecordTo", as: PostEventRecord.self)
     private static let responsiblePID = symbol("responsibility_get_pid_responsible_for_pid", as: ResponsiblePID.self)
+    private static let isAppUnresponsive = symbol("SLSEventIsAppUnresponsive", as: IsAppUnresponsive.self)
+        ?? symbol("CGSEventIsAppUnresponsive", as: IsAppUnresponsive.self)
     private static let copyPowerSourcesByType = symbol("IOPSCopyPowerSourcesByType", as: CopyPowerSourcesByType.self)
 
     nonisolated(unsafe) private static let tcc = dlopen("/System/Library/PrivateFrameworks/TCC.framework/Versions/A/TCC", RTLD_LAZY)
@@ -99,6 +102,18 @@ enum PrivateAPIs {
     /// helpers), which is how Activity Monitor groups them; nil without the call.
     static func responsibleProcess(of pid: pid_t) -> pid_t? {
         responsiblePID.map { $0(pid) }
+    }
+
+    /// Whether the window server has given up waiting for an app to take
+    /// its events, which is what Force Quit calls "not responding". It says
+    /// so only once an event has waited: 15 seconds in a test, and never for
+    /// an app nobody clicks or types into. nil without the calls, or for a
+    /// process that is no app.
+    static func isNotResponding(pid: pid_t) -> Bool? {
+        guard let mainConnection, let getProcessForPID, let isAppUnresponsive else { return nil }
+        var psn = ProcessSerialNumber()
+        guard getProcessForPID(pid, &psn) == noErr else { return nil }
+        return isAppUnresponsive(mainConnection(), &psn)
     }
 
     // MARK: - ⌘Tab
