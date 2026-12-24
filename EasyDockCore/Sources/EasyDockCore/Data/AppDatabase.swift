@@ -96,6 +96,19 @@ public struct AppDatabase: Sendable {
                 )
                 """)
         }
+        migrator.registerMigration("v7_launcher") { db in
+            try db.execute(sql: """
+                CREATE TABLE launcher_items (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    kind TEXT NOT NULL,
+                    parent_id INTEGER,
+                    position INTEGER NOT NULL,
+                    name TEXT,
+                    path TEXT,
+                    bundle_id TEXT
+                )
+                """)
+        }
         return migrator
     }
 }

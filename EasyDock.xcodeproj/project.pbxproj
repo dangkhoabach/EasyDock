@@ -10,6 +10,7 @@
 		4478CCF20C290E079C6F6D16 /* EasyDockCore in Frameworks */ = {isa = PBXBuildFile; productRef = 9577EF9A1D6643F9A1863651 /* EasyDockCore */; };
 		870200C027FA0C3DD6638332 /* 7zz in Embed Helpers */ = {isa = PBXBuildFile; fileRef = E5AC546618D29DC568ADEF4F /* 7zz */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		AB39B7FA6096D188231929A0 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = F6DF5419F08ADCFC3CCFE670 /* Sparkle */; };
+		E1C5235E74434BE064BEB0A1 /* All Apps.app in Embed Helpers */ = {isa = PBXBuildFile; fileRef = 41C9781C55C4A28ACE14254D /* All Apps.app */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -19,6 +20,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = F858EA67FA520405832BE20B;
 			remoteInfo = EasyDockApp;
+		};
+		186D1829C8E10AC7537C095D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3913688473FAC30E027B181A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 61A1E1D90A9F8C72795D75D2;
+			remoteInfo = EasyDockAllApps;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -30,6 +38,7 @@
 			dstSubfolderSpec = 1;
 			files = (
 				870200C027FA0C3DD6638332 /* 7zz in Embed Helpers */,
+				E1C5235E74434BE064BEB0A1 /* All Apps.app in Embed Helpers */,
 			);
 			name = "Embed Helpers";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -41,6 +50,7 @@
 		9D01F03DE1C71864B52BFC69 /* EasyDock.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EasyDock.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AB4B686FFFC969CBA89DF795 /* Local.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Local.xcconfig; sourceTree = "<group>"; };
 		E5AC546618D29DC568ADEF4F /* 7zz */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = 7zz; sourceTree = BUILT_PRODUCTS_DIR; };
+		41C9781C55C4A28ACE14254D /* All Apps.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "All Apps.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -50,6 +60,13 @@
 				Info.plist,
 			);
 			target = F858EA67FA520405832BE20B /* EasyDockApp */;
+		};
+		1DCE5627FB39BF83992F480B /* Exceptions for "EasyDockAllApps" folder in "EasyDockAllApps" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 61A1E1D90A9F8C72795D75D2 /* EasyDockAllApps */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -65,6 +82,14 @@
 		D4974EDEB286A69E855A3A35 /* EasyDockAppTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = EasyDockAppTests;
+			sourceTree = "<group>";
+		};
+		E056CB966A8CC1D20C233CD7 /* EasyDockAllApps */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				1DCE5627FB39BF83992F480B /* Exceptions for "EasyDockAllApps" folder in "EasyDockAllApps" target */,
+			);
+			path = EasyDockAllApps;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -86,6 +111,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4A1CBA51C966D35AEC415571 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -94,6 +126,7 @@
 			children = (
 				AB4B686FFFC969CBA89DF795 /* Local.xcconfig */,
 				15CB34112A8854E5F6EFB143 /* EasyDockApp */,
+				E056CB966A8CC1D20C233CD7 /* EasyDockAllApps */,
 				D4974EDEB286A69E855A3A35 /* EasyDockAppTests */,
 				D8EF1CFD37E844435CD9133D /* Products */,
 			);
@@ -104,6 +137,7 @@
 			children = (
 				9D01F03DE1C71864B52BFC69 /* EasyDock.app */,
 				017F2F9443E3A0D02ED6A12F /* EasyDockAppTests.xctest */,
+				41C9781C55C4A28ACE14254D /* All Apps.app */,
 				E5AC546618D29DC568ADEF4F /* 7zz */,
 			);
 			name = Products;
@@ -135,6 +169,28 @@
 			productReference = 017F2F9443E3A0D02ED6A12F /* EasyDockAppTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		61A1E1D90A9F8C72795D75D2 /* EasyDockAllApps */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AAD2474229373501E08DDA3D /* Build configuration list for PBXNativeTarget "EasyDockAllApps" */;
+			buildPhases = (
+				E70AD8A628B794E329D29186 /* Sources */,
+				4A1CBA51C966D35AEC415571 /* Frameworks */,
+				7439B48D5B002C75EB539DF5 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				E056CB966A8CC1D20C233CD7 /* EasyDockAllApps */,
+			);
+			name = EasyDockAllApps;
+			packageProductDependencies = (
+			);
+			productName = EasyDockAllApps;
+			productReference = 41C9781C55C4A28ACE14254D /* All Apps.app */;
+			productType = "com.apple.product-type.application";
+		};
 		F858EA67FA520405832BE20B /* EasyDockApp */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 83B504A6C9418198DC7AC746 /* Build configuration list for PBXNativeTarget "EasyDockApp" */;
@@ -148,6 +204,7 @@
 			buildRules = (
 			);
 			dependencies = (
+					E1A530045DB8C3D02635BF5E /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				15CB34112A8854E5F6EFB143 /* EasyDockApp */,
@@ -192,6 +249,7 @@
 			targets = (
 				F858EA67FA520405832BE20B /* EasyDockApp */,
 				0DB8DB9FE2008FB021A2CD22 /* EasyDockAppTests */,
+					61A1E1D90A9F8C72795D75D2 /* EasyDockAllApps */,
 			);
 		};
 /* End PBXProject section */
@@ -205,6 +263,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		B48148BE792841995B76A9C2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7439B48D5B002C75EB539DF5 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -252,6 +317,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E70AD8A628B794E329D29186 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -259,6 +331,11 @@
 			isa = PBXTargetDependency;
 			target = F858EA67FA520405832BE20B /* EasyDockApp */;
 			targetProxy = F6D834BA0C9A5C07F0D413C6 /* PBXContainerItemProxy */;
+		};
+		E1A530045DB8C3D02635BF5E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 61A1E1D90A9F8C72795D75D2 /* EasyDockAllApps */;
+			targetProxy = 186D1829C8E10AC7537C095D /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -375,6 +452,32 @@
 			};
 			name = Debug;
 		};
+		7B4C51E44003B5E72E29AD7B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = EasyDockAllApps/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dangkhoabach.easydock.allapps;
+				PRODUCT_NAME = "All Apps";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		20421AED3BBED8F950DDEA01 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = EasyDockAllApps/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dangkhoabach.easydock.allapps;
+				PRODUCT_NAME = "All Apps";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -401,6 +504,15 @@
 			buildConfigurations = (
 				5F66AD7C05925CB0EBC86FB8 /* Debug */,
 				280FCCE2FB6924994D0ABF72 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AAD2474229373501E08DDA3D /* Build configuration list for PBXNativeTarget "EasyDockAllApps" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7B4C51E44003B5E72E29AD7B /* Debug */,
+				20421AED3BBED8F950DDEA01 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

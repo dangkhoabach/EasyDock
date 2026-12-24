@@ -117,6 +117,12 @@ struct LocalizedAlertText: AlertTextLocalizing {
         case .batteryLow(let percent):
             return (String(localized: "Battery low", bundle: bundle),
                     String(localized: "\(percent)% left — plug in the charger", bundle: bundle))
+        case .driveHealth(let name, let condition):
+            return condition == .backUpNow
+                ? (String(localized: "Back up \(name) now", bundle: bundle),
+                   String(localized: "The drive reports a problem that can cost data.", bundle: bundle))
+                : (String(localized: "\(name) is worth a look", bundle: bundle),
+                   String(localized: "The drive reports wear or errors. Its details are on the System page.", bundle: bundle))
         }
     }
 }

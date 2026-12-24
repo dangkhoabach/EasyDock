@@ -33,6 +33,15 @@ struct OverviewTab: View {
                    value: "\(format.gigabytes(stats.ramUsedMB, unit: false)) / \(format.gigabytes(stats.ramTotalMB))",
                    percent: ramPercent, history: model.ramHistory, issue: stats.issue(.memory))
             sensorRow
+            ForEach(stats.drives.filter { ($0.condition ?? .good) != .good }) { drive in
+                HStack(spacing: 6) {
+                    Image(systemName: drive.isInternal ? "internaldrive" : "externaldrive").foregroundStyle(Theme.muted)
+                    (drive.name.isEmpty ? Text("Drive") : Text(verbatim: drive.name)).lineLimit(1).truncationMode(.middle)
+                    Spacer(minLength: 6)
+                    if let condition = drive.condition { StatusBadge(condition.label, tone: condition.tone) }
+                }
+                .font(.caption)
+            }
             if !stats.peripheralBatteries.isEmpty { devices }
             Divider()
             AppList(title: "Busiest apps", apps: Array(model.topApps.prefix(3)), sort: .cpu)

@@ -31,6 +31,9 @@ public struct SystemStats: Sendable, Equatable {
     /// Every mounted browsable volume, internal first. `diskUsedGB`/
     /// `diskTotalGB` above stay as the boot volume's figures.
     public var volumes: [VolumeUsage]
+    /// The physical drives and their health. Only the full snapshot reads
+    /// them, and not with every reading.
+    public var drives: [DriveHealth]
     public var gpuName: String?
     public var gpuPercent: Double?
     public var networkConnected: Bool
@@ -75,7 +78,7 @@ public struct SystemStats: Sendable, Equatable {
         swapUsedMB: UInt64 = 0, swapTotalMB: UInt64 = 0,
         ramAppMB: UInt64 = 0, ramWiredMB: UInt64 = 0, ramCompressedMB: UInt64 = 0, ramCachedMB: UInt64 = 0,
         memoryPressureLevel: Int32 = 1,
-        diskUsedGB: Double = 0, diskTotalGB: Double = 0, volumes: [VolumeUsage] = [],
+        diskUsedGB: Double = 0, diskTotalGB: Double = 0, volumes: [VolumeUsage] = [], drives: [DriveHealth] = [],
         gpuName: String? = nil, gpuPercent: Double? = nil,
         networkConnected: Bool = false, networkType: String? = nil, networkName: String? = nil, networkLocalIP: String? = nil,
         networkDownloadKbps: Double = 0, networkUploadKbps: Double = 0,
@@ -99,6 +102,7 @@ public struct SystemStats: Sendable, Equatable {
         self.diskUsedGB = diskUsedGB
         self.diskTotalGB = diskTotalGB
         self.volumes = volumes
+        self.drives = drives
         self.gpuName = gpuName
         self.gpuPercent = gpuPercent
         self.networkConnected = networkConnected

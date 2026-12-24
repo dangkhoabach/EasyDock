@@ -133,7 +133,27 @@ grep -q 'flags=.*runtime' <<< "$HELPER_SIGNATURE" && grep -q "^TeamIdentifier=$E
 [ "$(lipo -archs "$HELPER")" = "$ARCHS_BUILT" ] || { echo "Error: $HELPER is built for $(lipo -archs "$HELPER"), the app for $ARCHS_BUILT." >&2; exit 1; }
 HELPER_ENTITLEMENTS=$(codesign -d --entitlements :- "$HELPER" 2>/dev/null | grep -oE '<key>[^<]+</key>' || true)
 [ -z "$HELPER_ENTITLEMENTS" ] || { echo "Error: $HELPER has entitlements: $HELPER_ENTITLEMENTS" >&2; exit 1; }
-echo "    team OK, entitlements OK, hardened runtime OK, architectures: $ARCHS_BUILT, 7-Zip helper OK"
+# The small app that is All Apps' icon for the Dock: the same team, Hardened
+# Runtime and architectures as the app, and no entitlements.
+DOCK_ICON="$APP_PATH/Contents/Helpers/All Apps.app"
+[ -x "$DOCK_ICON/Contents/MacOS/All Apps" ] || { echo "Error: $DOCK_ICON is missing." >&2; exit 1; }
+DOCK_ICON_SIGNATURE=$(codesign -dvv "$DOCK_ICON" 2>&1)
+grep -q 'flags=.*runtime' <<< "$DOCK_ICON_SIGNATURE" && grep -q "^TeamIdentifier=$EXPECTED_TEAM\$" <<< "$DOCK_ICON_SIGNATURE" || {
+  echo "Error: $DOCK_ICON is not signed with Hardened Runtime by team $EXPECTED_TEAM." >&2
+  exit 1
+}
+APP_BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Contents/Info.plist")
+grep -q "^Identifier=$APP_BUNDLE_ID.allapps\$" <<< "$DOCK_ICON_SIGNATURE" || {
+  echo "Error: $DOCK_ICON must have the bundle identifier $APP_BUNDLE_ID.allapps: the app listens for it." >&2
+  exit 1
+}
+[ "$(lipo -archs "$DOCK_ICON/Contents/MacOS/All Apps")" = "$ARCHS_BUILT" ] || {
+  echo "Error: $DOCK_ICON is built for $(lipo -archs "$DOCK_ICON/Contents/MacOS/All Apps"), the app for $ARCHS_BUILT." >&2
+  exit 1
+}
+DOCK_ICON_ENTITLEMENTS=$(codesign -d --entitlements :- "$DOCK_ICON" 2>/dev/null | grep -oE '<key>[^<]+</key>' || true)
+[ -z "$DOCK_ICON_ENTITLEMENTS" ] || { echo "Error: $DOCK_ICON has entitlements: $DOCK_ICON_ENTITLEMENTS" >&2; exit 1; }
+echo "    team OK, entitlements OK, hardened runtime OK, architectures: $ARCHS_BUILT, 7-Zip helper OK, All Apps icon OK"
 
 # One installer per chip instead of the universal build: each holds only its own code, about
 # half the download, and goes up as its own platform at admin.dangkhoabach.vn, "macOS (Apple

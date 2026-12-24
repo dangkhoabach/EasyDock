@@ -36,7 +36,13 @@ enum WindowPresenter {
         for window in mainWindows(in: NSApp.windows) {
             window.orderOut(nil)
         }
-        NSApp.setActivationPolicy(.accessory)
+        NSApp.setActivationPolicy(policy(archiveWindows: ArchiveBrowserController.shared.hasWindow, mainWindowVisible: false))
+    }
+
+    /// EasyDock is a menu bar app until a window of its own is open: the
+    /// main window, or an archive being looked into.
+    static func policy(archiveWindows: Bool, mainWindowVisible: Bool) -> NSApplication.ActivationPolicy {
+        archiveWindows || mainWindowVisible ? .regular : .accessory
     }
 
     static func showSettings() {

@@ -12,6 +12,8 @@ final class HideInsteadOfCloseDelegate: NSObject, NSWindowDelegate {
         // hid as soon as it shows any window, so opening the menu bar panel
         // brought the main window back with it.
         sender.orderOut(nil)
+        // An archive's window stays, and with it the app.
+        guard !ArchiveBrowserController.shared.hasWindow else { return false }
         NSApp.hide(nil)
         NSApp.setActivationPolicy(.accessory)
         return false

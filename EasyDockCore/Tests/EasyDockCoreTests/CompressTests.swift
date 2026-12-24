@@ -189,6 +189,20 @@ import Testing
         """
         #expect(SevenZip.unreadableFiles(in: stderr) == ["ro/secret.txt", "Dự án/khoá"])
         #expect(SevenZip.unreadableFiles(in: "Everything is Ok") == [])
+        // A folder it couldn't look into is told while it gathers the files.
+        let scan = """
+
+        WARNING: errno=13 : Permission denied
+        locked
+
+
+        Scan WARNINGS for files and folders:
+
+        locked : errno=13 : Permission denied
+        ----------------
+        Scan WARNINGS: 1
+        """
+        #expect(SevenZip.unreadableFiles(in: scan) == ["locked"])
         #expect(SevenZip.compressFailure(status: 1, stderr: stderr) == nil)
     }
 

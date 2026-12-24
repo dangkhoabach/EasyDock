@@ -21,19 +21,26 @@ final class SevenZipProcess: @unchecked Sendable {
         var errors = Data()
         var answered = 0
         var stopped = false
+        /// What a listing printed above its list of items, where its
+        /// password prompt comes.
+        var listingHead = Data()
+        var listingBegan = false
     }
 
     /// `readable`: the archive's parts, the only files it may open.
     /// `readableTrees`: items it compresses, with everything inside them.
     /// `writable`: the one folder it may write to. `standardInput` and
     /// `standardOutput` connect two runs with a pipe; by default the output
-    /// is read for progress.
+    /// is read for progress. `readsClock`: for listing, which prints dates
+    /// in local time. `directory`: the folder it runs in.
     init(arguments: [String], readable: [String], readableTrees: [String] = [], writable: String?,
-         standardInput: Pipe? = nil, standardOutput: Pipe? = nil) {
+         standardInput: Pipe? = nil, standardOutput: Pipe? = nil, readsClock: Bool = false, directory: String? = nil) {
+        if let directory { process.currentDirectoryURL = URL(fileURLWithPath: directory, isDirectory: true) }
         let helper = Self.helper.path
         if FileManager.default.isExecutableFile(atPath: Self.sandboxExec) {
             process.executableURL = URL(fileURLWithPath: Self.sandboxExec)
-            let profile = SevenZip.sandboxProfile(helper: helper, readable: readable, readableTrees: readableTrees, writable: writable)
+            let profile = SevenZip.sandboxProfile(helper: helper, readable: readable, readableTrees: readableTrees, writable: writable,
+                                                  readsClock: readsClock)
             process.arguments = ["-p", profile, helper] + arguments
         } else {
             // A later macOS without it: extracting still works, unconfined.
@@ -51,10 +58,12 @@ final class SevenZipProcess: @unchecked Sendable {
     /// stderr. `progress` gets each update, read from stderr when the output
     /// is the data itself; `parse` reads one from what 7-Zip printed, its
     /// percentage by default. `password` is asked when 7-Zip stops for one;
-    /// nil stops it.
+    /// nil stops it. `listing` takes what a listing prints, block by block;
+    /// its password prompt comes in that output, not on stderr.
     func run(progress: (@Sendable (Int, String?) -> Void)? = nil,
              parse: @escaping @Sendable (String) -> (Int, String?)? = { SevenZip.progress(in: $0).map { ($0.percent, $0.item) } },
-             password: (@Sendable () async -> String?)? = nil) async throws -> (status: Int32, errors: String) {
+             password: (@Sendable () async -> String?)? = nil,
+             listing: (@Sendable (Data) -> Void)? = nil) async throws -> (status: Int32, errors: String) {
         try await withTaskCancellationHandler {
             let finished = AsyncStream<Void>.makeStream()
             process.terminationHandler = { _ in finished.continuation.finish() }
@@ -68,12 +77,27 @@ final class SevenZipProcess: @unchecked Sendable {
                 if progressOnErrors, let update = parse(String(decoding: chunk, as: UTF8.self)) {
                     progress?(update.0, update.1)
                 }
-                answerPrompts(in: text, password: password)
+                answer(asked: text.components(separatedBy: "Enter password").count - 1, password: password)
             }
-            async let outputRead: Void = read(output?.fileHandleForReading) { chunk in
-                if let update = parse(String(decoding: chunk, as: UTF8.self)) {
-                    progress?(update.0, update.1)
+            async let outputRead: Void = read(output?.fileHandleForReading) { [self] chunk in
+                guard let listing else {
+                    if let update = parse(String(decoding: chunk, as: UTF8.self)) {
+                        progress?(update.0, update.1)
+                    }
+                    return
                 }
+                let head = state.withLock { state -> String? in
+                    guard !state.listingBegan else { return nil }
+                    state.listingHead.append(chunk)
+                    let text = String(decoding: state.listingHead, as: UTF8.self)
+                    if SevenZip.listingHasBegun(text) {
+                        state.listingBegan = true
+                        state.listingHead = Data()
+                    }
+                    return text
+                }
+                if let head { answer(asked: SevenZip.passwordPrompts(inListing: head), password: password) }
+                listing(chunk)
             }
             _ = await (errorsRead, outputRead)
             for await _ in finished.stream {}
@@ -99,9 +123,8 @@ final class SevenZipProcess: @unchecked Sendable {
         }
     }
 
-    /// Each "Enter password" not answered yet gets the password, once it is known.
-    private func answerPrompts(in text: String, password: (@Sendable () async -> String?)?) {
-        let asked = text.components(separatedBy: "Enter password").count - 1
+    /// Each prompt not answered yet gets the password, once it is known.
+    private func answer(asked: Int, password: (@Sendable () async -> String?)?) {
         let due = state.withLock { state -> Bool in
             guard asked > state.answered else { return false }
             state.answered = asked

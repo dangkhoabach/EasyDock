@@ -93,12 +93,134 @@ enum ArchiveExtractor {
         return streamed.status == 0 ? (extracted.status, extracted.errors) : (streamed.status, streamed.errors + extracted.errors)
     }
 
+    // MARK: - Chosen items
+
+    /// One item chosen in the archive's window.
+    struct Chosen: Sendable, Equatable {
+        /// What 7-Zip is asked for.
+        let selector: String
+        /// Where it lands under the folder 7-Zip writes into, with the names
+        /// as they are shown, and as 7-Zip writes them when those differ.
+        let outputPath: String
+        let writtenPath: String
+    }
+
+    struct SelectionResult: Sendable {
+        /// What now stands in the destination, in the order chosen, each
+        /// with the `outputPath` it was chosen by.
+        let placed: [(path: String, url: URL)]
+        var items: [URL] { placed.map(\.url) }
+        /// Chosen items that did not come out, by their path in the archive.
+        let missing: [String]
+        let damaged: Bool
+    }
+
+    /// Takes the chosen items, a folder with everything in it, out of an
+    /// archive into `destination`, each under its own name and next to what
+    /// is already there, never over it. The same care as for a whole
+    /// archive: a hidden folder first, links that lead out of the item
+    /// removed, Finder's `._` files merged, the archive's quarantine kept.
+    static func extract(_ chosen: [Chosen], from archive: OpenedArchive, into destination: URL,
+                        progress: @escaping @Sendable (Int, String?) -> Void,
+                        password: @escaping @Sendable () async -> String?) async throws(Failure) -> SelectionResult {
+        guard FileManager.default.isWritableFile(atPath: destination.path) else { throw .cannotWrite }
+        let temporary = destination.appendingPathComponent(".EasyDock-\(UUID().uuidString)", isDirectory: true)
+        let listFile = FileManager.default.temporaryDirectory.appendingPathComponent("EasyDock-\(UUID().uuidString).txt")
+        do {
+            try FileManager.default.createDirectory(at: temporary, withIntermediateDirectories: false)
+            try Data(ArchiveSelection.listFile(chosen.map(\.selector)).utf8).write(to: listFile)
+        } catch {
+            try? FileManager.default.removeItem(at: temporary)
+            throw .cannotWrite
+        }
+        defer { try? FileManager.default.removeItem(at: listFile) }
+        let output = realPath(temporary.path)
+        let list = realPath(listFile.path)
+        let first = realPath(archive.first.path)
+        let readable = archive.parts.map { realPath($0.path) }
+
+        do {
+            let status: Int32
+            let errors: String
+            if archive.isTarInStream {
+                let pipe = Pipe()
+                let stream = SevenZipProcess(arguments: SevenZip.streamArguments(type: archive.format.sevenZipType, archive: first),
+                                             readable: readable, writable: nil, standardOutput: pipe)
+                let tar = SevenZipProcess(arguments: SevenZip.tarSelectionArguments(output: output, listFile: list),
+                                          readable: [list], writable: output, standardInput: pipe)
+                async let unpacked = tar.run()
+                let streamed = try await stream.run(progress: progress)
+                let extracted = try await unpacked
+                (status, errors) = streamed.status == 0 ? extracted : (streamed.status, streamed.errors + extracted.errors)
+            } else {
+                let threads = SevenZip.threads(physicalMemory: ProcessInfo.processInfo.physicalMemory,
+                                               cores: ProcessInfo.processInfo.activeProcessorCount)
+                // A compressed stream holds one file: there is nothing to choose.
+                let arguments = archive.format.isStream && !archive.isSplit
+                    ? SevenZip.extractArguments(type: archive.sevenZipType, archive: first, output: output, threads: threads)
+                    : SevenZip.selectionArguments(type: archive.sevenZipType, archive: first, output: output, listFile: list, threads: threads)
+                (status, errors) = try await SevenZipProcess(arguments: arguments, readable: readable + [list], writable: output)
+                    .run(progress: progress, password: password)
+            }
+            let failure = SevenZip.failure(status: status, stderr: errors)
+            if let failure, failure != .damaged { throw Failure.sevenZip(failure) }
+            for item in SevenZip.skippedLinks(in: errors) {
+                removePlaceholder(temporary.appendingPathComponent(item))
+            }
+            prepare(temporary, format: archive.format, quarantine: quarantine(of: archive.first), nameEncoding: .some(archive.nameEncoding))
+
+            var placed: [(path: String, url: URL)] = []
+            var missing: [String] = []
+            let exists = { (path: String) in (try? FileManager.default.attributesOfItem(atPath: path)) != nil }
+            for item in chosen {
+                guard let source = [item.outputPath, item.writtenPath].map({ temporary.appendingPathComponent($0) }).first(where: { exists($0.path) }),
+                      keepsToItself(source) else {
+                    missing.append(item.outputPath)
+                    continue
+                }
+                let isDirectory = (try? source.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true
+                let path = ExtractNaming.uniquePath(destination.appendingPathComponent(source.lastPathComponent).path, isDirectory: isDirectory, exists: exists)
+                try FileManager.default.moveItem(at: source, to: URL(fileURLWithPath: path))
+                placed.append((item.outputPath, URL(fileURLWithPath: path)))
+            }
+            try? FileManager.default.removeItem(at: temporary)
+            return SelectionResult(placed: placed, missing: missing, damaged: failure == .damaged)
+        } catch {
+            try? FileManager.default.removeItem(at: temporary)
+            if let failure = error as? Failure { throw failure }
+            if error is CancellationError { throw .cancelled }
+            throw .sevenZip(.other(error.localizedDescription))
+        }
+    }
+
+    /// An item taken out on its own leaves the rest of the archive behind,
+    /// so a link in it may only lead to something else in it. A chosen item
+    /// that is itself a link leads nowhere once alone, and is not taken out;
+    /// links inside a chosen folder that lead out of the folder are removed.
+    private static func keepsToItself(_ item: URL) -> Bool {
+        let values = try? item.resourceValues(forKeys: [.isSymbolicLinkKey, .isDirectoryKey])
+        if values?.isSymbolicLink == true { return false }
+        guard values?.isDirectory == true else { return true }
+        let root = realPath(item.path)
+        var links: [String] = []
+        walk(item.path) { path, isLink in
+            if isLink { links.append(path) }
+        }
+        for link in links where !linkStaysInside(URL(fileURLWithPath: link), root: root) {
+            try? FileManager.default.removeItem(atPath: link)
+        }
+        return true
+    }
+
     // MARK: - Before the move
 
     /// Removes links that lead outside, merges `._` files, gives a ZIP's
     /// names back their own language, sets quarantine. On a large archive
     /// the merging and marking are the slow part, so both run on every core.
-    private static func prepare(_ temporary: URL, format: ArchiveFormat, quarantine: Data?) {
+    ///
+    /// `nameEncoding`: the code page of a ZIP's names when the whole
+    /// archive's list has already told it; otherwise the extracted names do.
+    private static func prepare(_ temporary: URL, format: ArchiveFormat, quarantine: Data?, nameEncoding: String.Encoding?? = nil) {
         let root = realPath(temporary.path)
         var items: [String] = []
         var links: [String] = []
@@ -116,7 +238,7 @@ enum ArchiveExtractor {
             try? FileManager.default.removeItem(atPath: link)
         }
         mergeAppleDoubles(appleDoubles)
-        if format == .zip, recoverNames(in: temporary.path) {
+        if format == .zip, recoverNames(in: temporary.path, known: nameEncoding) {
             items = []
             walk(temporary.path) { path, isLink in
                 if !isLink { items.append(path) }
@@ -149,11 +271,12 @@ enum ArchiveExtractor {
     /// Names an older Windows tool stored in its own code page, which 7-Zip
     /// read as DOS Latin, renamed to what they were. Deepest first, so a
     /// folder is renamed after everything inside it. True when any was.
-    private static func recoverNames(in folder: String) -> Bool {
+    private static func recoverNames(in folder: String, known: String.Encoding?? = nil) -> Bool {
         var paths: [String] = []
         walk(folder) { path, _ in paths.append(path) }
-        guard let encoding = ZipNames.encoding(of: paths.map { ($0 as NSString).lastPathComponent },
-                                               preferredLanguages: Locale.preferredLanguages) else { return false }
+        let decided = known ?? ZipNames.encoding(of: paths.map { ($0 as NSString).lastPathComponent },
+                                                 preferredLanguages: Locale.preferredLanguages)
+        guard let encoding = decided else { return false }
         var renamed = false
         for path in paths.sorted(by: { $0.split(separator: "/").count > $1.split(separator: "/").count }) {
             guard let meant = ZipNames.recovered((path as NSString).lastPathComponent, in: encoding) else { continue }
@@ -235,13 +358,13 @@ enum ArchiveExtractor {
 
     // MARK: - Files
 
-    private static func header(of url: URL) -> Data {
+    static func header(of url: URL) -> Data {
         guard let handle = try? FileHandle(forReadingFrom: url) else { return Data() }
         defer { try? handle.close() }
         return (try? handle.read(upToCount: ArchiveFormat.headerLength)) ?? Data()
     }
 
-    private static func quarantine(of url: URL) -> Data? {
+    static func quarantine(of url: URL) -> Data? {
         let size = getxattr(url.path, "com.apple.quarantine", nil, 0, 0, 0)
         guard size > 0 else { return nil }
         var value = Data(count: size)

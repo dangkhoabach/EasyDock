@@ -3,7 +3,7 @@ import Foundation
 /// Something on this Mac that needs a look, for the badge beside the System
 /// page's title and the warnings on its cards.
 public struct SystemIssue: Sendable, Equatable {
-    public enum Kind: Sendable, Equatable { case temperature, memory, storage, battery }
+    public enum Kind: Sendable, Equatable { case temperature, memory, storage, battery, drive }
 
     public enum Severity: Int, Sendable, Comparable {
         case warning, critical
@@ -24,8 +24,9 @@ extension SystemStats {
     /// Worst first; empty when all is well. A busy processor is not in here:
     /// it is doing what it was asked to. Each limit is the one macOS or the
     /// card itself goes by: thermal state and memory pressure as macOS
-    /// reports them, `VolumeUsage.spaceLevel` for the Mac's own disks, and
-    /// 20% for a battery that isn't charging.
+    /// reports them, `VolumeUsage.spaceLevel` for the Mac's own disks, 20%
+    /// for a battery that isn't charging, and what a drive's own health
+    /// record says.
     public var issues: [SystemIssue] {
         var issues: [SystemIssue] = []
         switch thermalStateRawValue {
@@ -46,6 +47,11 @@ extension SystemStats {
         }
         if let batteryPercent, batteryPercent <= 20, batteryCharging != true {
             issues.append(SystemIssue(.battery, .warning))
+        }
+        switch drives.compactMap(\.condition).max() {
+        case .backUpNow: issues.append(SystemIssue(.drive, .critical))
+        case .worthALook: issues.append(SystemIssue(.drive, .warning))
+        default: break
         }
         // Sorted by hand: `sorted(by:)` promises no order among equals.
         return issues.filter { $0.severity == .critical } + issues.filter { $0.severity == .warning }

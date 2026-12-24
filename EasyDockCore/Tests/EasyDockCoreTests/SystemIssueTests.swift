@@ -45,4 +45,25 @@ import Testing
         #expect(stats(battery: 15, charging: true).issues.isEmpty)
         #expect(stats(battery: nil, charging: nil).issues.isEmpty)
     }
+
+    private func drive(_ id: String, warning: UInt8 = 0, used: UInt8 = 0, readable: Bool = true) -> DriveHealth {
+        DriveHealth(id: id, name: "SSD", isInternal: true,
+                    log: readable ? NVMeHealthLog(healthRecord(warning: warning, used: used)) : nil)
+    }
+
+    @Test func aDriveCountsByWhatItsRecordSays() {
+        var machine = stats()
+        machine.drives = [drive("a"), drive("b", readable: false)]
+        #expect(machine.issues.isEmpty)
+        machine.drives = [drive("a"), drive("b", used: 85)]
+        #expect(machine.issue(.drive)?.severity == .warning)
+        machine.drives = [drive("a", used: 85), drive("b", warning: 1 << 3)]
+        #expect(machine.issue(.drive)?.severity == .critical)
+    }
+
+    @Test func aFailingDriveComesBeforeAWarmMac() {
+        var machine = stats(thermal: 2)
+        machine.drives = [drive("a", warning: 1)]
+        #expect(machine.issues == [SystemIssue(.drive, .critical), SystemIssue(.temperature, .warning)])
+    }
 }

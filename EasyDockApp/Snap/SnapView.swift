@@ -73,7 +73,7 @@ struct SnapView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 if settings.snapEnabled && !permissions.accessibility {
-                    NoticeRow("This needs the Accessibility permission.") { permissions.requestAccessibility() }
+                    ControlPermissionNotice()
                         .padding(14)
                         .cardSurface()
                 }

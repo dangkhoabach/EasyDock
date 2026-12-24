@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import EasyDockCore
 import Observation
 import ScreenCaptureKit
 
@@ -13,8 +14,13 @@ import ScreenCaptureKit
 final class Permissions {
     static let shared = Permissions()
 
-    /// Dock clicks, window switching and pasting from the clipboard history.
-    private(set) var accessibility = AXIsProcessTrusted()
+    /// How far EasyDock may control other apps. From macOS 27.3 the user
+    /// can allow it for some apps only.
+    private(set) var control = Permissions.controlGrant()
+    /// Dock clicks, window switching, snapping and pasting from the
+    /// clipboard history: they act on whichever app is in front, so only a
+    /// grant for the whole Mac counts.
+    var accessibility: Bool { control.turnsWindowFeaturesOn }
     /// Window thumbnails in the switcher.
     private(set) var screenRecording = CGPreflightScreenCaptureAccess()
 
@@ -37,8 +43,8 @@ final class Permissions {
     }
 
     func refresh() {
-        let accessibility = AXIsProcessTrusted(), screenRecording = CGPreflightScreenCaptureAccess()
-        if accessibility != self.accessibility { self.accessibility = accessibility }
+        let control = Permissions.controlGrant(), screenRecording = CGPreflightScreenCaptureAccess()
+        if control != self.control { self.control = control }
         if screenRecording != self.screenRecording { self.screenRecording = screenRecording }
         let systemAudio = PrivateAPIs.audioCaptureAccess()
         if systemAudio != self.systemAudio { self.systemAudio = systemAudio }
@@ -57,14 +63,41 @@ final class Permissions {
         }
     }
 
-    /// The prompt also adds EasyDock to the Accessibility list, where it has
-    /// to be switched on; macOS shows the prompt only once, so the pane is
-    /// opened as well.
+    /// What macOS says now. `AXIsProcessTrusted` is true as soon as one app
+    /// is allowed, so from 27.3 the whole Mac is asked about as well.
+    static func controlGrant() -> ControlGrant {
+        let trusted = AXIsProcessTrusted()
+        guard trusted, let wholeMac = wholeMacOptions else { return ControlGrant(trusted: trusted, trustedForAllApps: nil) }
+        return ControlGrant(trusted: true, trustedForAllApps: AXIsProcessTrustedWithOptions(wholeMac as CFDictionary))
+    }
+
+    /// The options that ask about every app, which macOS 27.3 added: nil on
+    /// an older macOS. Looked up by name while running, so this builds with
+    /// an older SDK too.
+    private static let wholeMacOptions: [String: Any]? = {
+        func constant(_ name: String) -> String? {
+            dlsym(UnsafeMutableRawPointer(bitPattern: -2), name)?.assumingMemoryBound(to: CFString?.self).pointee as String?
+        }
+        guard let key = constant("kAXTrustedCheckOptionTargetBundleIdentifier"),
+              let allApps = constant("kAXTrustedCheckTargetAllApplications") else { return nil }
+        return [key: allApps]
+    }()
+
+    /// Up to macOS 27.2 the request shows a prompt and lists EasyDock under
+    /// Accessibility, where it has to be switched on; macOS shows the prompt
+    /// only once, so the pane is opened as well. From 27.3 macOS shows
+    /// nothing: the request only puts EasyDock under Recently Requested in
+    /// the menu of the pane's + button, and only when the pane loads after
+    /// it, so the pane opens a moment later.
     func requestAccessibility() {
         // The value of `kAXTrustedCheckOptionPrompt`, a C global that Swift 6
         // refuses to read outside a single isolation domain.
-        let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
-        if !AXIsProcessTrustedWithOptions(options) {
+        var options: [String: Any] = ["AXTrustedCheckOptionPrompt": true]
+        options.merge(Self.wholeMacOptions ?? [:]) { first, _ in first }
+        guard !AXIsProcessTrustedWithOptions(options as CFDictionary) else { return refresh() }
+        let delay = ControlPermission.settingsDelay(on: ProcessInfo.processInfo.operatingSystemVersion)
+        Task {
+            try? await Task.sleep(for: .seconds(delay))
             openPrivacyPane("Privacy_Accessibility")
         }
     }

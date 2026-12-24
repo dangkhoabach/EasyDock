@@ -21,7 +21,7 @@ struct ToolsView: View {
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
                 if !permissions.accessibility {
-                    NoticeRow("This needs the Accessibility permission.") { permissions.requestAccessibility() }
+                    ControlPermissionNotice()
                 }
                 if !permissions.screenRecording {
                     NoticeRow("The live copy needs the Screen Recording permission.") { permissions.requestScreenRecording() }
@@ -235,8 +235,17 @@ private struct ExtractSection: View {
             } label: {
                 Text(isDefault ? "EasyDock opens RAR, 7z and other archives." : "Another app opens RAR or 7z files now.")
             }
+            RowPicker("A double-click on an archive", selection: $viewModel.settings.archiveOpenAction) {
+                Text("Extracts it").tag(ArchiveOpenAction.extract)
+                Text("Shows what is inside").tag(ArchiveOpenAction.browse)
+            }
+            LabeledContent {
+                Button("Open Archive…") { ArchiveBrowserController.shared.chooseArchive() }
+            } label: {
+                Text("Look inside an archive without extracting it.")
+            }
             Toggle("Move an archive to the Trash after extracting it", isOn: $viewModel.settings.extractTrashArchives)
-            Text("Double-click an archive, or right-click it in Finder and choose Services › Extract with EasyDock, or right-click it on the Drop Zone. Its contents go next to it, in a folder named after it when there is more than one item, and nothing is replaced. A password is asked for when one is needed and is never kept. RAR, 7z, ZIP, TAR, GZ, BZ2, XZ, ZST, CAB, ISO, ARJ and LZH, whole or split into parts, are unpacked by 7-Zip in a sandbox that can only read the archive and write next to it.")
+            Text("Double-click an archive, or right-click it in Finder and choose Services › Extract with EasyDock, or right-click it on the Drop Zone. Its contents go next to it, in a folder named after it when there is more than one item, and nothing is replaced. Hold ⌥ while opening an archive to do the other of the two: look inside, where files can be seen with Quick Look, dragged to Finder or extracted to a folder you choose. A password is asked for when one is needed and is never kept. RAR, 7z, ZIP, TAR, GZ, BZ2, XZ, ZST, CAB, ISO, ARJ and LZH, whole or split into parts, are unpacked by 7-Zip in a sandbox that can only read the archive and write next to it.")
                 .font(.caption)
                 .foregroundStyle(Theme.muted)
         } header: {

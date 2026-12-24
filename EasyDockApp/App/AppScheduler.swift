@@ -13,10 +13,12 @@ import EasyDockCore
 @MainActor
 enum AppScheduler {
     static let shared: Scheduler? = AppDatabase.shared.map { db in
-        Scheduler(
+        let stats = SystemStatsService()
+        return Scheduler(
             dbQueue: db.dbQueue,
             notifier: NotificationManager.shared,
-            statsProvider: SystemStatsService(),
+            statsProvider: stats,
+            driveProvider: stats,
             alertText: LocalizedAlertText()
         )
     }

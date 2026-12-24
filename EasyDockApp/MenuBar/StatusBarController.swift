@@ -42,6 +42,7 @@ final class StatusBarController: NSObject, NSWindowDelegate {
             case .pinWindow: AlwaysOnTopController.shared.toggleFrontWindow()
             case .dropZone: DropZoneController.shared.toggle()
             case .scanCode: CodeScanController.shared.scanScreen()
+            case .launcher: LauncherController.shared.toggle()
             }
         }
         hotKeys.start()
@@ -115,6 +116,7 @@ final class StatusBarController: NSObject, NSWindowDelegate {
             item.target = self
             menu.addItem(item)
         }
+        if SettingsViewModel.shared.settings.launcherEnabled { add("All Apps", #selector(showAllApps)) }
         add("Pin or Unpin the Window in Front", #selector(pinWindow))
         add("Pick Color", #selector(pickColor))
         add("Scan QR Code", #selector(scanCode))
@@ -158,6 +160,7 @@ final class StatusBarController: NSObject, NSWindowDelegate {
 
     @objc private func startKeepAwake(_ sender: NSMenuItem) { KeepAwakeController.shared.startSession(minutes: sender.tag) }
     @objc private func stopKeepAwake() { KeepAwakeController.shared.stopSession() }
+    @objc private func showAllApps() { LauncherController.shared.show() }
     @objc private func pickColor() { ColorPickerController.shared.pick() }
     @objc private func scanCode() { CodeScanController.shared.scanScreen() }
     @objc private func pinWindow() { AlwaysOnTopController.shared.toggleFrontWindow() }

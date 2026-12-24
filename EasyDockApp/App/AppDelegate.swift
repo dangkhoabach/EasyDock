@@ -45,6 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         QuickConvertController.shared.start()
         MemoryReliefController.shared.start()
         AppVolumeEngine.shared.start()
+        LauncherController.shared.start()
         NotificationManager.shared.onRouteSelected = { route in
             AppNavigationState.shared.handleNotificationRoute(route)
         }
@@ -59,13 +60,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Task { await AppScheduler.shared?.tick() }
         }
 
+        _ = ArchiveBrowserController.shared   // clears previews a forced quit left behind
         _ = AppUpdater.shared   // starts Sparkle's scheduled check (the controller is lazy)
         // Opened at login, EasyDock stays in the menu bar: the window SwiftUI
         // creates a turn later opens hidden. Otherwise `LSUIElement` keeps
         // the app out of the Dock until that window brings the icon back.
         if LoginItemManager.wasOpenedAtLogin() {
             NSApp.hide(nil)
-        } else if ExtractController.shared.hasWindow || CompressController.shared.hasWindow {
+        } else if ExtractController.shared.hasWindow || CompressController.shared.hasWindow || ArchiveBrowserController.shared.hasWindow {
             // Opened by a double-click on an archive, or by Finder's Services
             // menu to compress: only that window.
             DispatchQueue.main.async { WindowPresenter.hideMainWindow() }
@@ -85,7 +87,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func application(_ application: NSApplication, open urls: [URL]) {
         let files = urls.filter(\.isFileURL)
         guard !files.isEmpty else { return }
-        ExtractController.shared.open(files)
+        // At launch this runs before anything has loaded the settings.
+        SettingsViewModel.shared.loadIfNeeded()
+        // ⌥ held while opening does the other of the two.
+        let optionHeld = NSEvent.modifierFlags.contains(.option)
+        switch SettingsViewModel.shared.settings.archiveOpenAction.resolved(optionHeld: optionHeld) {
+        case .extract: ExtractController.shared.open(files)
+        case .browse: ArchiveBrowserController.shared.open(files)
+        }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

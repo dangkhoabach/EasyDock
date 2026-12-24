@@ -97,4 +97,11 @@ private actor RecordingProcesses: ProcessListProvider {
         #expect(SystemStats.placeholder.cpuTopology == real.cpuTopology)
         #expect(SystemStats.placeholder.ramTotalMB == real.ramTotalMB)
     }
+
+    /// Made-up figures once raised "Almost full"; a made-up drive must not
+    /// raise a warning either.
+    @Test func thePlaceholderRaisesNoWarning() {
+        #expect(SystemStats.placeholder.issues.isEmpty)
+        #expect(SystemStats.placeholder.drives.allSatisfy { $0.condition == .good })
+    }
 }

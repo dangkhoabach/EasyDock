@@ -18,6 +18,9 @@ enum HotKeyAction: String, CaseIterable, Identifiable {
     case dropZone
     /// Read the QR codes and other codes on screen.
     case scanCode
+    /// Show or hide the grid of all apps. New actions go last: an action's
+    /// place in this list is the number Carbon knows its shortcut by.
+    case launcher
 
     var id: Self { self }
 
@@ -35,6 +38,8 @@ enum HotKeyAction: String, CaseIterable, Identifiable {
         case .dropZone: HotKey(keyCode: UInt32(kVK_ANSI_Z), carbonModifiers: UInt32(controlKey | optionKey))
         // ⌃⌥Q ("QR"), free in macOS and in the author's other apps.
         case .scanCode: HotKey(keyCode: UInt32(kVK_ANSI_Q), carbonModifiers: UInt32(controlKey | optionKey))
+        // ⌃⌥L ("Launch"), free in macOS and in the author's other apps.
+        case .launcher: HotKey(keyCode: UInt32(kVK_ANSI_L), carbonModifiers: UInt32(controlKey | optionKey))
         }
     }
 
@@ -54,6 +59,7 @@ enum HotKeyAction: String, CaseIterable, Identifiable {
         case .pinWindow: String(localized: "Pin or unpin the window in front", bundle: AppLocale.bundle)
         case .dropZone: String(localized: "Show or hide the Drop Zone", bundle: AppLocale.bundle)
         case .scanCode: String(localized: "Scan a QR code on screen", bundle: AppLocale.bundle)
+        case .launcher: String(localized: "Show or hide All Apps", bundle: AppLocale.bundle)
         }
     }
 }

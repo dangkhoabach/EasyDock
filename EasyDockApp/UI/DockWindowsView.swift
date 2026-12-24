@@ -1,11 +1,15 @@
 import EasyDockCore
 import SwiftUI
 
-/// The Dock & Windows tab: the Dock click and the apps left out of it.
+/// The Dock & Windows tab: the Dock click, the apps left out of it, the grid
+/// of all apps and the window switcher.
 struct DockWindowsView: View {
     @Bindable private var viewModel = SettingsViewModel.shared
     private let permissions = Permissions.shared
     private let stageManager = StageManager.shared
+    /// How bringing over the old arrangement went; nil before it is tried.
+    @State private var imported: Bool?
+    @State private var confirmsAfresh = false
 
     var body: some View {
         Form {
@@ -22,7 +26,7 @@ struct DockWindowsView: View {
                     WarningLabel("Stage Manager is on, so Dock clicks are left to macOS: it doesn't let other apps minimize windows. Turn Stage Manager off in Control Center to use this.")
                 }
                 if viewModel.settings.dockClickEnabled && !permissions.accessibility {
-                    NoticeRow("This needs the Accessibility permission.") { permissions.requestAccessibility() }
+                    ControlPermissionNotice()
                 }
             } header: {
                 Text("Dock")
@@ -32,6 +36,43 @@ struct DockWindowsView: View {
                 ExcludedAppsList(bundleIDs: $viewModel.settings.dockClickExcludedApps)
             } header: {
                 Text("Apps That Keep the Usual Dock Click")
+            }
+
+            Section {
+                FeatureToggle(title: "Show all apps in a full-screen grid",
+                              detail: "Pages of apps and folders over the desktop. Type to search.",
+                              systemImage: "square.grid.3x3", isOn: $viewModel.settings.launcherEnabled)
+                if let hotKeys = StatusBarController.shared.hotKeys {
+                    HotKeyRecorderView(title: "Show or hide All Apps", action: .launcher, manager: hotKeys)
+                        .disabled(!viewModel.settings.launcherEnabled)
+                }
+                HStack(spacing: 10) {
+                    if LauncherController.shared.canImportOldArrangement {
+                        Button("Use the Arrangement macOS Had") { imported = LauncherController.shared.importOldArrangement() }
+                    }
+                    Button("Arrange Afresh…") { confirmsAfresh = true }
+                    Spacer()
+                }
+                .disabled(!viewModel.settings.launcherEnabled)
+                if let icon = LauncherController.dockIcon {
+                    HStack(spacing: 10) {
+                        Button("Show the Dock Icon in Finder") { NSWorkspace.shared.activateFileViewerSelecting([icon]) }
+                        Spacer()
+                    }
+                    Text("To open All Apps from the Dock, drag its icon from the Finder window into the Dock. EasyDock doesn't change the Dock itself.")
+                        .font(.caption)
+                        .foregroundStyle(Theme.muted)
+                }
+                if let imported {
+                    Text(imported ? "The apps are arranged as macOS had them." : "The arrangement macOS had couldn't be read.")
+                        .font(.caption)
+                        .foregroundStyle(Theme.muted)
+                }
+                Text("Drag an app to move it, onto another app to make a folder, or to the side of the screen for the next page. Esc, or a click beside the apps, closes the grid. It also opens from the menu bar panel.")
+                    .font(.caption)
+                    .foregroundStyle(Theme.muted)
+            } header: {
+                Text("All Apps")
             }
 
             Section {
@@ -59,7 +100,7 @@ struct DockWindowsView: View {
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
                 if viewModel.settings.switcherEnabled && !permissions.accessibility {
-                    NoticeRow("This needs the Accessibility permission.") { permissions.requestAccessibility() }
+                    ControlPermissionNotice()
                 }
                 if viewModel.settings.switcherEnabled && viewModel.settings.switcherThumbnails && !permissions.screenRecording {
                     NoticeRow("Window pictures need the Screen Recording permission; until then the switcher shows app icons.") { permissions.requestScreenRecording() }
@@ -70,6 +111,15 @@ struct DockWindowsView: View {
         }
         .cardForm()
         .page("Dock & Windows")
+        .alert("Arrange the apps afresh?", isPresented: $confirmsAfresh) {
+            Button("Arrange Afresh", role: .destructive) {
+                LauncherController.shared.arrangeAfresh()
+                imported = nil
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The pages and folders you made in All Apps are replaced. No app is removed.")
+        }
         .onAppear {
             viewModel.loadIfNeeded()
             stageManager.refresh()

@@ -101,7 +101,7 @@ final class SwitcherController {
         // while the system's ⌘Tab is still off; the permission is otherwise
         // read again only when EasyDock comes forward, which a menu bar app
         // rarely does.
-        if AXIsProcessTrusted() != Permissions.shared.accessibility {
+        if Permissions.controlGrant() != Permissions.shared.control {
             Permissions.shared.refresh()
         }
         if systemCommandTabIsOff { HotKeyWatchdog.ensureRunning() }

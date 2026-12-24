@@ -31,6 +31,12 @@ them a click away in the menu bar.
   window dragged away gets its size back. Sizes of your own, in percent of the screen, and layouts
   that put several apps' windows back where they were, each with a shortcut. A gap between windows
   is an option.
+- **All Apps.** Every app on the Mac in a grid over the whole screen, the way Launchpad showed
+  them before macOS 26 dropped it: pages to swipe or drag through, folders that open in place, and a
+  search that starts as you type, with or without accents. Drag an app to move it, onto another
+  app to make a folder, or to the side of the screen for the next page. It opens with ⌃⌥L, from
+  the menu bar panel, or from an icon of its own that you can drag into the Dock, and on a Mac
+  that was upgraded it can take over the pages and folders you had before.
 - **Clipboard history.** Text, rich text, images and files, searchable, with pinned items, stored
   encrypted on your Mac. Colors show as swatches, and links and code have their own icon. Open it
   from the menu bar or with ⌘⇧V near the pointer; Return pastes, ⌥Return pastes plain text. Copies
@@ -44,9 +50,11 @@ them a click away in the menu bar.
   health, the battery of a connected mouse, keyboard, trackpad or headphones (each AirPod and the
   case), temperatures, network, and the last hour or day of CPU, memory and temperature. A badge
   beside the title says all is calm or names what needs a look: heat, memory, storage or
-  battery. Alerts when the Mac runs hot or the battery runs low, and when memory runs short,
-  naming the heaviest apps you aren't using. Apps you choose can be quit once they go unused for
-  a while, the normal way: unsaved work asks first.
+  battery. Each drive that reports it shows its health, read from the drive's own record with
+  no administrator rights: how much of its life is used, spare space, temperature and errors.
+  Alerts when the Mac runs hot or the battery runs low, when a drive's health gets worse, and
+  when memory runs short, naming the heaviest apps you aren't using. Apps you choose can be
+  quit once they go unused for a while, the normal way: unsaved work asks first.
 - **Processes.** Every process on the Mac, after Windows Task Manager. Apps come with their
   helpers as one line that opens to each of them, then the background processes and the
   system's; All Processes lists every one on its own line. CPU as a share of the whole Mac,
@@ -97,6 +105,12 @@ them a click away in the menu bar.
   included, and Finder's `.DS_Store`, `._` files and `__MACOSX` folder are left out. The archive
   goes next to the items and nothing is replaced. 7-Zip does the work, in a sandbox that can only
   read what you chose; links are kept as links, never followed.
+- **Archives.** Open an archive like a folder instead of unpacking all of it: browse and search
+  what is inside, look at a file with Quick Look, and take out only what you pick, with a button
+  or by dragging it to Finder. Files can be added to a ZIP, 7z or TAR and items deleted from
+  one; the change is made on a copy, the copy is tested, and only then does it take the
+  archive's place, with the archive as it was in the Trash. A double-click on an archive
+  extracts it or opens it this way, as you choose in Settings; holding Option does the other.
 - **Keep Awake.** Keeps the Mac and its display awake until you turn it off or for 15 minutes to
   4 hours, or while apps you choose are open; the display can be left to sleep. It stops on
   battery at a level you choose, and the menu bar icon shows a cup while it is on. ⌃⌥A turns
@@ -106,8 +120,8 @@ them a click away in the menu bar.
   an app at 100% is not touched at all. On macOS 14.4 and later. Above the apps, the Master
   Volume of the output in use, as the volume keys set it.
 - **Menu bar panel.** Switches for each feature, the clipboard history, the Mac's vitals and
-  the busiest apps, the process list, the tools and the volume of each app, opened
-  from the menu bar or with ⌃⌥D. The icon can show the CPU.
+  the busiest apps, the process list, the tools, the volume of each app and a button for All
+  Apps, opened from the menu bar or with ⌃⌥D. The icon can show the CPU.
 - English and Vietnamese, light and dark appearance. Opened at login, it stays in the menu bar.
 
 Cleanup, EasyDock's cleaner until 1.11, is now an app of its own:
@@ -142,6 +156,12 @@ macOS 14 Sonoma or later, Apple silicon or Intel.
 | System Audio Recording | App Volume: the sound of an app you turned down is taken and played back quieter | Asked when you allow it in App Volume; until then every app plays at its own volume |
 | Camera | Reading a code you hold up, only while the Scan with Camera window is open | Asked the first time that window opens; the other ways of reading codes still work |
 | Notifications | System alerts, codes found in new screenshots, memory running short | Asked when you turn one of them on, or the first time memory runs short |
+
+From macOS 27.3, macOS no longer asks for the Accessibility permission when an app needs it.
+In System Settings, under System & App Protection Override, press +, choose EasyDock under
+Recently Requested, and then Override System Protections. EasyDock shows these steps wherever
+the permission is missing, and says so when it has been allowed for some apps only: its window
+features need the whole Mac.
 
 EasyDock is not sandboxed: reading other apps' windows, the Dock and the system's ⌘Tab setting
 is not possible from the sandbox.
@@ -178,6 +198,13 @@ Download the latest version from
   it straight back. Nothing of it is recorded, kept or sent anywhere, and the sound of an app at
   100% never passes through EasyDock. macOS shows its recording indicator in the menu bar while
   an app you turned down plays.
+- All Apps keeps where you put each app, in EasyDock's database on your Mac, and no record of
+  what you open. The arrangement the grid of macOS 15 left behind is read from a copy, and only
+  when you ask for it.
+- A drive's health is read on your Mac. Its serial number is used only to tell drives apart
+  while EasyDock runs: it is not stored and not logged.
+- A file you look at inside an archive is taken out to a temporary folder first, which is
+  emptied when the archive's window closes and when EasyDock starts.
 - A saved window layout keeps each window's title, to find the window again, in EasyDock's
   database on your Mac.
 
@@ -186,7 +213,10 @@ Download the latest version from
 Some features have no public API. Every such call is in one file,
 [`PrivateAPIs.swift`](EasyDockApp/Platform/PrivateAPIs.swift), looked up by name when the app
 runs: if a future macOS removes one, the feature that needs it turns itself off instead of
-crashing.
+crashing. One feature goes another way: the health of an NVMe drive comes from the plug-in the
+drive itself names, loaded through IOKit in
+[`DriveHealthReader.swift`](EasyDockApp/System/DriveHealthReader.swift). A drive without one,
+or one that answers differently, shows that its health can't be read.
 
 | Call | Why |
 | :--- | :--- |
@@ -198,6 +228,7 @@ crashing.
 | `responsibility_get_pid_responsible_for_pid` | Count an app's helper processes with it in Processes and when memory runs short, and give them their app's volume |
 | `SLSEventIsAppUnresponsive` | Whether an app has stopped taking its events, for Not Responding in Processes |
 | `TCCAccessPreflight`, `TCCAccessRequest` | Know whether System Audio Recording is allowed, and ask for it: a tap made without it plays silence in the app's place |
+| The `NVMe SMART Capable` plug-in and its `SMARTReadData` | The health record of an NVMe drive, the one `smartctl` reads, with no administrator rights |
 | `IOPSCopyPowerSourcesByType` | The battery of connected mice, keyboards and headphones, as `pmset -g accps` lists them, with no Bluetooth permission |
 
 The system's ⌘Tab setting is shared by the whole system and outlives the app, so EasyDock turns
@@ -236,6 +267,15 @@ the system.
   silicon and for your own processes; the time on the graphics processor is read on Apple
   silicon too. Not Responding is the window server's word, which comes some seconds after an
   app stopped taking clicks or keys, and never for an app nobody touches.
+- All Apps shows the apps in `/Applications`, `/System/Applications` and `~/Applications`, three
+  folders deep. It has no pinch gesture and no hot corner, apps can't be deleted from it or
+  dragged from it into the Dock, and its icon gets into the Dock only by your own hand: macOS
+  gives other apps no supported way to add one. The arrangement of the grid macOS 15 had can
+  be brought over only where macOS still keeps its file.
+- Drive health: only NVMe drives that answer without administrator rights. The built-in drive
+  of an Apple silicon Mac does; drives in most USB enclosures, SATA drives and disk images
+  don't, and say so. A drive answers one program at a time, so while another app reads it
+  EasyDock shows the last record it has.
 - Quick Convert writes what macOS and libwebp can: no WebM, MKV or AVI.
 - Extract doesn't read LZ4. A link inside an archive that leads outside it is left out.
 - Compress makes no RAR (only RARLAB's own software may) and no ZST (7-Zip only reads it).
@@ -243,6 +283,11 @@ the system.
   digits and symbols, as 7-Zip writes ZIPs; a 7z takes any. Finder and Windows Explorer can't
   open a ZIP with an AES-256 password: whoever gets one needs 7-Zip, WinRAR or The Unarchiver.
   Names in a TAR are kept as macOS wrote them.
+- Archives: files are added and items deleted only in a ZIP, 7z or uncompressed TAR that is in
+  one piece, has no password, and whose names are UTF-8: not RAR (only RARLAB's own software may
+  write one), not `.tar.gz` and the like, which would have to be made again from the start. A
+  change needs room for a second copy of the archive beside it. Looking at a file inside takes
+  it out to a temporary folder first, so a very large one takes a moment.
 - 7z files stay with Archive Utility, macOS's own app for them, and archives you set to another
   app in Finder's Get Info stay with it; one click in Tools › Extract opens them with EasyDock.
   Finder can keep showing the previous app's icon on archives it showed before, until macOS's
@@ -260,10 +305,17 @@ the system.
   the archive's name and parts, and the names made NFC, and where Window Snapping puts a
   window: each size, the zones at the screen edges, moving across displays and matching a
   layout's windows, and for App Volume: the app each audio process belongs to, which apps
-  need their sound taken, and the arithmetic of the audio callback. It is tested headless.
+  need their sound taken, and the arithmetic of the audio callback, and for the archive
+  window: the tree of what an archive lists and what a change asks 7-Zip for, what an NVMe
+  health record means, and for All Apps: which apps there are, the pages and folders and every
+  way to change them, where each icon stands on a screen, the search, and the arrangement the
+  grid of macOS 15 kept. It is tested headless.
 - **`EasyDockApp`** (SwiftUI and AppKit): the menu bar panel, the main window, event taps,
   Accessibility, ScreenCaptureKit, Core Audio process taps, power assertions and the system
-  readers.
+  readers. The grid of All Apps is drawn with Core Animation layers in a panel that takes the
+  keys without bringing EasyDock forward.
+- **`EasyDockAllApps`**: the icon of All Apps for the Dock, `Contents/Helpers/All Apps.app`. It
+  asks EasyDock to show or hide the grid and quits.
 - GRDB, Sparkle and libwebp (through SDWebImage's `libwebp-Xcode` package, for writing WebP)
   are pinned in `Package.resolved`. 7-Zip 26.06 is built from its unmodified source in
   [`ThirdParty/7-Zip`](ThirdParty/7-Zip/README.md) and runs as a separate program,
@@ -289,8 +341,8 @@ Development certificate also keeps the Keychain from asking for the clipboard ke
 Tests:
 
 ```zsh
-cd EasyDockCore && swift test   # 338 tests
-xcodebuild test -project EasyDock.xcodeproj -scheme EasyDockApp -destination 'platform=macOS'   # 90 tests
+cd EasyDockCore && swift test   # 423 tests
+xcodebuild test -project EasyDock.xcodeproj -scheme EasyDockApp -destination 'platform=macOS'   # 157 tests
 ```
 
 The first build also compiles 7-Zip, in about ten seconds for each architecture.
@@ -298,8 +350,10 @@ The first build also compiles 7-Zip, in about ten seconds for each architecture.
 The app icon is `EasyDockApp/Resources/AppIcon.icon`, an Icon Composer document with a default,
 a dark and a one-color look; macOS 26 and later pick one by the icon style set in System
 Settings, and earlier versions show the default. The pictures in `AppIcon.appiconset` are drawn
-by code, `swift scripts/generate-app-icon.swift`, and show the default look too. Releases are
-built, verified and packaged locally: see [docs/release.md](docs/release.md).
+by code, `swift scripts/generate-app-icon.swift`, and show the default look too. The icon All
+Apps has in the Dock, `EasyDockAllApps/AppIcon.icon`, has the same colors and layers of its
+own, drawn by `swift scripts/generate-all-apps-icon.swift`. Releases are built, verified and
+packaged locally: see [docs/release.md](docs/release.md).
 
 ## Forking
 
@@ -324,6 +378,8 @@ merged.
 The film and the forest picture in the animation at the top are from
 [Sprite Fright](https://studio.blender.org/projects/sprite-fright/) by Blender Studio
 ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+
+Launchpad is a trademark of Apple Inc. EasyDock is not affiliated with Apple.
 
 ## License
 

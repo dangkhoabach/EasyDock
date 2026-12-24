@@ -2,12 +2,15 @@ import Foundation
 import GRDB
 
 /// One background cycle: records the System tab's history and raises the
-/// system temperature/battery alerts on state transitions.
+/// system temperature/battery alerts on state transitions, and once an hour
+/// looks at the health of the drives.
 ///
 /// The app calls `tick()` on a fixed interval and again on wake; this type
 /// owns no loop of its own.
 public actor Scheduler {
     public static let tickIntervalSecs: UInt64 = 15
+    /// A drive's health record changes over days, not seconds.
+    public static let driveCheckIntervalSecs: TimeInterval = 3600
 
     private let settingsRepo: SettingsRepository
     private let stateStore: SchedulerStateStore
@@ -16,6 +19,8 @@ public actor Scheduler {
     private let notifier: NotificationSending
     private let alertText: AlertTextLocalizing
     private let statsProvider: SystemStatsProvider?
+    private let driveProvider: DriveHealthProviding?
+    private var lastDriveCheck: Date?
     /// Guards `tick()` against re-entering while a previous run is suspended
     /// — see the comment on `tick()` itself.
     private var tickInFlight = false
@@ -24,6 +29,7 @@ public actor Scheduler {
         dbQueue: DatabaseQueue,
         notifier: NotificationSending,
         statsProvider: SystemStatsProvider? = nil,
+        driveProvider: DriveHealthProviding? = nil,
         alertText: AlertTextLocalizing = EnglishAlertText()
     ) {
         self.settingsRepo = SettingsRepository(dbQueue: dbQueue)
@@ -31,6 +37,7 @@ public actor Scheduler {
         self.historyStore = SystemHistoryStore(dbQueue: dbQueue)
         self.notifier = notifier
         self.statsProvider = statsProvider
+        self.driveProvider = driveProvider
         self.alertText = alertText
     }
 
@@ -60,6 +67,10 @@ public actor Scheduler {
         if let stats = await statsProvider?.snapshotLight() {
             recordHistory(stats, at: now)
             await checkSystemAlerts(stats)
+        }
+        if let driveProvider, lastDriveCheck.map({ now.timeIntervalSince($0) >= Self.driveCheckIntervalSecs }) ?? true {
+            lastDriveCheck = now
+            await checkDrives(await driveProvider.drives())
         }
     }
 
@@ -97,6 +108,26 @@ public actor Scheduler {
             } else if (!isLow || charging) && wasActive {
                 try? stateStore.setAlertFlag("system_battery_alert_active", false)
             }
+        }
+    }
+
+    // MARK: - Drive health
+
+    /// One alert each time a drive's condition gets worse. The last
+    /// condition is kept for each drive, also when alerts are off, so
+    /// turning them on later doesn't announce old news. A drive that reads
+    /// better again is only noted: the next step down is news once more.
+    private func checkDrives(_ drives: [DriveHealth]) async {
+        let alerts = (try? settingsRepo.load())?.driveHealthAlerts ?? false
+        for drive in drives {
+            guard let condition = drive.condition else { continue }
+            let key = "drive_alert_level_\(drive.id)"
+            let last = (try? stateStore.alertLevel(key)) ?? 0
+            guard condition.rawValue != last else { continue }
+            if condition.rawValue > last, alerts {
+                await notify(.driveHealth(name: drive.name, condition: condition), route: "/system")
+            }
+            try? stateStore.setAlertLevel(key, condition.rawValue)
         }
     }
 

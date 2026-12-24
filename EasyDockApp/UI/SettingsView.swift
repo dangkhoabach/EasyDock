@@ -21,9 +21,10 @@ struct SettingsView: View {
         Form {
             Section {
                 permissionRow(
-                    "Accessibility",
+                    ControlPermissionNotice.name,
                     detail: "Lets EasyDock minimize apps from the Dock, switch windows and paste from the clipboard history.",
                     granted: permissions.accessibility,
+                    steps: ControlPermissionNotice.text(for: permissions.control),
                     request: permissions.requestAccessibility
                 )
                 permissionRow(
@@ -190,6 +191,7 @@ struct SettingsView: View {
                 suffix: "%", zeroNote: "0 = off"
             )
             Toggle("Memory running short: name the heaviest apps not in use", isOn: $viewModel.settings.memoryPressureAlerts)
+            Toggle("A drive's health gets worse", isOn: $viewModel.settings.driveHealthAlerts)
         } header: {
             Text("System Alerts")
         } footer: {
@@ -277,7 +279,7 @@ struct SettingsView: View {
 
     private func permissionRow(
         _ title: LocalizedStringKey, detail: LocalizedStringKey, granted: Bool, optional: Bool = false,
-        request: @escaping () -> Void
+        steps: LocalizedStringKey? = nil, request: @escaping () -> Void
     ) -> some View {
         HStack(alignment: .firstTextBaseline) {
             // A permission only one feature needs is not a warning while it is missing.
@@ -286,6 +288,8 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                 Text(detail).font(.caption).foregroundStyle(Theme.muted)
+                // What is left to do in System Settings, where macOS asks nothing itself.
+                if !granted, let steps { Text(steps).font(.caption).foregroundStyle(Theme.warning) }
             }
             Spacer()
             if granted {

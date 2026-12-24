@@ -64,6 +64,21 @@ private struct MenuBarPanelContent: View {
             } else if let readings {
                 Text(verbatim: readings).font(.callout).monospacedDigit().foregroundStyle(Theme.muted)
             }
+            if settings.settings.launcherEnabled {
+                Button {
+                    StatusBarController.shared.closePanel()
+                    LauncherController.shared.show()
+                } label: {
+                    Image(systemName: "square.grid.3x3.fill")
+                        .font(.system(size: 13, weight: .medium))
+                        .frame(width: 28, height: 28)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Theme.text)
+                .help("All Apps")
+                .accessibilityLabel("All Apps")
+            }
         }
         .padding(.horizontal, 18)
         .frame(height: 50)

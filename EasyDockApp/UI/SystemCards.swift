@@ -490,6 +490,10 @@ struct StorageCard: View {
                     Meter(fraction: volume.usedPercent / 100, color: color(volume.spaceLevel), height: 5)
                 }
             }
+            if !stats.drives.isEmpty {
+                Divider()
+                ForEach(stats.drives) { DriveRow(drive: $0, format: format) }
+            }
             if level != nil {
                 Button {
                     CleanAway.openOrDownload(cleanAwayURL)

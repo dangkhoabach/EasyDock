@@ -28,6 +28,56 @@ public enum SevenZip {
         ["x", "-si", "-y", "-bso0", "-bsp0", "-bse2", linkLevel, "-ttar", "-o\(output)", "-xr!__MACOSX", "-xr!.DS_Store"]
     }
 
+    // MARK: - Looking inside
+
+    /// Everything known about each item, one `Key = Value` to a line, on
+    /// stdout; the password prompt comes on stdout too, before the list.
+    /// Read by `ArchiveListingParser`.
+    public static func listArguments(type: String, archive: String) -> [String] {
+        ["l", "-slt", "-sccUTF-8", "-bsp0", "-t\(type)", "--", archive]
+    }
+
+    /// The list of a tar that arrives on stdin, the second half of a `.tar.gz`.
+    public static let listTarArguments = ["l", "-slt", "-sccUTF-8", "-bsp0", "-si", "-ttar"]
+
+    /// Takes out the items named in `listFile`, one exact name to a line
+    /// (`ArchiveSelection`), with the paths they have in the archive.
+    public static func selectionArguments(type: String, archive: String, output: String, listFile: String, threads: Int) -> [String] {
+        ["x", "-y", "-spd", "-bso2", "-bse2", "-bsp1", linkLevel, "-mmt=\(threads)", "-t\(type)", "-o\(output)",
+         "-i@\(listFile)", "-xr!__MACOSX", "-xr!.DS_Store", "--", archive]
+    }
+
+    /// The same from a tar on stdin.
+    public static func tarSelectionArguments(output: String, listFile: String) -> [String] {
+        ["x", "-si", "-y", "-spd", "-bso0", "-bsp0", "-bse2", linkLevel, "-ttar", "-o\(output)", "-i@\(listFile)",
+         "-xr!__MACOSX", "-xr!.DS_Store"]
+    }
+
+    /// Reads every item and checks it against its checksum, writing nothing.
+    public static func testArguments(type: String, archive: String, threads: Int) -> [String] {
+        ["t", "-bso2", "-bse2", "-bsp1", "-mmt=\(threads)", "-t\(type)", "--", archive]
+    }
+
+    /// How often 7-Zip has stopped to ask for the password while listing.
+    /// The prompt stands at the start of a line, above the list of items;
+    /// the archive's own path, printed before it, never starts a line. A
+    /// line of the archive's comment that reads the same is not a prompt.
+    public static func passwordPrompts(inListing output: String) -> Int {
+        var prompts = 0
+        var inComment = false
+        for line in output.split(separator: "\n", omittingEmptySubsequences: false) {
+            if line == "----------" { break }
+            if line == "{" { inComment = true } else if line == "}" { inComment = false }
+            if !inComment, line.hasPrefix("Enter password") { prompts += 1 }
+        }
+        return prompts
+    }
+
+    /// Whether the list of items has begun: no prompt comes after that.
+    public static func listingHasBegun(_ output: String) -> Bool {
+        output.hasPrefix("----------\n") || output.contains("\n----------\n")
+    }
+
     /// One thread for every 4 GB of memory, as many as there are cores at
     /// most. 7-Zip otherwise takes every core, and each thread that unpacks
     /// a 7z holds about 145 MB: 1.4 GB on a 12-core Mac for little gain.
@@ -102,7 +152,13 @@ public enum SevenZip {
     /// and the system; write only to `writable` and nothing else. No
     /// network, no other files, no other services. `/` itself must be
     /// readable or the program stops at launch.
-    public static func sandboxProfile(helper: String, readable: [String], readableTrees: [String] = [], writable: String?) -> String {
+    ///
+    /// `readsClock`: listing prints each item's date in local time. Without
+    /// the time zone's files 7-Zip takes UTC for local time, and without
+    /// the notification center the system looks for them again for every
+    /// item: 27 s instead of 0.8 s for 100,000 items.
+    public static func sandboxProfile(helper: String, readable: [String], readableTrees: [String] = [], writable: String?,
+                                      readsClock: Bool = false) -> String {
         var lines = [
             "(version 1)",
             "(deny default)",
@@ -113,8 +169,14 @@ public enum SevenZip {
             "(allow file-read-metadata)",
             "(allow sysctl-read)",
         ]
+        if readsClock {
+            lines.append("(allow file-read* (subpath \"/usr/share/zoneinfo\") (subpath \"/private/var/db/timezone\")"
+                + " (literal \"/etc/localtime\") (literal \"/private/etc/localtime\"))")
+        }
         if !readableTrees.isEmpty {
             lines.append("(allow file-read* " + readableTrees.map { "(subpath \(quoted($0)))" }.joined(separator: " ") + ")")
+        }
+        if !readableTrees.isEmpty || readsClock {
             // Adding a file asks for its local time. Without the notification
             // center, which says when the time zone changes, the system reads
             // the time zone again for every file: ZIP took 5.2 s instead of

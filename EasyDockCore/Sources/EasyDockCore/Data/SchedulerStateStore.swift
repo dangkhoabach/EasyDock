@@ -20,4 +20,14 @@ public struct SchedulerStateStore: Sendable {
     public func setAlertFlag(_ key: String, _ active: Bool) throws {
         try dbQueue.write { db in try AppSettingsStore.set(db, key: key, value: active ? "1" : "0") }
     }
+
+    /// How bad a condition with more than two steps was when last looked at;
+    /// 0 when never. An alert goes out when it rises.
+    public func alertLevel(_ key: String) throws -> Int {
+        try dbQueue.read { db in Int(try AppSettingsStore.get(db, key: key, default: "0")) ?? 0 }
+    }
+
+    public func setAlertLevel(_ key: String, _ level: Int) throws {
+        try dbQueue.write { db in try AppSettingsStore.set(db, key: key, value: String(level)) }
+    }
 }

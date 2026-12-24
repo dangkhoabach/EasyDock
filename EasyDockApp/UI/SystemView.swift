@@ -79,6 +79,7 @@ struct SystemView: View {
         case .memory: return StatusBadge("Memory running short", tone: tone)
         case .storage: return StatusBadge("Storage almost full", tone: tone)
         case .battery: return StatusBadge("Battery low", tone: tone)
+        case .drive: return StatusBadge(worst.severity == .critical ? "Back up a drive now" : "A drive is worth a look", tone: tone)
         }
     }
 

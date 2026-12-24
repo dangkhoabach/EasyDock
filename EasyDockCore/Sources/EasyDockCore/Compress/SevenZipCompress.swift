@@ -73,13 +73,18 @@ extension SevenZip {
     }
 
     /// The files 7-Zip couldn't read and left out, from its warnings:
-    /// `path : errno=13 : Permission denied`.
+    /// `path : errno=13 : Permission denied`. A folder it couldn't look
+    /// into, or an item that was gone, comes under "Scan WARNINGS for files
+    /// and folders:" in the same form.
     public static func unreadableFiles(in stderr: String) -> [String] {
-        guard let start = stderr.range(of: "WARNINGS for files:") else { return [] }
-        return stderr[start.upperBound...].split(whereSeparator: \.isNewline).compactMap { line in
-            guard let range = line.range(of: " : errno=") else { return nil }
-            return String(line[..<range.lowerBound])
+        guard let start = stderr.range(of: "WARNINGS for files") else { return [] }
+        var files: [String] = []
+        for line in stderr[start.upperBound...].split(whereSeparator: \.isNewline) {
+            guard let range = line.range(of: " : errno=") else { continue }
+            let file = String(line[..<range.lowerBound])
+            if !files.contains(file) { files.append(file) }
         }
+        return files
     }
 
     /// What went wrong making an archive; nil when it was made. Status 1 is

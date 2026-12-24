@@ -20,7 +20,7 @@ import EasyDockCore
 /// permission prompt (and an Info.plist usage-description string) to a
 /// system monitor app for a single display field. Not worth the privacy
 /// footprint for a value `networksetup` already reports without any prompt.
-public actor SystemStatsService: SystemStatsProvider {
+public actor SystemStatsService: SystemStatsProvider, DriveHealthProviding {
     private let smc = SMCReader()
     private var smcOpened = false
     private var smcOpenAttempted = false
@@ -55,6 +55,14 @@ public actor SystemStatsService: SystemStatsProvider {
 
     private var batteryServiceProbed = false
     private var batteryService: io_service_t = 0
+
+    /// A drive's health record changes over hours; the page asks every two
+    /// seconds. Read again once this has passed.
+    private static let drivesTTL: TimeInterval = 60
+    /// Sooner when a drive was busy with another app's reading.
+    private static let busyDrivesTTL: TimeInterval = 5
+    private var cachedDrives: [DriveHealth] = []
+    private var drivesReadAt: Date?
 
     public init() {}
 
@@ -97,7 +105,7 @@ public actor SystemStatsService: SystemStatsProvider {
             ramAppMB: memory.appMB, ramWiredMB: memory.wiredMB,
             ramCompressedMB: memory.compressedMB, ramCachedMB: memory.cachedMB,
             memoryPressureLevel: memoryPressureLevel(),
-            diskUsedGB: diskUsed, diskTotalGB: diskTotal, volumes: volumes(),
+            diskUsedGB: diskUsed, diskTotalGB: diskTotal, volumes: volumes(), drives: driveHealth(),
             gpuName: gpuName(), gpuPercent: gpuPercent(),
             networkConnected: network.connected, networkType: network.type, networkName: network.name, networkLocalIP: network.localIP,
             networkDownloadKbps: downloadKbps, networkUploadKbps: uploadKbps,
@@ -282,6 +290,17 @@ public actor SystemStatsService: SystemStatsProvider {
         let total = Double(stat.f_blocks) * blockSize
         let available = Double(stat.f_bavail) * blockSize
         return ((total - available) / 1_073_741_824, total / 1_073_741_824)
+    }
+
+    public func drives() async -> [DriveHealth] { driveHealth() }
+
+    private func driveHealth() -> [DriveHealth] {
+        if let drivesReadAt, Date().timeIntervalSince(drivesReadAt) < Self.drivesTTL { return cachedDrives }
+        let fresh = DriveHealthReader.read()
+        cachedDrives = DriveHealth.keepingRecords(of: cachedDrives, in: fresh)
+        let wasBusy = fresh.contains { $0.unreadable == .busy }
+        drivesReadAt = wasBusy ? Date().addingTimeInterval(Self.busyDrivesTTL - Self.drivesTTL) : Date()
+        return cachedDrives
     }
 
     /// Every mounted browsable volume, internal first. Uses

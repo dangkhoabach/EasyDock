@@ -7,6 +7,8 @@ import Foundation
 public enum AlertMessage: Sendable, Equatable {
     case systemHot(celsius: Int, thresholdCelsius: Int)
     case batteryLow(percent: Int)
+    /// A drive's health got worse; `name` is its model.
+    case driveHealth(name: String, condition: DriveCondition)
 }
 
 /// Turns an alert into the title and body of a notification.
@@ -24,6 +26,10 @@ public struct EnglishAlertText: AlertTextLocalizing {
             ("Your Mac is running hot", "\(celsius)°C (threshold \(thresholdCelsius)°C)")
         case .batteryLow(let percent):
             ("Battery low", "\(percent)% left — plug in the charger")
+        case .driveHealth(let name, let condition):
+            condition == .backUpNow
+                ? ("Back up \(name) now", "The drive reports a problem that can cost data.")
+                : ("\(name) is worth a look", "The drive reports wear or errors. Its details are on the System page.")
         }
     }
 }

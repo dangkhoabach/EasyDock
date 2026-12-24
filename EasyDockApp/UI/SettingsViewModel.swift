@@ -53,5 +53,6 @@ final class SettingsViewModel {
         (old.systemTempAlertThresholdCelsius == 0 && new.systemTempAlertThresholdCelsius > 0)
             || (old.batteryLowAlertThresholdPercent == 0 && new.batteryLowAlertThresholdPercent > 0)
             || (!old.memoryPressureAlerts && new.memoryPressureAlerts)
+            || (!old.driveHealthAlerts && new.driveHealthAlerts)
     }
 }

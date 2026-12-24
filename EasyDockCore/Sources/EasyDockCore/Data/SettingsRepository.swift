@@ -72,10 +72,16 @@ public struct AppSettings: Equatable, Sendable {
     public var convertVideoPreset: VideoPreset
     /// A notification naming the heaviest unused apps when macOS runs short of memory.
     public var memoryPressureAlerts: Bool
+    /// A notification when a drive's health gets worse.
+    public var driveHealthAlerts: Bool
+    /// The full-screen grid of apps can be opened.
+    public var launcherEnabled: Bool
     /// Bundle identifier to minutes unused before the app is quit.
     public var quitIdleApps: [String: Int]
     /// An archive, every part of it, goes to the Trash once extracted.
     public var extractTrashArchives: Bool
+    /// What a double-click on an archive does.
+    public var archiveOpenAction: ArchiveOpenAction
     /// Compress's last choices, offered again next time. Never the password.
     public var compressFormat: CompressFormat
     public var compressLevel: CompressLevel
@@ -141,8 +147,11 @@ public struct AppSettings: Equatable, Sendable {
         convertKeepMetadata: false,
         convertVideoPreset: .mp4Copy,
         memoryPressureAlerts: true,
+        driveHealthAlerts: true,
+        launcherEnabled: true,
         quitIdleApps: [:],
         extractTrashArchives: false,
+        archiveOpenAction: .extract,
         compressFormat: .zip,
         compressLevel: .balanced,
         compressPartSize: 0,
@@ -204,8 +213,11 @@ public struct SettingsRepository: Sendable {
                 convertKeepMetadata: try AppSettingsStore.get(db, key: "convert_keep_metadata", default: "0") == "1",
                 convertVideoPreset: VideoPreset(rawValue: try AppSettingsStore.get(db, key: "convert_video_preset", default: d.convertVideoPreset.rawValue)) ?? d.convertVideoPreset,
                 memoryPressureAlerts: try AppSettingsStore.get(db, key: "memory_pressure_alerts", default: "1") == "1",
+                driveHealthAlerts: try AppSettingsStore.get(db, key: "drive_health_alerts", default: "1") == "1",
+                launcherEnabled: try AppSettingsStore.get(db, key: "launcher_enabled", default: "1") == "1",
                 quitIdleApps: IdleQuit.decode(try AppSettingsStore.get(db, key: "quit_idle_apps", default: "")),
                 extractTrashArchives: try AppSettingsStore.get(db, key: "extract_trash_archives", default: "0") == "1",
+                archiveOpenAction: ArchiveOpenAction(rawValue: try AppSettingsStore.get(db, key: "archive_open_action", default: d.archiveOpenAction.rawValue)) ?? d.archiveOpenAction,
                 compressFormat: CompressFormat(rawValue: try AppSettingsStore.get(db, key: "compress_format", default: d.compressFormat.rawValue)) ?? d.compressFormat,
                 compressLevel: CompressLevel(rawValue: try AppSettingsStore.get(db, key: "compress_level", default: d.compressLevel.rawValue)) ?? d.compressLevel,
                 compressPartSize: try int("compress_part_size", d.compressPartSize),
@@ -254,8 +266,11 @@ public struct SettingsRepository: Sendable {
             try AppSettingsStore.set(db, key: "convert_keep_metadata", value: settings.convertKeepMetadata ? "1" : "0")
             try AppSettingsStore.set(db, key: "convert_video_preset", value: settings.convertVideoPreset.rawValue)
             try AppSettingsStore.set(db, key: "memory_pressure_alerts", value: settings.memoryPressureAlerts ? "1" : "0")
+            try AppSettingsStore.set(db, key: "drive_health_alerts", value: settings.driveHealthAlerts ? "1" : "0")
+            try AppSettingsStore.set(db, key: "launcher_enabled", value: settings.launcherEnabled ? "1" : "0")
             try AppSettingsStore.set(db, key: "quit_idle_apps", value: IdleQuit.encode(settings.quitIdleApps))
             try AppSettingsStore.set(db, key: "extract_trash_archives", value: settings.extractTrashArchives ? "1" : "0")
+            try AppSettingsStore.set(db, key: "archive_open_action", value: settings.archiveOpenAction.rawValue)
             try AppSettingsStore.set(db, key: "compress_format", value: settings.compressFormat.rawValue)
             try AppSettingsStore.set(db, key: "compress_level", value: settings.compressLevel.rawValue)
             try AppSettingsStore.set(db, key: "compress_part_size", value: String(settings.compressPartSize))

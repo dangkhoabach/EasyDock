@@ -137,7 +137,7 @@ enum ArchiveCompressor {
     /// What 7-Zip will put in the archive, by the same rules: the names
     /// inside it, for the NFC renames, and the bytes of its files, for the
     /// progress of a compressed tar. Links are not followed.
-    private static func survey(_ paths: [String]) -> (entries: [String], bytes: Int64) {
+    static func survey(_ paths: [String]) -> (entries: [String], bytes: Int64) {
         var entries: [String] = []
         var bytes: Int64 = 0
         func visit(_ path: String, entry: String) {

@@ -147,6 +147,39 @@
 			<key>NSMenuItem</key>
 			<dict>
 				<key>default</key>
+				<string>Browse with EasyDock</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>browseFiles</string>
+			<key>NSPortName</key>
+			<string>EasyDock</string>
+			<key>NSRequiredContext</key>
+			<dict/>
+			<key>NSSendFileTypes</key>
+			<array>
+				<string>com.rarlab.rar-archive</string>
+				<string>org.7-zip.7-zip-archive</string>
+				<string>com.microsoft.cab</string>
+				<string>com.dangkhoabach.easydock.zstd-archive</string>
+				<string>com.dangkhoabach.easydock.arj-archive</string>
+				<string>com.dangkhoabach.easydock.lzh-archive</string>
+				<string>com.dangkhoabach.easydock.rar-part</string>
+				<string>com.dangkhoabach.easydock.split-archive-part</string>
+				<string>public.zip-archive</string>
+				<string>public.tar-archive</string>
+				<string>org.gnu.gnu-zip-archive</string>
+				<string>org.gnu.gnu-zip-tar-archive</string>
+				<string>public.bzip2-archive</string>
+				<string>public.tar-bzip2-archive</string>
+				<string>org.tukaani.xz-archive</string>
+				<string>org.tukaani.tar-xz-archive</string>
+				<string>public.iso-image</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
 				<string>Compress with EasyDock</string>
 			</dict>
 			<key>NSMessage</key>

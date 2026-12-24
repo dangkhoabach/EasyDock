@@ -34,6 +34,8 @@ extension SystemStats {
         cpuCores: Array(repeating: 0, count: SystemStatsService.cpuTopology.coreLevels().count),
         cpuTopology: SystemStatsService.cpuTopology,
         ramTotalMB: ProcessInfo.processInfo.physicalMemory >> 20, swapTotalMB: 1, ramAppMB: 1, diskTotalGB: 1000,
+        // A drive in good health: a made-up one must never raise a warning.
+        drives: [DriveHealth(id: "", name: "nnnnnnnnnnnnnnnn", isInternal: true, log: NVMeHealthLog(Data(count: NVMeHealthLog.byteCount)))],
         gpuName: ProcessorCard.chipName, gpuPercent: 0,
         networkConnected: true, networkType: "Wi-Fi", networkLocalIP: "192.168.1.10",
         cpuTempCelsius: 40,

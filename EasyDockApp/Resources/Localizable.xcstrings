@@ -23,12 +23,42 @@
         }
       }
     },
+    "%@ hours": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ giờ"
+          }
+        }
+      }
+    },
+    "%@ is worth a look": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ cần để ý"
+          }
+        }
+      }
+    },
     "%@ of %@ GB used": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Đã dùng %@ trên %@ GB"
+          }
+        }
+      }
+    },
+    "%@ of its life used": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã dùng %@ tuổi thọ"
           }
         }
       }
@@ -60,6 +90,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đã gỡ %@"
+          }
+        }
+      }
+    },
+    "%@, folder, %lld apps": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, thư mục, %lld app"
           }
         }
       }
@@ -154,6 +194,32 @@
         }
       }
     },
+    "%lld of %lld selected, %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld of %2$lld selected, %3$@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã chọn %lld trên %lld mục, %@"
+          }
+        }
+      }
+    },
+    "%lld of these items are already in this folder. Replace them?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư mục này đã có %lld mục trong số đó. Thay thế các mục đó?"
+          }
+        }
+      }
+    },
     "%lld parts, %@ in all": {
       "localizations": {
         "vi": {
@@ -190,6 +256,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld%%"
+          }
+        }
+      }
+    },
+    "%lld%% (the drive's limit is %lld%%)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld%% (the drive's limit is %2$lld%%)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%% (ngưỡng của ổ là %lld%%)"
           }
         }
       }
@@ -509,6 +591,26 @@
         }
       }
     },
+    "7-Zip can read this archive but can't change it.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-Zip đọc được tệp nén này nhưng không sửa được."
+          }
+        }
+      }
+    },
+    "7-Zip read this archive with warnings. Some details may be missing.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-Zip đọc tệp nén này kèm cảnh báo. Một số thông tin có thể bị thiếu."
+          }
+        }
+      }
+    },
     "7z: smallest, strongest password": {
       "extractionState": "manual",
       "localizations": {
@@ -546,6 +648,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Khi bấm vào app đang mở"
+          }
+        }
+      }
+    },
+    "A double-click on an archive": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bấm đúp vào tệp nén"
+          }
+        }
+      }
+    },
+    "A drive is worth a look": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có ổ đĩa cần để ý"
+          }
+        }
+      }
+    },
+    "A drive's health gets worse": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tình trạng một ổ đĩa xấu đi"
           }
         }
       }
@@ -710,12 +842,32 @@
         }
       }
     },
+    "Add": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm"
+          }
+        }
+      }
+    },
     "Add App…": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Thêm app…"
+          }
+        }
+      }
+    },
+    "Add Files…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm tệp…"
           }
         }
       }
@@ -770,6 +922,16 @@
         }
       }
     },
+    "Added %lld items. The archive as it was is in the Trash.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã thêm %lld mục. Tệp nén cũ nằm trong Thùng rác."
+          }
+        }
+      }
+    },
     "Address": {
       "localizations": {
         "vi": {
@@ -786,6 +948,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sau khi bạn cho phép trong System Settings, macOS có thể yêu cầu thoát và mở lại EasyDock."
+          }
+        }
+      }
+    },
+    "All Apps": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tất cả app"
           }
         }
       }
@@ -891,12 +1063,42 @@
         }
       }
     },
+    "An archive in several parts can't be changed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không sửa được tệp nén chia nhiều phần."
+          }
+        }
+      }
+    },
+    "An archive with a password can't be changed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không sửa được tệp nén có mật khẩu."
+          }
+        }
+      }
+    },
     "Another app already uses this shortcut, so it does nothing here. Choose a different one.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "App khác đã dùng phím tắt này nên ở đây nó không có tác dụng. Hãy chọn phím tắt khác."
+          }
+        }
+      }
+    },
+    "Another app is reading this drive's health. EasyDock will try again.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một app khác đang đọc tình trạng ổ này. EasyDock sẽ thử lại."
           }
         }
       }
@@ -1044,6 +1246,16 @@
         }
       }
     },
+    "Archive Info": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thông tin tệp nén"
+          }
+        }
+      }
+    },
     "Archives": {
       "extractionState": "manual",
       "localizations": {
@@ -1051,6 +1263,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "File nén"
+          }
+        }
+      }
+    },
+    "Arrange Afresh": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xếp lại từ đầu"
+          }
+        }
+      }
+    },
+    "Arrange Afresh…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xếp lại từ đầu…"
+          }
+        }
+      }
+    },
+    "Arrange the apps afresh?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xếp lại app từ đầu?"
+          }
+        }
+      }
+    },
+    "Arrange the apps the way macOS had them before?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xếp app theo cách macOS từng xếp trước đây?"
           }
         }
       }
@@ -1072,6 +1324,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thức"
+          }
+        }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quay lại"
+          }
+        }
+      }
+    },
+    "Back up %@ now": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hãy sao lưu %@ ngay"
+          }
+        }
+      }
+    },
+    "Back up a drive now": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có ổ đĩa nên thay"
+          }
+        }
+      }
+    },
+    "Back up now": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nên thay"
           }
         }
       }
@@ -1749,6 +2041,16 @@
         }
       }
     },
+    "Comment": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghi chú"
+          }
+        }
+      }
+    },
     "Company": {
       "localizations": {
         "vi": {
@@ -2031,6 +2333,52 @@
         }
       }
     },
+    "Couldn't delete %@ and %lld more.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không xoá được %@ và %lld mục khác."
+          }
+        }
+      }
+    },
+    "Couldn't delete %@.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không xoá được %@."
+          }
+        }
+      }
+    },
+    "Couldn't extract %@ and %lld more.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Couldn't extract %1$@ and %2$lld more."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không giải nén được %@ và %lld mục khác."
+          }
+        }
+      }
+    },
+    "Couldn't extract %@.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không giải nén được %@."
+          }
+        }
+      }
+    },
     "Couldn't join: %@": {
       "localizations": {
         "vi": {
@@ -2048,6 +2396,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không chuyển được %@ vào Thùng rác."
+          }
+        }
+      }
+    },
+    "Couldn't read %@ and %lld more, so they weren't added.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không đọc được %@ và %lld mục khác nên chưa thêm các mục này."
+          }
+        }
+      }
+    },
+    "Couldn't read %@, so it wasn't added.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không đọc được %@ nên chưa thêm mục này."
           }
         }
       }
@@ -2134,6 +2502,16 @@
         }
       }
     },
+    "Delete %lld items from this archive?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xoá %lld mục khỏi tệp nén này?"
+          }
+        }
+      }
+    },
     "Delete All": {
       "localizations": {
         "vi": {
@@ -2164,6 +2542,16 @@
         }
       }
     },
+    "Delete “%@” from this archive?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xoá “%@” khỏi tệp nén này?"
+          }
+        }
+      }
+    },
     "Deleted %@ for good.": {
       "extractionState": "manual",
       "localizations": {
@@ -2175,6 +2563,16 @@
         }
       }
     },
+    "Deleted %lld items. The archive as it was is in the Trash.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã xoá %lld mục. Tệp nén cũ nằm trong Thùng rác."
+          }
+        }
+      }
+    },
     "Desktop": {
       "extractionState": "manual",
       "localizations": {
@@ -2182,6 +2580,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desktop"
+          }
+        }
+      }
+    },
+    "Details": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chi tiết"
           }
         }
       }
@@ -2222,6 +2630,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đã ghi đĩa"
+          }
+        }
+      }
+    },
+    "Dismiss": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bỏ qua"
           }
         }
       }
@@ -2286,12 +2704,12 @@
         }
       }
     },
-    "Double-click an archive, or right-click it in Finder and choose Services › Extract with EasyDock, or right-click it on the Drop Zone. Its contents go next to it, in a folder named after it when there is more than one item, and nothing is replaced. A password is asked for when one is needed and is never kept. RAR, 7z, ZIP, TAR, GZ, BZ2, XZ, ZST, CAB, ISO, ARJ and LZH, whole or split into parts, are unpacked by 7-Zip in a sandbox that can only read the archive and write next to it.": {
+    "Double-click an archive, or right-click it in Finder and choose Services › Extract with EasyDock, or right-click it on the Drop Zone. Its contents go next to it, in a folder named after it when there is more than one item, and nothing is replaced. Hold ⌥ while opening an archive to do the other of the two: look inside, where files can be seen with Quick Look, dragged to Finder or extracted to a folder you choose. A password is asked for when one is needed and is never kept. RAR, 7z, ZIP, TAR, GZ, BZ2, XZ, ZST, CAB, ISO, ARJ and LZH, whole or split into parts, are unpacked by 7-Zip in a sandbox that can only read the archive and write next to it.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bấm đúp vào tệp nén, hoặc chuột phải vào nó trong Finder và chọn Dịch vụ › Giải nén bằng EasyDock, hoặc chuột phải vào nó trên Vùng thả. Các tệp được giải ra ngay cạnh tệp nén, gom vào một thư mục mang tên tệp nén khi có nhiều hơn một mục, và không tệp nào bị ghi đè. Mật khẩu chỉ được hỏi khi cần và không bao giờ được lưu lại. RAR, 7z, ZIP, TAR, GZ, BZ2, XZ, ZST, CAB, ISO, ARJ và LZH, nguyên tệp hay chia nhiều phần, đều do 7-Zip giải nén trong một sandbox chỉ được đọc tệp nén và ghi vào cạnh nó."
+            "value": "Bấm đúp vào tệp nén, hoặc chuột phải vào nó trong Finder và chọn Dịch vụ › Giải nén bằng EasyDock, hoặc chuột phải vào nó trên Vùng thả. Các tệp được giải ra ngay cạnh tệp nén, gom vào một thư mục mang tên tệp nén khi có nhiều hơn một mục, và không tệp nào bị ghi đè. Giữ ⌥ lúc mở tệp nén để làm việc còn lại trong hai việc: xem bên trong, nơi bạn xem tệp bằng Quick Look, kéo tệp sang Finder hoặc giải nén vào thư mục bạn chọn. Mật khẩu chỉ được hỏi khi cần và không bao giờ được lưu lại. RAR, 7z, ZIP, TAR, GZ, BZ2, XZ, ZST, CAB, ISO, ARJ và LZH, nguyên tệp hay chia nhiều phần, đều do 7-Zip giải nén trong một sandbox chỉ được đọc tệp nén và ghi vào cạnh nó."
           }
         }
       }
@@ -2327,6 +2745,16 @@
         }
       }
     },
+    "Drag an app to move it, onto another app to make a folder, or to the side of the screen for the next page. Esc, or a click beside the apps, closes the grid. It also opens from the menu bar panel.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kéo một app để chuyển chỗ, thả lên app khác để tạo thư mục, hoặc kéo ra mép màn hình để sang trang kế. Esc, hoặc bấm vào chỗ trống cạnh các app, sẽ đóng lưới. Lưới cũng mở được từ bảng trên thanh menu."
+          }
+        }
+      }
+    },
     "Drag everything on the shelf at once; right-click for more": {
       "localizations": {
         "vi": {
@@ -2343,6 +2771,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kéo vào cạnh màn hình"
+          }
+        }
+      }
+    },
+    "Drive": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ổ đĩa"
           }
         }
       }
@@ -2407,6 +2845,16 @@
         }
       }
     },
+    "EasyDock can't read the health of this kind of drive yet.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EasyDock chưa đọc được tình trạng của loại ổ này."
+          }
+        }
+      }
+    },
     "EasyDock can't write next to %@. Choose where to put its contents.": {
       "localizations": {
         "vi": {
@@ -2423,6 +2871,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "EasyDock không ghi được cạnh các mục này. Hãy chọn nơi lưu %@."
+          }
+        }
+      }
+    },
+    "EasyDock can't write to the folder this archive is in.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EasyDock không ghi được vào thư mục chứa tệp nén này."
           }
         }
       }
@@ -2468,6 +2926,16 @@
         }
       }
     },
+    "EasyDock may control only some apps, and this works in every app. In System Settings, under System & App Protection Override, allow EasyDock for the whole Mac.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EasyDock mới được phép điều khiển một số app, còn tính năng này chạy trong mọi app. Trong System Settings, mục Ghi đè biện pháp bảo vệ hệ thống & ứng dụng (System & App Protection Override), hãy cho phép EasyDock với cả máy."
+          }
+        }
+      }
+    },
     "EasyDock needs permissions to work.": {
       "extractionState": "stale",
       "localizations": {
@@ -2499,12 +2967,32 @@
         }
       }
     },
+    "Enclosing Folder": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư mục chứa"
+          }
+        }
+      }
+    },
     "Energy": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Điện năng"
+          }
+        }
+      }
+    },
+    "Error log entries": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Số mục trong nhật ký lỗi"
           }
         }
       }
@@ -2525,6 +3013,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mãi mãi"
+          }
+        }
+      }
+    },
+    "Every file in this archive is intact.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi tệp trong tệp nén này đều nguyên vẹn."
           }
         }
       }
@@ -2569,12 +3067,62 @@
         }
       }
     },
+    "Extract All": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giải nén tất cả"
+          }
+        }
+      }
+    },
     "Extract Here": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Giải nén vào đây"
+          }
+        }
+      }
+    },
+    "Extract the selected items to a folder you choose": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giải nén các mục đã chọn vào thư mục bạn chọn"
+          }
+        }
+      }
+    },
+    "Extracted %lld items.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã giải nén %lld mục."
+          }
+        }
+      }
+    },
+    "Extracting…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang giải nén…"
+          }
+        }
+      }
+    },
+    "Extracts it": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giải nén ngay"
           }
         }
       }
@@ -2751,6 +3299,16 @@
         }
       }
     },
+    "Folder name": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tên thư mục"
+          }
+        }
+      }
+    },
     "For": {
       "localizations": {
         "vi": {
@@ -2885,6 +3443,16 @@
         }
       }
     },
+    "Getting the file ready…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chuẩn bị tệp…"
+          }
+        }
+      }
+    },
     "Give it a name and keep it on the screen: X plus Width, and Y plus Height, at most 100.": {
       "localizations": {
         "vi": {
@@ -2901,6 +3469,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dẫn đến một địa chỉ IP trần, không phải trang có tên."
+          }
+        }
+      }
+    },
+    "Good": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tốt"
           }
         }
       }
@@ -3169,12 +3747,62 @@
         }
       }
     },
+    "It has found data it could not read back correctly.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ổ đã gặp dữ liệu không đọc lại đúng được."
+          }
+        }
+      }
+    },
+    "It has made itself read-only.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ổ đã tự chuyển sang chỉ đọc."
+          }
+        }
+      }
+    },
+    "It has reached the life its maker estimated. It may go on working, but back it up now.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ổ đã dùng hết tuổi thọ nhà sản xuất ước tính. Ổ có thể vẫn chạy tiếp, nhưng hãy sao lưu ngay."
+          }
+        }
+      }
+    },
     "It is asked to quit, and may save its work first.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Nó được yêu cầu thoát và có thể lưu công việc trước."
+          }
+        }
+      }
+    },
+    "It is hotter or colder than it should be.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ổ đang nóng hoặc lạnh hơn mức cho phép."
+          }
+        }
+      }
+    },
+    "It reports that it has become less reliable.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ổ báo rằng độ tin cậy của nó đã giảm."
           }
         }
       }
@@ -3195,6 +3823,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nó dừng tại chỗ và không dùng CPU cho tới khi bạn cho chạy tiếp. Trong lúc đó các cửa sổ của nó không phản hồi."
+          }
+        }
+      }
+    },
+    "Its persistent memory is read-only or unreliable.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vùng bộ nhớ bền của ổ chỉ đọc được hoặc không còn tin cậy."
+          }
+        }
+      }
+    },
+    "Its spare capacity has fallen below the drive's own limit.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dung lượng dự phòng đã xuống dưới ngưỡng của chính ổ."
           }
         }
       }
@@ -3494,6 +4142,16 @@
         }
       }
     },
+    "Life used": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuổi thọ đã dùng"
+          }
+        }
+      }
+    },
     "Light": {
       "localizations": {
         "vi": {
@@ -3550,6 +4208,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cạnh dài nhất %@ px"
+          }
+        }
+      }
+    },
+    "Look inside an archive without extracting it.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem bên trong một tệp nén mà không giải nén."
           }
         }
       }
@@ -3719,6 +4387,16 @@
         }
       }
     },
+    "Media errors": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lỗi dữ liệu"
+          }
+        }
+      }
+    },
     "Memory": {
       "localizations": {
         "vi": {
@@ -3779,6 +4457,16 @@
         }
       }
     },
+    "Method": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phương pháp nén"
+          }
+        }
+      }
+    },
     "Middle": {
       "localizations": {
         "vi": {
@@ -3810,12 +4498,52 @@
         }
       }
     },
+    "Modified": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngày sửa"
+          }
+        }
+      }
+    },
+    "More": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm"
+          }
+        }
+      }
+    },
+    "More than one item is named %@. Rename one first.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có nhiều mục cùng tên %@. Hãy đổi tên một mục trước."
+          }
+        }
+      }
+    },
     "More than one item is named %@. Rename one, or make one archive for each item.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Có nhiều mục cùng tên %@. Hãy đổi tên một mục, hoặc nén riêng từng mục."
+          }
+        }
+      }
+    },
+    "Most of the life its maker estimated is used.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ổ đã dùng phần lớn tuổi thọ nhà sản xuất ước tính."
           }
         }
       }
@@ -3931,12 +4659,32 @@
         }
       }
     },
+    "Needed for some or all files": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần cho một số hoặc mọi tệp"
+          }
+        }
+      }
+    },
     "Needs Accessibility and Screen Recording": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Cần quyền Accessibility và Ghi màn hình"
+          }
+        }
+      }
+    },
+    "Needs the password": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần mật khẩu"
           }
         }
       }
@@ -4123,6 +4871,16 @@
         }
       }
     },
+    "Not Now": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để sau"
+          }
+        }
+      }
+    },
     "Not Responding": {
       "localizations": {
         "vi": {
@@ -4190,6 +4948,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không làm gì"
+          }
+        }
+      }
+    },
+    "Nothing here matches your search.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có gì ở đây khớp với từ bạn tìm."
           }
         }
       }
@@ -4335,6 +5103,16 @@
         }
       }
     },
+    "Only ZIP, 7z and TAR archives can be changed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ sửa được tệp nén ZIP, 7z và TAR."
+          }
+        }
+      }
+    },
     "Only for App Volume, and only if you use it: EasyDock takes the sound of an app you turned down and plays it back quieter. Nothing is recorded or saved.": {
       "extractionState": "manual",
       "localizations": {
@@ -4363,6 +5141,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mở"
+          }
+        }
+      }
+    },
+    "Open Archive…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở tệp nén…"
           }
         }
       }
@@ -4478,6 +5266,16 @@
         }
       }
     },
+    "Open with Its App": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở bằng app của tệp"
+          }
+        }
+      }
+    },
     "Opened %@": {
       "extractionState": "manual",
       "localizations": {
@@ -4562,6 +5360,36 @@
         }
       }
     },
+    "Packed": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã nén"
+          }
+        }
+      }
+    },
+    "Page %lld of %lld": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trang %lld trên %lld"
+          }
+        }
+      }
+    },
+    "Pages of apps and folders over the desktop. Type to search.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các trang app và thư mục phủ trên màn hình nền. Gõ để tìm."
+          }
+        }
+      }
+    },
     "Paid To": {
       "localizations": {
         "vi": {
@@ -4609,6 +5437,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cỡ mỗi phần"
+          }
+        }
+      }
+    },
+    "Parts": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Số phần"
           }
         }
       }
@@ -4949,6 +5787,26 @@
         }
       }
     },
+    "Power cycles": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Số lần bật nguồn"
+          }
+        }
+      }
+    },
+    "Powered on": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thời gian chạy"
+          }
+        }
+      }
+    },
     "Press %@ to keep the window you're using above the others.": {
       "localizations": {
         "vi": {
@@ -5101,6 +5959,16 @@
         }
       }
     },
+    "Quick Look": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem nhanh (Quick Look)"
+          }
+        }
+      }
+    },
     "Quit": {
       "localizations": {
         "vi": {
@@ -5207,6 +6075,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "RAM: —"
+          }
+        }
+      }
+    },
+    "Read": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã đọc"
           }
         }
       }
@@ -5338,6 +6216,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nhập lại"
+          }
+        }
+      }
+    },
+    "Replace": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thay thế"
           }
         }
       }
@@ -5524,6 +6412,16 @@
         }
       }
     },
+    "Saving changes…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang lưu thay đổi…"
+          }
+        }
+      }
+    },
     "Scan Again": {
       "localizations": {
         "vi": {
@@ -5610,6 +6508,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ảnh chụp màn hình"
+          }
+        }
+      }
+    },
+    "Search": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm"
+          }
+        }
+      }
+    },
+    "Search apps": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm app"
           }
         }
       }
@@ -5815,6 +6733,16 @@
         }
       }
     },
+    "Show all apps in a full-screen grid": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện tất cả app trong một lưới toàn màn hình"
+          }
+        }
+      }
+    },
     "Show every window when switching": {
       "localizations": {
         "vi": {
@@ -5835,6 +6763,16 @@
         }
       }
     },
+    "Show or hide All Apps": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện hoặc ẩn Tất cả app"
+          }
+        }
+      }
+    },
     "Show or hide the Drop Zone": {
       "localizations": {
         "vi": {
@@ -5851,6 +6789,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Xem app dùng CPU nhiều nhất"
+          }
+        }
+      }
+    },
+    "Show the Dock Icon in Finder": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện icon cho Dock trong Finder"
           }
         }
       }
@@ -5881,6 +6829,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hiện cửa sổ của"
+          }
+        }
+      }
+    },
+    "Shows what is inside": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện bên trong"
           }
         }
       }
@@ -5936,6 +6894,26 @@
         }
       }
     },
+    "Size of the archive": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kích thước tệp nén"
+          }
+        }
+      }
+    },
+    "Size when extracted": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kích thước khi giải nén"
+          }
+        }
+      }
+    },
     "Skip": {
       "localizations": {
         "vi": {
@@ -5987,12 +6965,32 @@
         }
       }
     },
+    "Solid": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nén liền khối"
+          }
+        }
+      }
+    },
     "Some files are damaged and may not open.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Một số tệp bị hỏng và có thể không mở được."
+          }
+        }
+      }
+    },
+    "Some files in this archive are damaged.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một số tệp trong tệp nén này bị hỏng."
           }
         }
       }
@@ -6014,6 +7012,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chỉ âm thanh (M4A)"
+          }
+        }
+      }
+    },
+    "Spare capacity": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dung lượng dự phòng"
           }
         }
       }
@@ -6224,6 +7232,16 @@
         }
       }
     },
+    "System & App Protection Override": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghi đè biện pháp bảo vệ hệ thống & ứng dụng"
+          }
+        }
+      }
+    },
     "System Alerts": {
       "localizations": {
         "vi": {
@@ -6350,6 +7368,26 @@
         }
       }
     },
+    "Test Archive": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểm tra tệp nén"
+          }
+        }
+      }
+    },
+    "Testing…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang kiểm tra…"
+          }
+        }
+      }
+    },
     "Text": {
       "localizations": {
         "vi": {
@@ -6380,6 +7418,36 @@
         }
       }
     },
+    "The apps are arranged as macOS had them.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App đã được xếp như macOS từng xếp."
+          }
+        }
+      }
+    },
+    "The archive as it is now goes to the Trash.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp nén như hiện giờ sẽ được chuyển vào Thùng rác."
+          }
+        }
+      }
+    },
+    "The archive couldn't be changed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không sửa được tệp nén."
+          }
+        }
+      }
+    },
     "The archive couldn't be extracted.": {
       "localizations": {
         "vi": {
@@ -6396,6 +7464,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không tạo được tệp nén."
+          }
+        }
+      }
+    },
+    "The archive couldn't be moved to the Trash, so it was left as it was.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không chuyển được tệp nén vào Thùng rác nên tệp được giữ nguyên."
+          }
+        }
+      }
+    },
+    "The archive couldn't be opened.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không mở được tệp nén."
           }
         }
       }
@@ -6426,6 +7514,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tệp nén được lưu cạnh các mục và không bao giờ thay thế gì. Các tệp .DS_Store, ._ và thẻ của Finder không được đưa vào."
+          }
+        }
+      }
+    },
+    "The arrangement macOS had couldn't be read.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không đọc được cách xếp macOS từng có."
+          }
+        }
+      }
+    },
+    "The backup of its memory has failed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nguồn dự phòng cho bộ nhớ của ổ đã hỏng."
+          }
+        }
+      }
+    },
+    "The changed archive didn't pass its check, so the archive was left as it was.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản đã sửa không qua được bước kiểm tra nên tệp nén được giữ nguyên."
           }
         }
       }
@@ -6490,6 +7608,26 @@
         }
       }
     },
+    "The drive reports a problem that can cost data.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ổ báo một vấn đề có thể làm mất dữ liệu."
+          }
+        }
+      }
+    },
+    "The drive reports wear or errors. Its details are on the System page.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ổ báo hao mòn hoặc lỗi. Chi tiết nằm ở trang Hệ thống."
+          }
+        }
+      }
+    },
     "The history fills in while EasyDock runs, one point a minute.": {
       "localizations": {
         "vi": {
@@ -6527,6 +7665,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tên dùng chữ của bảng chữ cái khác và có thể giả mạo một trang nổi tiếng."
+          }
+        }
+      }
+    },
+    "The pages and folders you made in All Apps are replaced. No app is removed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các trang và thư mục bạn đã tạo trong Tất cả app sẽ bị thay. Không app nào bị gỡ."
           }
         }
       }
@@ -6742,6 +7890,16 @@
         }
       }
     },
+    "This ZIP keeps its names in an older Windows encoding and can't be changed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp ZIP này lưu tên theo bảng mã Windows cũ nên không sửa được."
+          }
+        }
+      }
+    },
     "This archive needs a password.": {
       "localizations": {
         "vi": {
@@ -6762,12 +7920,32 @@
         }
       }
     },
+    "This folder is empty.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư mục này trống."
+          }
+        }
+      }
+    },
     "This isn't an archive EasyDock can open.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Đây không phải tệp nén EasyDock mở được."
+          }
+        }
+      }
+    },
+    "This needs permission to control other apps, and macOS doesn't ask for it. Press Allow…, then in System Settings press +, choose EasyDock under Recently Requested, and then Override System Protections.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tính năng này cần quyền điều khiển app khác, và macOS không tự hỏi. Bấm Cho phép…, rồi trong System Settings bấm +, chọn EasyDock dưới Đã yêu cầu gần đây (Recently Requested), sau đó chọn Ghi đè biện pháp bảo vệ hệ thống (Override System Protections)."
           }
         }
       }
@@ -6871,6 +8049,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Để một app có âm lượng riêng, EasyDock lấy tiếng của app đó rồi phát lại nhỏ hơn. macOS yêu cầu quyền Ghi âm hệ thống (System Audio Recording) cho việc này. Không có gì bị ghi lại, lưu vào đĩa hay gửi đi đâu."
+          }
+        }
+      }
+    },
+    "To open All Apps from the Dock, drag its icon from the Finder window into the Dock. EasyDock doesn't change the Dock itself.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để mở Tất cả app từ Dock, hãy kéo icon của nó từ cửa sổ Finder vào Dock. EasyDock không tự đổi Dock."
           }
         }
       }
@@ -7188,6 +8376,16 @@
         }
       }
     },
+    "Unsafe shutdowns": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Số lần tắt không an toàn"
+          }
+        }
+      }
+    },
     "Until turned off": {
       "extractionState": "manual",
       "localizations": {
@@ -7195,6 +8393,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cho tới khi tắt"
+          }
+        }
+      }
+    },
+    "Untitled": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa đặt tên"
           }
         }
       }
@@ -7215,6 +8423,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thời gian hoạt động"
+          }
+        }
+      }
+    },
+    "Use That Arrangement": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dùng cách xếp đó"
+          }
+        }
+      }
+    },
+    "Use the Arrangement macOS Had": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dùng cách xếp macOS từng có"
           }
         }
       }
@@ -7491,12 +8719,32 @@
         }
       }
     },
+    "Worth a look": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần để ý"
+          }
+        }
+      }
+    },
     "Write Email": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Viết email"
+          }
+        }
+      }
+    },
+    "Written": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã ghi"
           }
         }
       }
@@ -7517,6 +8765,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Y"
+          }
+        }
+      }
+    },
+    "Yes": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có"
           }
         }
       }
@@ -7638,6 +8896,16 @@
         }
       }
     },
+    "macOS doesn't let an app read the health of a drive connected by USB without a kernel extension. EasyDock doesn't install one.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS không cho app đọc tình trạng của ổ gắn qua USB nếu không cài kernel extension. EasyDock không cài thứ đó."
+          }
+        }
+      }
+    },
     "macOS is slowing the Mac down to cool it.": {
       "localizations": {
         "vi": {
@@ -7694,6 +8962,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "“%@” đã dùng phím tắt này. Hãy chọn phím tắt khác."
+          }
+        }
+      }
+    },
+    "“%@” is already in this folder. Replace it?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư mục này đã có “%@”. Thay thế mục đó?"
+          }
+        }
+      }
+    },
+    "“Good” only says that the drive reports no problem. A drive can still fail without warning, so keep a backup.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Tốt” chỉ có nghĩa là ổ không tự báo vấn đề nào. Ổ vẫn có thể hỏng mà không báo trước, nên hãy luôn giữ một bản sao lưu."
           }
         }
       }
