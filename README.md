@@ -6,7 +6,7 @@ Everyday Mac utilities, made easy. A native macOS app (Swift, SwiftUI) that brin
 people miss from Windows to the Mac, and keeps a handful of system tools in one place, most of
 them a click away in the menu bar.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/switcher-200-dark.webp"><img src="docs/screenshots/switcher-200-light.webp" alt="The window switcher on ⌘Tab"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/switcher-220-dark.webp"><img src="docs/screenshots/switcher-220-light.webp" alt="The window switcher on ⌘Tab"></picture>
 
 ## What it does
 
@@ -139,24 +139,26 @@ history and what EasyDock moved to the Trash the first time it opens.
 
 <table>
   <tr>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/history-200-dark.webp"><img src="docs/screenshots/history-200-light.webp" alt="The clipboard history next to the pointer"></picture></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/menubar-200-dark.webp"><img src="docs/screenshots/menubar-200-light.webp" alt="The menu bar panel"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/history-220-dark.webp"><img src="docs/screenshots/history-220-light.webp" alt="The clipboard history next to the pointer"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/menubar-220-dark.webp"><img src="docs/screenshots/menubar-220-light.webp" alt="The menu bar panel"></picture></td>
   </tr>
   <tr>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dropzone-200-dark.webp"><img src="docs/screenshots/dropzone-200-light.webp" alt="The Drop Zone shelf holding five files"></picture></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/convert-200-dark.webp"><img src="docs/screenshots/convert-200-light.webp" alt="Quick Convert with pictures and a video"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dropzone-220-dark.webp"><img src="docs/screenshots/dropzone-220-light.webp" alt="The Drop Zone shelf holding five files"></picture></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/convert-220-dark.webp"><img src="docs/screenshots/convert-220-light.webp" alt="Quick Convert with pictures and a video"></picture></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/extract-200-dark.webp"><img src="docs/screenshots/extract-200-light.webp" alt="Extract: two archives done and one asking for its password"></picture></td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/compress-200-dark.webp"><img src="docs/screenshots/compress-200-light.webp" alt="Compress: two folders and a PDF about to go into one ZIP"></picture></td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/extract-220-dark.webp"><img src="docs/screenshots/extract-220-light.webp" alt="Extract: two archives done and one asking for its password"></picture></td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/compress-220-dark.webp"><img src="docs/screenshots/compress-220-light.webp" alt="Compress: two folders and a PDF about to go into one ZIP"></picture></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/archive-200-dark.webp"><img src="docs/screenshots/archive-200-light.webp" alt="An archive open in its window: folders and files with their sizes, two of them chosen"></picture></td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/drives-200-dark.webp"><img src="docs/screenshots/drives-200-light.webp" alt="The System page: memory, storage with the health of each drive, temperature and network"></picture></td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/archive-220-dark.webp"><img src="docs/screenshots/archive-220-light.webp" alt="An archive open in its window: folders and files with their sizes, two of them chosen"></picture></td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/drives-220-dark.webp"><img src="docs/screenshots/drives-220-light.webp" alt="The System page: memory, storage with the health of each drive, temperature and network"></picture></td>
   </tr>
 </table>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/snap-200-dark.webp"><img src="docs/screenshots/snap-200-light.webp" alt="Window Snapping: halves and quarters on Control-Option shortcuts"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/snap-220-dark.webp"><img src="docs/screenshots/snap-220-light.webp" alt="Window Snapping: halves and quarters on Control-Option shortcuts"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/mouse-220-dark.webp"><img src="docs/screenshots/mouse-220-light.webp" alt="Mouse &amp; Trackpad: the middle click with three fingers, the direction of a mouse's wheel, and what a middle click does on the Dock and in the switcher"></picture>
 
 ## Requirements
 
