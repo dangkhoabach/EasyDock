@@ -62,6 +62,47 @@ public enum ShelfItem: Hashable, Sendable {
     case text(String)
 }
 
+/// What is dragged out of VS Code and the editors built on it. The pasteboard
+/// offers a copy of the first file only; the addresses of everything dragged
+/// sit in the data Chromium keeps for a page's own types.
+public enum EditorDrag {
+    public static let pasteboardType = "org.chromium.web-custom-data"
+    private static let addressesType = "application/vnd.code.uri-list"
+
+    /// The paths of the files and folders on this Mac, in the order given.
+    /// Files on another machine or not saved yet have other addresses.
+    public static func paths(in data: Data) -> [String] {
+        guard let addresses = value(of: addressesType, in: [UInt8](data)) else { return [] }
+        return addresses.split(whereSeparator: \.isNewline).compactMap { line in
+            guard let url = URL(string: String(line)), url.isFileURL, (url.host() ?? "").isEmpty else { return nil }
+            return url.path
+        }
+    }
+
+    /// Chromium's layout: the size of what follows, the number of types,
+    /// then each type and its value. Numbers are 32-bit little-endian, texts
+    /// are UTF-16 after their length and filled up to a multiple of four.
+    private static func value(of wanted: String, in bytes: [UInt8]) -> String? {
+        var offset = 4
+        func number() -> Int? {
+            guard offset + 4 <= bytes.count else { return nil }
+            defer { offset += 4 }
+            return (0..<4).reduce(0) { $0 | Int(bytes[offset + $1]) << (8 * $1) }
+        }
+        func text() -> String? {
+            guard let length = number(), length <= (bytes.count - offset) / 2 else { return nil }
+            defer { offset += (length * 2 + 3) / 4 * 4 }
+            return String(decoding: (0..<length).map { UInt16(bytes[offset + $0 * 2]) | UInt16(bytes[offset + $0 * 2 + 1]) << 8 }, as: UTF16.self)
+        }
+        guard let count = number() else { return nil }
+        for _ in 0..<count {
+            guard let type = text(), let value = text() else { return nil }
+            if type == wanted { return value }
+        }
+        return nil
+    }
+}
+
 /// The Drop Zone's items, oldest first, without repeats and up to `limit`.
 public struct DropShelf: Equatable, Sendable {
     public static let limit = 50

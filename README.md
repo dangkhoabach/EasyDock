@@ -356,8 +356,8 @@ Development certificate also keeps the Keychain from asking for the clipboard ke
 Tests:
 
 ```zsh
-cd EasyDockCore && swift test   # 430 tests
-xcodebuild test -project EasyDock.xcodeproj -scheme EasyDockApp -destination 'platform=macOS'   # 165 tests
+cd EasyDockCore && swift test   # 435 tests
+xcodebuild test -project EasyDock.xcodeproj -scheme EasyDockApp -destination 'platform=macOS'   # 166 tests
 ```
 
 The first build also compiles 7-Zip, in about ten seconds for each architecture.

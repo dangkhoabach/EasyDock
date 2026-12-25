@@ -78,3 +78,49 @@ import Testing
         #expect(shelf.items == [.file("/moved/b")])
     }
 }
+
+@Suite struct EditorDragTests {
+    /// Chromium's layout, written the way Chromium writes it.
+    private func data(_ entries: [(String, String)]) -> Data {
+        func number(_ value: Int) -> [UInt8] { (0..<4).map { UInt8(truncatingIfNeeded: value >> (8 * $0)) } }
+        func text(_ text: String) -> [UInt8] {
+            let units = Array(text.utf16)
+            let bytes = units.flatMap { [UInt8(truncatingIfNeeded: $0), UInt8($0 >> 8)] }
+            return number(units.count) + bytes + (units.count % 2 == 1 ? [0, 0] : [])
+        }
+        let body = number(entries.count) + entries.flatMap { text($0.0) + text($0.1) }
+        return Data(number(body.count) + body)
+    }
+
+    private let type = "application/vnd.code.uri-list"
+
+    @Test func everyFileAndFolderIsFound() {
+        let data = data([("CodeEditors", "[{}]"), (type, "file:///Users/me/Project\r\nfile:///Users/me/a.swift\r\nfile:///Users/me/b.swift"), ("ResourceURLs", "[]")])
+        #expect(EditorDrag.paths(in: data) == ["/Users/me/Project", "/Users/me/a.swift", "/Users/me/b.swift"])
+    }
+
+    /// Spaces, accents and signs come encoded; a tab adds the selected line.
+    @Test func namesAreDecodedAndTheLineIsLeftOut() {
+        let data = data([(type, "file:///Users/me/C%C3%A0%20ph%C3%AA%20%231.txt#L10,2")])
+        #expect(EditorDrag.paths(in: data) == ["/Users/me/Cà phê #1.txt"])
+    }
+
+    @Test func whatIsNotOnThisMacIsLeftOut() {
+        let data = data([(type, "vscode-remote://ssh-remote%2Bhost/etc/hosts\r\nuntitled:Untitled-1\r\nfile://server/share/a.txt\r\nfile:///Users/me/a.txt")])
+        #expect(EditorDrag.paths(in: data) == ["/Users/me/a.txt"])
+    }
+
+    @Test func otherDragsHaveNone() {
+        #expect(EditorDrag.paths(in: data([("chromium/x-drag-id", "0123")])).isEmpty)
+        #expect(EditorDrag.paths(in: data([])).isEmpty)
+    }
+
+    /// Cut off anywhere, or with a length past the end: nothing, no crash.
+    @Test func brokenDataIsIgnored() {
+        let whole = data([(type, "file:///Users/me/a.txt")])
+        for length in 0..<whole.count - 4 {
+            #expect(EditorDrag.paths(in: whole.prefix(length)).isEmpty)
+        }
+        #expect(EditorDrag.paths(in: Data(repeating: 0xFF, count: 64)).isEmpty)
+    }
+}

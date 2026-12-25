@@ -222,8 +222,16 @@ final class DropZoneController {
     }
 
     /// Takes in a drop: files as they are, promised files into the cache,
-    /// links, pictures without a file, and text.
-    func accept(_ pasteboard: NSPasteboard) -> Bool {
+    /// links, pictures without a file, and text. `source` is the app the
+    /// drag most likely comes from: the one in front, as the shelf never is.
+    func accept(_ pasteboard: NSPasteboard, from source: URL? = NSWorkspace.shared.frontmostApplication?.bundleURL) -> Bool {
+        if let source, Self.isCodeEditor(source), let data = pasteboard.data(forType: .init(EditorDrag.pasteboardType)) {
+            let paths = EditorDrag.paths(in: data).filter(FileManager.default.fileExists(atPath:))
+            if !paths.isEmpty {
+                add(paths.map { .file($0) })
+                return true
+            }
+        }
         if let files = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL], !files.isEmpty {
             add(files.map { .file($0.path) })
             return true
@@ -249,6 +257,12 @@ final class DropZoneController {
             return true
         }
         return false
+    }
+
+    /// VS Code or an editor built on it. Any web page can claim to drag the
+    /// files of an editor, so the claim counts only when it comes from one.
+    private static func isCodeEditor(_ app: URL) -> Bool {
+        FileManager.default.fileExists(atPath: app.appending(path: "Contents/Resources/app/product.json").path)
     }
 
     /// Each file is reported on `promiseQueue`. Without `@Sendable` the
