@@ -52,6 +52,7 @@ import Testing
             memoryPressureAlerts: false,
             driveHealthAlerts: false,
             launcherEnabled: false,
+            launcherPinch: true,
             quitIdleApps: ["com.example.render": 60, "com.example.chat": 15],
             extractTrashArchives: true,
             archiveOpenAction: .browse,

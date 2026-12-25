@@ -204,6 +204,41 @@ private enum Fixture {
 
 /// The grid's view and its window's content, in a window that is never put
 /// on a screen, with mouse events made here.
+@Suite struct IconThumbnailsTests {
+    private func folder() throws -> URL {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("icons-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
+    }
+
+    private func bytes(_ image: CGImage?) -> Data? { image?.dataProvider?.data as Data? }
+
+    @Test func anAppBehindALinkGetsItsOwnIconWithoutTheArrow() throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        // An app every Mac has, and a link to it as Safari is one in /Applications.
+        let app = "/System/Applications/Calculator.app"
+        let link = folder.appendingPathComponent("Linked.app").path
+        try FileManager.default.createSymbolicLink(atPath: link, withDestinationPath: app)
+        let own = try #require(bytes(IconThumbnails.icon(of: app, pixels: 64, look: "", in: folder.appendingPathComponent("own"))))
+        let linked = try #require(bytes(IconThumbnails.icon(of: link, pixels: 64, look: "", in: folder.appendingPathComponent("linked"))))
+        #expect(own == linked)
+    }
+
+    @Test func anIconDrawnInOneStyleIsNotReadBackInAnother() throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let app = "/System/Applications/Calculator.app"
+        func files() -> Int { ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []).count }
+        #expect(IconThumbnails.file(for: app, pixels: 64, look: "dark") != IconThumbnails.file(for: app, pixels: 64, look: "tinted"))
+        #expect(IconThumbnails.file(for: app, pixels: 64, look: "dark") == IconThumbnails.file(for: app, pixels: 64, look: "dark"))
+        #expect(IconThumbnails.icon(of: app, pixels: 64, look: "dark", in: folder) != nil && files() == 1)
+        #expect(IconThumbnails.icon(of: app, pixels: 64, look: "tinted", in: folder) != nil && files() == 2)
+        // The first style again: its file is there already.
+        #expect(IconThumbnails.icon(of: app, pixels: 64, look: "dark", in: folder) != nil && files() == 2)
+    }
+}
+
 @MainActor
 @Suite(.serialized) struct LauncherGridViewTests {
     private func window(_ view: NSView, size: CGSize = CGSize(width: 1280, height: 800)) -> NSWindow {
@@ -663,6 +698,39 @@ private enum Fixture {
         controller.isEnabled = { true }
         controller.showsOnScreen = false
         return controller
+    }
+
+    @Test func aPinchShowsTheGridAndASpreadHidesIt() throws {
+        let controller = try controller()
+        controller.pinched(.spread)
+        #expect(!controller.isOpen)
+        controller.pinched(.pinch)
+        #expect(controller.isOpen)
+        // A second pinch leaves it as it is.
+        controller.pinched(.pinch)
+        #expect(controller.isOpen)
+        controller.pinched(.spread)
+        #expect(!controller.isOpen)
+
+        controller.isEnabled = { false }
+        controller.pinched(.pinch)
+        #expect(!controller.isOpen)
+    }
+
+    @Test func onlyTheFingersPressingATrackpadAreRead() {
+        // Three touches as a trackpad hands them over, 96 bytes each: one
+        // pressing, one coming down, one only near the pad.
+        let touches = UnsafeMutableRawPointer.allocate(byteCount: 96 * 3, alignment: 8)
+        defer { touches.deallocate() }
+        touches.initializeMemory(as: UInt8.self, repeating: 0, count: 96 * 3)
+        let made: [(state: Int32, x: Float, y: Float)] = [(4, 0.25, 0.5), (3, 0.75, 1), (2, 0.5, 0.5)]
+        for (index, touch) in made.enumerated() {
+            (touches + index * 96).storeBytes(of: touch.state, toByteOffset: 20, as: Int32.self)
+            (touches + index * 96).storeBytes(of: touch.x, toByteOffset: 32, as: Float.self)
+            (touches + index * 96).storeBytes(of: touch.y, toByteOffset: 36, as: Float.self)
+        }
+        #expect(PrivateAPIs.fingersDown(touches, count: 3) == [.init(x: 0.25, y: 0.5), .init(x: 0.75, y: 1)])
+        #expect(PrivateAPIs.fingersDown(touches, count: 0).isEmpty)
     }
 
     @Test func theDockIconsNotificationShowsTheGridAndTheNextOneHidesIt() async throws {

@@ -46,6 +46,15 @@ struct DockWindowsView: View {
                     HotKeyRecorderView(title: "Show or hide All Apps", action: .launcher, manager: hotKeys)
                         .disabled(!viewModel.settings.launcherEnabled)
                 }
+                if PrivateAPIs.canReadTrackpads {
+                    Toggle("Open with a pinch of thumb and three fingers (experimental)", isOn: $viewModel.settings.launcherPinch)
+                        .disabled(!viewModel.settings.launcherEnabled)
+                    if viewModel.settings.launcherPinch {
+                        Text("Spreading them closes the grid. For this EasyDock reads where the fingers are on the trackpad, through a part of macOS that Apple doesn't document, and keeps none of it. macOS answers the same pinch with its own Apps: turn off Apps and Show Desktop in System Settings, under Trackpad, More Gestures, or both will open.")
+                            .font(.caption)
+                            .foregroundStyle(Theme.muted)
+                    }
+                }
                 HStack(spacing: 10) {
                     if LauncherController.shared.canImportOldArrangement {
                         Button("Use the Arrangement macOS Had") { imported = LauncherController.shared.importOldArrangement() }
@@ -124,5 +133,7 @@ struct DockWindowsView: View {
             viewModel.loadIfNeeded()
             stageManager.refresh()
         }
+        .onChange(of: viewModel.settings.launcherPinch) { LauncherController.shared.followPinchSwitch() }
+        .onChange(of: viewModel.settings.launcherEnabled) { LauncherController.shared.followPinchSwitch() }
     }
 }

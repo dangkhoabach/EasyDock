@@ -36,7 +36,9 @@ them a click away in the menu bar.
   search that starts as you type, with or without accents. Drag an app to move it, onto another
   app to make a folder, or to the side of the screen for the next page. It opens with ⌃⌥L, from
   the menu bar panel, or from an icon of its own that you can drag into the Dock, and on a Mac
-  that was upgraded it can take over the pages and folders you had before.
+  that was upgraded it can take over the pages and folders you had before. As an experiment,
+  off until you switch it on, a pinch of thumb and three fingers on the trackpad opens it and
+  spreading them closes it.
 - **Clipboard history.** Text, rich text, images and files, searchable, with pinned items, stored
   encrypted on your Mac. Colors show as swatches, and links and code have their own icon. Open it
   from the menu bar or with ⌘⇧V near the pointer; Return pastes, ⌥Return pastes plain text. Copies
@@ -128,6 +130,8 @@ Cleanup, EasyDock's cleaner until 1.11, is now an app of its own:
 [CleanAway](https://github.com/dangkhoabach/CleanAway). It brings over the schedule, the
 history and what EasyDock moved to the Trash the first time it opens.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/allapps-200-dark.webp"><img src="docs/screenshots/allapps-200-light.webp" alt="All Apps: a page of apps over the whole screen, with the search field above and the page dots below"></picture>
+
 <table>
   <tr>
     <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/history-200-dark.webp"><img src="docs/screenshots/history-200-light.webp" alt="The clipboard history next to the pointer"></picture></td>
@@ -140,6 +144,10 @@ history and what EasyDock moved to the Trash the first time it opens.
   <tr>
     <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/extract-200-dark.webp"><img src="docs/screenshots/extract-200-light.webp" alt="Extract: two archives done and one asking for its password"></picture></td>
     <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/compress-200-dark.webp"><img src="docs/screenshots/compress-200-light.webp" alt="Compress: two folders and a PDF about to go into one ZIP"></picture></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/archive-200-dark.webp"><img src="docs/screenshots/archive-200-light.webp" alt="An archive open in its window: folders and files with their sizes, two of them chosen"></picture></td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/drives-200-dark.webp"><img src="docs/screenshots/drives-200-light.webp" alt="The System page: memory, storage with the health of each drive, temperature and network"></picture></td>
   </tr>
 </table>
 
@@ -200,7 +208,9 @@ Download the latest version from
   an app you turned down plays.
 - All Apps keeps where you put each app, in EasyDock's database on your Mac, and no record of
   what you open. The arrangement the grid of macOS 15 left behind is read from a copy, and only
-  when you ask for it.
+  when you ask for it. The pinch that opens it, when you switch it on, reads where the fingers
+  are on the trackpad: only how far apart they were as the hand came down is held, in memory,
+  until the hand leaves. Nothing of it is stored, logged or sent.
 - A drive's health is read on your Mac. Its serial number is used only to tell drives apart
   while EasyDock runs: it is not stored and not logged.
 - A file you look at inside an archive is taken out to a temporary folder first, which is
@@ -229,6 +239,7 @@ or one that answers differently, shows that its health can't be read.
 | `SLSEventIsAppUnresponsive` | Whether an app has stopped taking its events, for Not Responding in Processes |
 | `TCCAccessPreflight`, `TCCAccessRequest` | Know whether System Audio Recording is allowed, and ask for it: a tap made without it plays silence in the app's place |
 | The `NVMe SMART Capable` plug-in and its `SMARTReadData` | The health record of an NVMe drive, the one `smartctl` reads, with no administrator rights |
+| `MTDeviceCreateList`, `MTRegisterContactFrameCallback`, `MTUnregisterContactFrameCallback`, `MTDeviceStart`, `MTDeviceStop` | Where the fingers are on the trackpad, to tell the pinch that opens All Apps while another app is in front. Only while that switch is on, and with no permission asked |
 | `IOPSCopyPowerSourcesByType` | The battery of connected mice, keyboards and headphones, as `pmset -g accps` lists them, with no Bluetooth permission |
 
 The system's ⌘Tab setting is shared by the whole system and outlives the app, so EasyDock turns
@@ -268,10 +279,13 @@ the system.
   silicon too. Not Responding is the window server's word, which comes some seconds after an
   app stopped taking clicks or keys, and never for an app nobody touches.
 - All Apps shows the apps in `/Applications`, `/System/Applications` and `~/Applications`, three
-  folders deep. It has no pinch gesture and no hot corner, apps can't be deleted from it or
-  dragged from it into the Dock, and its icon gets into the Dock only by your own hand: macOS
-  gives other apps no supported way to add one. The arrangement of the grid macOS 15 had can
-  be brought over only where macOS still keeps its file.
+  folders deep. It has no hot corner, apps can't be deleted from it or dragged from it into
+  the Dock, and its icon gets into the Dock only by your own hand: macOS gives other apps no
+  supported way to add one. The arrangement of the grid macOS 15 had can be brought over only
+  where macOS still keeps its file. The pinch is an experiment: macOS answers the same
+  gesture with its own Apps, so both open unless Apps and Show Desktop are turned off in
+  System Settings › Trackpad › More Gestures, and a later macOS may take away what it reads
+  the trackpad with, in which case the switch is no longer shown.
 - Drive health: only NVMe drives that answer without administrator rights. The built-in drive
   of an Apple silicon Mac does; drives in most USB enclosures, SATA drives and disk images
   don't, and say so. A drive answers one program at a time, so while another app reads it
@@ -308,8 +322,9 @@ the system.
   need their sound taken, and the arithmetic of the audio callback, and for the archive
   window: the tree of what an archive lists and what a change asks 7-Zip for, what an NVMe
   health record means, and for All Apps: which apps there are, the pages and folders and every
-  way to change them, where each icon stands on a screen, the search, and the arrangement the
-  grid of macOS 15 kept. It is tested headless.
+  way to change them, where each icon stands on a screen, the search, the arrangement the
+  grid of macOS 15 kept, and what tells a pinch from the other things a hand does on a
+  trackpad. It is tested headless.
 - **`EasyDockApp`** (SwiftUI and AppKit): the menu bar panel, the main window, event taps,
   Accessibility, ScreenCaptureKit, Core Audio process taps, power assertions and the system
   readers. The grid of All Apps is drawn with Core Animation layers in a panel that takes the
@@ -341,8 +356,8 @@ Development certificate also keeps the Keychain from asking for the clipboard ke
 Tests:
 
 ```zsh
-cd EasyDockCore && swift test   # 423 tests
-xcodebuild test -project EasyDock.xcodeproj -scheme EasyDockApp -destination 'platform=macOS'   # 157 tests
+cd EasyDockCore && swift test   # 430 tests
+xcodebuild test -project EasyDock.xcodeproj -scheme EasyDockApp -destination 'platform=macOS'   # 161 tests
 ```
 
 The first build also compiles 7-Zip, in about ten seconds for each architecture.

@@ -5276,6 +5276,16 @@
         }
       }
     },
+    "Open with a pinch of thumb and three fingers (experimental)": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở bằng cách chụm ngón cái và ba ngón tay (thử nghiệm)"
+          }
+        }
+      }
+    },
     "Opened %@": {
       "extractionState": "manual",
       "localizations": {
@@ -7036,6 +7046,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chia thành nhiều phần"
+          }
+        }
+      }
+    },
+    "Spreading them closes the grid. For this EasyDock reads where the fingers are on the trackpad, through a part of macOS that Apple doesn't document, and keeps none of it. macOS answers the same pinch with its own Apps: turn off Apps and Show Desktop in System Settings, under Trackpad, More Gestures, or both will open.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở rộng các ngón tay thì lưới đóng. Để làm việc này, EasyDock đọc vị trí các ngón tay trên bàn di chuột qua một phần của macOS mà Apple không công bố tài liệu, và không lưu lại gì. macOS cũng đáp lại đúng cử chỉ này bằng màn hình Ứng dụng của nó: hãy tắt Ứng dụng và Hiển thị Màn hình nền trong Cài đặt hệ thống, mục Bàn di chuột, Cử chỉ khác, nếu không cả hai sẽ cùng mở."
           }
         }
       }

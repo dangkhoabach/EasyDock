@@ -231,4 +231,68 @@ enum PrivateAPIs {
         _ = postEventRecord(&psn, &bytes)
         return true
     }
+
+    // MARK: - Trackpads
+
+    /// What a trackpad calls with the fingers on it: the trackpad, its
+    /// touches, how many there are, the time in seconds, the frame's number.
+    typealias TrackpadFrame = @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, Int32, Double, Int32) -> Int32
+    private typealias TrackpadList = @convention(c) () -> Unmanaged<CFArray>?
+    private typealias TrackpadCallback = @convention(c) (UnsafeMutableRawPointer, TrackpadFrame) -> Void
+    private typealias TrackpadStart = @convention(c) (UnsafeMutableRawPointer, Int32) -> Int32
+    private typealias TrackpadStop = @convention(c) (UnsafeMutableRawPointer) -> Int32
+
+    nonisolated(unsafe) private static let multitouch = dlopen("/System/Library/PrivateFrameworks/MultitouchSupport.framework/MultitouchSupport", RTLD_LAZY)
+
+    private static func trackpadSymbol<T>(_ name: String, as type: T.Type) -> T? {
+        multitouch.flatMap { dlsym($0, name) }.map { unsafeBitCast($0, to: type) }
+    }
+
+    private static let trackpadList = trackpadSymbol("MTDeviceCreateList", as: TrackpadList.self)
+    private static let trackpadRegister = trackpadSymbol("MTRegisterContactFrameCallback", as: TrackpadCallback.self)
+    private static let trackpadUnregister = trackpadSymbol("MTUnregisterContactFrameCallback", as: TrackpadCallback.self)
+    private static let trackpadStart = trackpadSymbol("MTDeviceStart", as: TrackpadStart.self)
+    private static let trackpadStop = trackpadSymbol("MTDeviceStop", as: TrackpadStop.self)
+
+    /// False when macOS no longer has the calls that read a trackpad.
+    static var canReadTrackpads: Bool {
+        trackpadList != nil && trackpadRegister != nil && trackpadUnregister != nil && trackpadStart != nil && trackpadStop != nil
+    }
+
+    /// Every trackpad starts telling `frame` where the fingers on it are,
+    /// with no permission needed. What comes back goes to `stopTrackpads`;
+    /// it is empty on a Mac without a trackpad, or without the calls.
+    static func startTrackpads(_ frame: TrackpadFrame) -> [AnyObject] {
+        guard canReadTrackpads, let trackpads = trackpadList?()?.takeRetainedValue() as [AnyObject]? else { return [] }
+        return trackpads.filter { trackpad in
+            let pointer = Unmanaged.passUnretained(trackpad).toOpaque()
+            trackpadRegister?(pointer, frame)
+            if trackpadStart?(pointer, 0) == 0 { return true }
+            trackpadUnregister?(pointer, frame)
+            return false
+        }
+    }
+
+    static func stopTrackpads(_ trackpads: [AnyObject], _ frame: TrackpadFrame) {
+        for trackpad in trackpads {
+            let pointer = Unmanaged.passUnretained(trackpad).toOpaque()
+            trackpadUnregister?(pointer, frame)
+            _ = trackpadStop?(pointer)
+        }
+    }
+
+    /// Where the fingers pressing a trackpad are, out of the touches a
+    /// frame brings. A touch is 96 bytes: the Int32 at 20 is its state, 3
+    /// as the finger comes down and 4 while it stays, and the two Floats at
+    /// 32 are its place, 0…1 across the pad and 0…1 up it. The layout is
+    /// the one OpenMultitouchSupport (MIT) documents.
+    static func fingersDown(_ touches: UnsafeMutableRawPointer, count: Int) -> [PinchRecognizer.Finger] {
+        (0..<count).compactMap { index in
+            let touch = touches + index * 96
+            let state = touch.loadUnaligned(fromByteOffset: 20, as: Int32.self)
+            guard state == 3 || state == 4 else { return nil }
+            return PinchRecognizer.Finger(x: Double(touch.loadUnaligned(fromByteOffset: 32, as: Float.self)),
+                                          y: Double(touch.loadUnaligned(fromByteOffset: 36, as: Float.self)))
+        }
+    }
 }

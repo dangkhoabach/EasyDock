@@ -86,7 +86,9 @@ struct DriveRow: View {
                 .foregroundStyle(Theme.muted)
                 .lineLimit(1)
             } else {
-                unreadable.foregroundStyle(Theme.muted)
+                // The whole reason, on as many lines as it takes: cut short it
+                // says nothing.
+                unreadable.foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             }
         }
         .font(.caption)

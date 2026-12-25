@@ -76,6 +76,9 @@ public struct AppSettings: Equatable, Sendable {
     public var driveHealthAlerts: Bool
     /// The full-screen grid of apps can be opened.
     public var launcherEnabled: Bool
+    /// A pinch of a thumb and three fingers on the trackpad opens the grid.
+    /// Off by default: it means reading the trackpad all the time.
+    public var launcherPinch: Bool
     /// Bundle identifier to minutes unused before the app is quit.
     public var quitIdleApps: [String: Int]
     /// An archive, every part of it, goes to the Trash once extracted.
@@ -149,6 +152,7 @@ public struct AppSettings: Equatable, Sendable {
         memoryPressureAlerts: true,
         driveHealthAlerts: true,
         launcherEnabled: true,
+        launcherPinch: false,
         quitIdleApps: [:],
         extractTrashArchives: false,
         archiveOpenAction: .extract,
@@ -215,6 +219,7 @@ public struct SettingsRepository: Sendable {
                 memoryPressureAlerts: try AppSettingsStore.get(db, key: "memory_pressure_alerts", default: "1") == "1",
                 driveHealthAlerts: try AppSettingsStore.get(db, key: "drive_health_alerts", default: "1") == "1",
                 launcherEnabled: try AppSettingsStore.get(db, key: "launcher_enabled", default: "1") == "1",
+                launcherPinch: try AppSettingsStore.get(db, key: "launcher_pinch", default: "0") == "1",
                 quitIdleApps: IdleQuit.decode(try AppSettingsStore.get(db, key: "quit_idle_apps", default: "")),
                 extractTrashArchives: try AppSettingsStore.get(db, key: "extract_trash_archives", default: "0") == "1",
                 archiveOpenAction: ArchiveOpenAction(rawValue: try AppSettingsStore.get(db, key: "archive_open_action", default: d.archiveOpenAction.rawValue)) ?? d.archiveOpenAction,
@@ -268,6 +273,7 @@ public struct SettingsRepository: Sendable {
             try AppSettingsStore.set(db, key: "memory_pressure_alerts", value: settings.memoryPressureAlerts ? "1" : "0")
             try AppSettingsStore.set(db, key: "drive_health_alerts", value: settings.driveHealthAlerts ? "1" : "0")
             try AppSettingsStore.set(db, key: "launcher_enabled", value: settings.launcherEnabled ? "1" : "0")
+            try AppSettingsStore.set(db, key: "launcher_pinch", value: settings.launcherPinch ? "1" : "0")
             try AppSettingsStore.set(db, key: "quit_idle_apps", value: IdleQuit.encode(settings.quitIdleApps))
             try AppSettingsStore.set(db, key: "extract_trash_archives", value: settings.extractTrashArchives ? "1" : "0")
             try AppSettingsStore.set(db, key: "archive_open_action", value: settings.archiveOpenAction.rawValue)

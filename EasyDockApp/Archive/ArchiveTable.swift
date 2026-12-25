@@ -65,6 +65,9 @@ struct ArchiveTable: NSViewRepresentable {
         table.allowsColumnReordering = false
         table.columnAutoresizingStyle = .firstColumnOnlyAutoresizingStyle
         table.headerView = ArchiveHeaderView(frame: NSRect(x: 0, y: 0, width: 0, height: 28))
+        // With scroll bars always shown, AppKit fills the corner above the
+        // scroller with a grey of its own, which stands out on a dark card.
+        table.cornerView = nil
         for column in Column.allCases {
             let tableColumn = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(column.rawValue))
             tableColumn.headerCell = ArchiveHeaderCell(textCell: "")
@@ -486,12 +489,14 @@ final class ArchiveTableView: NSTableView {
 
     override func acceptsPreviewPanelControl(_ panel: QLPreviewPanel!) -> Bool { true }
 
+    // AppKit calls the two below on the main thread, which their
+    // declarations don't say.
     override func beginPreviewPanelControl(_ panel: QLPreviewPanel!) {
-        panel.dataSource = coordinator
+        MainActor.assumeIsolated { panel.dataSource = coordinator }
     }
 
     override func endPreviewPanelControl(_ panel: QLPreviewPanel!) {
-        panel.dataSource = nil
+        MainActor.assumeIsolated { panel.dataSource = nil }
     }
 }
 

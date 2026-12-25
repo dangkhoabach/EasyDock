@@ -60,6 +60,8 @@ final class LauncherController {
             MainActor.assumeIsolated { self?.toggle() }
         }
         guard !Self.isTesting else { return }
+        TrackpadPinch.shared.onGesture = { [weak self] in self?.pinched($0) }
+        followPinchSwitch()
         // Opened by the icon in the Dock while EasyDock wasn't running.
         if CommandLine.arguments.contains("--show-all-apps") {
             DispatchQueue.main.async { [weak self] in self?.show() }
@@ -69,6 +71,21 @@ final class LauncherController {
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
             guard let self, self.isEnabled(), self.panel == nil, let screen = NSScreen.main else { return }
             Task { await self.prepare(for: screen) }
+        }
+    }
+
+    /// The trackpad is read only while the grid and the pinch are both
+    /// switched on in Settings.
+    func followPinchSwitch() {
+        guard !Self.isTesting else { return }
+        TrackpadPinch.shared.isOn = isEnabled() && SettingsViewModel.shared.settings.launcherPinch
+    }
+
+    /// A pinch on the trackpad opens the grid, and the spread closes it.
+    func pinched(_ gesture: PinchRecognizer.Gesture) {
+        switch gesture {
+        case .pinch: show()
+        case .spread: close()
         }
     }
 
