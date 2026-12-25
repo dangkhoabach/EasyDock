@@ -230,12 +230,7 @@ final class DropZoneController {
         }
         if let promises = pasteboard.readObjects(forClasses: [NSFilePromiseReceiver.self]) as? [NSFilePromiseReceiver], !promises.isEmpty,
            let folder = newCacheFolder() {
-            for promise in promises {
-                promise.receivePromisedFiles(atDestination: folder, options: [:], operationQueue: promiseQueue) { url, error in
-                    guard error == nil else { return }
-                    Task { @MainActor in DropZoneController.shared.add([.file(url.path)]) }
-                }
-            }
+            receive(promises, into: folder)
             return true
         }
         if let links = pasteboard.readObjects(forClasses: [NSURL.self]) as? [URL], !links.isEmpty {
@@ -254,6 +249,18 @@ final class DropZoneController {
             return true
         }
         return false
+    }
+
+    /// Each file is reported on `promiseQueue`. Without `@Sendable` the
+    /// closure belongs to the main actor, and Swift ends the app when it
+    /// runs anywhere else.
+    func receive(_ promises: [NSFilePromiseReceiver], into folder: URL) {
+        for promise in promises {
+            promise.receivePromisedFiles(atDestination: folder, options: [:], operationQueue: promiseQueue) { @Sendable url, error in
+                guard error == nil else { return }
+                Task { @MainActor in DropZoneController.shared.add([.file(url.path)]) }
+            }
+        }
     }
 
     /// A folder of its own for each drop, so two files with the same name
