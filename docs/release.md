@@ -45,7 +45,7 @@ this Mac when the date comes.
    `SUPublicEDKey` in `EasyDockApp/Info.plist` is its public half. Only if it ever has to be
    regenerated:
    ```bash
-   .sparkle-tools/2.10.0/bin/generate_keys --account easydock
+   .sparkle-tools/2.11.1/bin/generate_keys --account easydock
    ```
    `--account` is required: without it the tools fall back to the default account and sign
    with another app's key. A new key pair means every installed copy rejects the next update.
@@ -90,7 +90,7 @@ on like the real app; the installed copy turns it off again within half a second
   Library validation is lifted so that a build from source signed ad-hoc or self-signed can
   still load Sparkle. Hardened Runtime gives the camera only to an app with `device.camera`, for
   Scan with Camera.
-- **Sparkle is pinned to an exact version** (`2.10.0`), and `Package.resolved` is committed.
+- **Sparkle is pinned to an exact version** (`2.11.1`), and `Package.resolved` is committed.
   Bumping it is a deliberate edit that comes with reading Sparkle's release notes, and with
   updating `SPARKLE_VERSION` and `SPARKLE_SHA256` in `release.sh`.
 - **7-Zip** (`Contents/Helpers/7zz`, which extracts archives) is built from the source in
