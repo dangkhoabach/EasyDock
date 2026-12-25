@@ -39,6 +39,11 @@ them a click away in the menu bar.
   that was upgraded it can take over the pages and folders you had before. As an experiment,
   off until you switch it on, a pinch of thumb and three fingers on the trackpad opens it and
   spreading them closes it.
+- **Mouse & Trackpad.** Three fingers on the trackpad make a middle click, pressed or tapped, and
+  pressed and held they drag with the middle button; apps you choose keep their own three fingers.
+  A mouse can scroll the other way than the trackpad, which macOS has one setting for. A middle
+  click on a Dock icon opens a new window of the app, and one on a window in the switcher closes
+  it. Each is off until you switch it on.
 - **Clipboard history.** Text, rich text, images and files, searchable, with pinned items, stored
   encrypted on your Mac. Colors show as swatches, and links and code have their own icon. Open it
   from the menu bar or with ⌘⇧V near the pointer; Return pastes, ⌥Return pastes plain text. Copies
@@ -159,7 +164,7 @@ macOS 14 Sonoma or later, Apple silicon or Intel.
 
 | Permission | Used for | Without it |
 | :--- | :--- | :--- |
-| Accessibility | Dock clicks, the window switcher, window snapping, pasting from the clipboard history, pinning a window | Those stay off; the rest works |
+| Accessibility | Dock clicks, the window switcher, window snapping, Mouse & Trackpad, pasting from the clipboard history, pinning a window | Those stay off; the rest works |
 | Screen Recording | Pictures of windows in the switcher, the copy of a pinned window, reading QR codes on screen | The switcher shows app icons instead, windows can't be pinned, and codes are read only from pictures and the camera |
 | System Audio Recording | App Volume: the sound of an app you turned down is taken and played back quieter | Asked when you allow it in App Volume; until then every app plays at its own volume |
 | Camera | Reading a code you hold up, only while the Scan with Camera window is open | Asked the first time that window opens; the other ways of reading codes still work |
@@ -240,6 +245,7 @@ or one that answers differently, shows that its health can't be read.
 | `TCCAccessPreflight`, `TCCAccessRequest` | Know whether System Audio Recording is allowed, and ask for it: a tap made without it plays silence in the app's place |
 | The `NVMe SMART Capable` plug-in and its `SMARTReadData` | The health record of an NVMe drive, the one `smartctl` reads, with no administrator rights |
 | `MTDeviceCreateList`, `MTRegisterContactFrameCallback`, `MTUnregisterContactFrameCallback`, `MTDeviceStart`, `MTDeviceStop` | Where the fingers are on the trackpad, to tell the pinch that opens All Apps while another app is in front. Only while that switch is on, and with no permission asked |
+| `CGEventCopyIOHIDEvent`, `IOHIDEventGetSenderID` | Which device a scroll or a press came from, to tell a Magic Mouse from a trackpad. Without them, whatever scrolls as a trackpad does counts as one |
 | `IOPSCopyPowerSourcesByType` | The battery of connected mice, keyboards and headphones, as `pmset -g accps` lists them, with no Bluetooth permission |
 
 The system's ⌘Tab setting is shared by the whole system and outlives the app, so EasyDock turns
@@ -286,6 +292,10 @@ the system.
   gesture with its own Apps, so both open unless Apps and Show Desktop are turned off in
   System Settings › Trackpad › More Gestures, and a later macOS may take away what it reads
   the trackpad with, in which case the switch is no longer shown.
+- Mouse & Trackpad: with Three finger drag on in System Settings, pressing with three fingers is
+  left to it and only tapping makes a middle click. An app opens a new window from the Dock only
+  if it has a command for one in its menus; the others come to the front. Scrolling sent by
+  another program, a remote desktop or a mouse's own driver, keeps the direction it was given.
 - Drive health: only NVMe drives that answer without administrator rights. The built-in drive
   of an Apple silicon Mac does; drives in most USB enclosures, SATA drives and disk images
   don't, and say so. A drive answers one program at a time, so while another app reads it
@@ -323,8 +333,9 @@ the system.
   window: the tree of what an archive lists and what a change asks 7-Zip for, what an NVMe
   health record means, and for All Apps: which apps there are, the pages and folders and every
   way to change them, where each icon stands on a screen, the search, the arrangement the
-  grid of macOS 15 kept, and what tells a pinch from the other things a hand does on a
-  trackpad. It is tested headless.
+  grid of macOS 15 kept, and what tells a pinch or a three-finger tap from the
+  other things a hand does on a trackpad, a mouse's scrolling from a trackpad's, and an app's New
+  Window command from the rest of its menus. It is tested headless.
 - **`EasyDockApp`** (SwiftUI and AppKit): the menu bar panel, the main window, event taps,
   Accessibility, ScreenCaptureKit, Core Audio process taps, power assertions and the system
   readers. The grid of All Apps is drawn with Core Animation layers in a panel that takes the
@@ -356,8 +367,8 @@ Development certificate also keeps the Keychain from asking for the clipboard ke
 Tests:
 
 ```zsh
-cd EasyDockCore && swift test   # 435 tests
-xcodebuild test -project EasyDock.xcodeproj -scheme EasyDockApp -destination 'platform=macOS'   # 166 tests
+cd EasyDockCore && swift test   # 446 tests
+xcodebuild test -project EasyDock.xcodeproj -scheme EasyDockApp -destination 'platform=macOS'   # 171 tests
 ```
 
 The first build also compiles 7-Zip, in about ten seconds for each architecture.

@@ -11,7 +11,7 @@ final class SwitcherPanel: NSPanel {
     static let padding: CGFloat = 16
     static let maxColumns = 6
 
-    init(onPick: @escaping (Int) -> Void) {
+    init(onPick: @escaping (Int) -> Void, onClose: @escaping (Int) -> Void) {
         super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
         isFloatingPanel = true
         level = .popUpMenu
@@ -29,7 +29,7 @@ final class SwitcherPanel: NSPanel {
         background.wantsLayer = true
         background.layer?.cornerRadius = 16
         background.layer?.masksToBounds = true
-        let hosting = NSHostingView(rootView: SwitcherView(onPick: onPick))
+        let hosting = NSHostingView(rootView: SwitcherView(onPick: onPick, onClose: onClose))
         hosting.safeAreaRegions = []
         hosting.translatesAutoresizingMaskIntoConstraints = false
         background.addSubview(hosting)
@@ -62,6 +62,7 @@ final class SwitcherPanel: NSPanel {
 
 private struct SwitcherView: View {
     let onPick: (Int) -> Void
+    let onClose: (Int) -> Void
     private let state = SwitcherState.shared
     private let thumbnails = ThumbnailCache.shared
 
@@ -82,6 +83,7 @@ private struct SwitcherView: View {
                                 tile(items[index], selected: index == selectedIndex)
                                     .id(items[index].id)
                                     .onTapGesture { onPick(index) }
+                                    .overlay { MiddleClickArea { onClose(index) } }
                             }
                         }
                     }
@@ -124,5 +126,32 @@ private struct SwitcherView: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+/// Takes the middle click, which SwiftUI has no gesture for, and lets every
+/// other one through to the tile under it.
+struct MiddleClickArea: NSViewRepresentable {
+    let action: () -> Void
+
+    func makeNSView(context: Context) -> Area { Area() }
+    func updateNSView(_ view: Area, context: Context) { view.action = action }
+
+    final class Area: NSView {
+        var action: () -> Void = {}
+
+        override func hitTest(_ point: NSPoint) -> NSView? {
+            switch NSApp.currentEvent?.type {
+            case .otherMouseDown, .otherMouseUp, .otherMouseDragged: super.hitTest(point)
+            default: nil
+            }
+        }
+
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+        /// Kept, so that the button coming up is told to this view.
+        override func otherMouseDown(with event: NSEvent) {}
+        override func otherMouseUp(with event: NSEvent) {
+            if event.buttonNumber == 2, bounds.contains(convert(event.locationInWindow, from: nil)) { action() }
+        }
     }
 }

@@ -10,6 +10,17 @@ enum DockItemLocator {
     /// an app that isn't running.
     @MainActor
     static func runningApp(at point: CGPoint) -> NSRunningApplication? {
+        appURL(at: point).flatMap(runningApp(at:))
+    }
+
+    @MainActor
+    static func runningApp(at url: URL) -> NSRunningApplication? {
+        NSWorkspace.shared.runningApplications.first { $0.bundleURL?.standardizedFileURL == url }
+    }
+
+    /// Where the app whose icon is at `point` is, running or not.
+    @MainActor
+    static func appURL(at point: CGPoint) -> URL? {
         guard let dockPID = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first?.processIdentifier
         else { return nil }
         let systemWide = AXUIElementCreateSystemWide()
@@ -28,7 +39,6 @@ enum DockItemLocator {
               (AX.value(item, kAXSubroleAttribute) as String?) == "AXApplicationDockItem",
               let url: URL = AX.value(item, kAXURLAttribute)
         else { return nil }
-        let target = url.standardizedFileURL
-        return NSWorkspace.shared.runningApplications.first { $0.bundleURL?.standardizedFileURL == target }
+        return url.standardizedFileURL
     }
 }

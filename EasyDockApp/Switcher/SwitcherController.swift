@@ -236,10 +236,12 @@ final class SwitcherController {
     }
 
     private func makePanel() -> SwitcherPanel {
-        let panel = SwitcherPanel { index in
+        let panel = SwitcherPanel(onPick: { index in
             SwitcherController.shared.selection.select(index)
             SwitcherController.shared.commit()
-        }
+        }, onClose: { index in
+            SwitcherController.shared.close(index)
+        })
         self.panel = panel
         return panel
     }
@@ -254,6 +256,30 @@ final class SwitcherController {
         // which may be slow to answer, and every key on the Mac waits for
         // the callback.
         DispatchQueue.main.async { WindowFocuser.focus(item) }
+    }
+
+    /// Closes a window and stays open for the next. Its tile goes once the
+    /// window has: one that asks about unsaved work stays, and can be chosen.
+    private func close(_ index: Int) {
+        guard isActive, settings.switcherMiddleClickCloses, state.items.indices.contains(index),
+              case .window(let windowID) = state.items[index].kind else { return }
+        let id = state.items[index].id, pid = state.items[index].pid
+        Task {
+            WindowFocuser.close(windowID, of: pid)
+            for _ in 0..<10 {
+                try? await Task.sleep(for: .milliseconds(100))
+                guard isActive else { return }
+                if !WindowInventory.items(scope: settings.switcherScope).contains(where: { $0.id == id }) { return removeTile(id) }
+            }
+        }
+    }
+
+    private func removeTile(_ id: String) {
+        guard let index = state.items.firstIndex(where: { $0.id == id }) else { return }
+        state.items.remove(at: index)
+        selection.remove(index)
+        state.selectedIndex = selection.index
+        state.items.isEmpty ? cancel() : panel?.show()
     }
 
     private func cancel() {

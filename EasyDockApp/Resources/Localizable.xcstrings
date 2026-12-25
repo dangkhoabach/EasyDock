@@ -1063,6 +1063,16 @@
         }
       }
     },
+    "An app that isn't open is opened.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App chưa mở thì được mở."
+          }
+        }
+      }
+    },
     "An archive in several parts can't be changed.": {
       "localizations": {
         "vi": {
@@ -1212,6 +1222,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "App không bao giờ được ghi"
+          }
+        }
+      }
+    },
+    "Apps That Keep Their Own Three Fingers": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App giữ thao tác ba ngón của riêng nó"
           }
         }
       }
@@ -2670,6 +2690,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dock & Cửa sổ"
+          }
+        }
+      }
+    },
+    "Dock and Window Switcher": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dock và Bộ chuyển cửa sổ"
           }
         }
       }
@@ -4477,6 +4507,56 @@
         }
       }
     },
+    "Middle Click": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nút giữa"
+          }
+        }
+      }
+    },
+    "Middle click a Dock icon for a new window": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bấm nút giữa lên icon Dock để mở cửa sổ mới"
+          }
+        }
+      }
+    },
+    "Middle click a window in the switcher to close it": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bấm nút giữa lên cửa sổ trong bộ chuyển để đóng nó"
+          }
+        }
+      }
+    },
+    "Middle click by": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bấm nút giữa bằng cách"
+          }
+        }
+      }
+    },
+    "Middle click with three fingers": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bấm nút giữa bằng ba ngón tay"
+          }
+        }
+      }
+    },
     "Minimizes its windows": {
       "localizations": {
         "vi": {
@@ -4544,6 +4624,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ổ đã dùng phần lớn tuổi thọ nhà sản xuất ước tính."
+          }
+        }
+      }
+    },
+    "Mouse & Trackpad": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuột & Bàn di chuột"
+          }
+        }
+      }
+    },
+    "Mouse Scrolling": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuộn chuột"
           }
         }
       }
@@ -4982,6 +5082,46 @@
         }
       }
     },
+    "Now: both scroll naturally, as macOS is set to.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện giờ: cả hai cuộn tự nhiên, theo cài đặt của macOS."
+          }
+        }
+      }
+    },
+    "Now: both scroll the traditional way, as macOS is set to.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện giờ: cả hai cuộn kiểu truyền thống, theo cài đặt của macOS."
+          }
+        }
+      }
+    },
+    "Now: the trackpad scrolls naturally, a mouse the traditional way.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện giờ: bàn di chuột cuộn tự nhiên, chuột cuộn kiểu truyền thống."
+          }
+        }
+      }
+    },
+    "Now: the trackpad scrolls the traditional way, a mouse naturally.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện giờ: bàn di chuột cuộn kiểu truyền thống, chuột cuộn tự nhiên."
+          }
+        }
+      }
+    },
     "Number": {
       "localizations": {
         "vi": {
@@ -5293,6 +5433,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mở %@"
+          }
+        }
+      }
+    },
+    "Opens a link in a new tab, closes a tab, turns the view in 3D and design apps.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở liên kết trong tab mới, đóng tab, xoay góc nhìn trong app 3D và thiết kế."
           }
         }
       }
@@ -5847,12 +5997,42 @@
         }
       }
     },
+    "Press and hold with three fingers to drag with the middle button. EasyDock counts the fingers on the trackpad and keeps none of it.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhấn giữ bằng ba ngón rồi kéo là kéo bằng nút giữa. EasyDock chỉ đếm số ngón trên bàn di chuột và không giữ lại gì."
+          }
+        }
+      }
+    },
     "Press keys…": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Nhấn phím…"
+          }
+        }
+      }
+    },
+    "Pressing or tapping": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhấn xuống hoặc chạm nhẹ"
+          }
+        }
+      }
+    },
+    "Pressing the trackpad down": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhấn bàn di chuột xuống"
           }
         }
       }
@@ -6518,6 +6698,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ảnh chụp màn hình"
+          }
+        }
+      }
+    },
+    "Scroll the other way with a mouse": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuộn chuột theo chiều ngược lại"
           }
         }
       }
@@ -7358,6 +7548,16 @@
         }
       }
     },
+    "Tapping lightly": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chạm nhẹ"
+          }
+        }
+      }
+    },
     "Temperature": {
       "localizations": {
         "vi": {
@@ -7729,6 +7929,26 @@
         }
       }
     },
+    "The switcher stays open for the next one.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ chuyển vẫn mở để làm tiếp."
+          }
+        }
+      }
+    },
+    "The trackpad keeps the direction macOS is set to.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bàn di chuột giữ nguyên chiều đang đặt trong macOS."
+          }
+        }
+      }
+    },
     "The two passwords are not the same.": {
       "localizations": {
         "vi": {
@@ -8008,6 +8228,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Luồng"
+          }
+        }
+      }
+    },
+    "Three finger drag is on in System Settings, so pressing with three fingers is left to it. Only tapping makes a middle click.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kéo bằng ba ngón tay đang bật trong Cài đặt hệ thống, nên việc nhấn bằng ba ngón được để cho nó. Chỉ chạm nhẹ mới thành bấm nút giữa."
           }
         }
       }
@@ -8739,6 +8969,16 @@
         }
       }
     },
+    "With a mouse's wheel button or with three fingers. An app that has no command for a new window only comes to the front.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bằng nút con lăn của chuột hoặc bằng ba ngón tay. App không có lệnh mở cửa sổ mới thì chỉ được đưa ra trước."
+          }
+        }
+      }
+    },
     "Worth a look": {
       "localizations": {
         "vi": {
@@ -8942,6 +9182,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS đang hạ hiệu năng để làm mát máy. Dùng CPU nhiều nhất: %@."
+          }
+        }
+      }
+    },
+    "macOS looks up words with the same tap, so both will happen. In System Settings, under Trackpad, set Look up & data detectors to something else.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS cũng dùng cú chạm này để tra từ, nên cả hai sẽ cùng xảy ra. Trong Cài đặt hệ thống, mục Bàn di chuột, đổi Tra cứu & bộ dò tìm dữ liệu sang cách khác."
           }
         }
       }

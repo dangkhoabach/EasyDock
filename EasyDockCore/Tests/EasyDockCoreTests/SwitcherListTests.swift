@@ -86,4 +86,19 @@ import Testing
         var empty = SwitcherSelection(count: 0)
         empty.next(); #expect(empty.index == 0)
     }
+
+    @Test func aTileThatGoesLeavesTheSelectionOnTheSameWindow() {
+        var selection = SwitcherSelection(count: 4)
+        selection.select(2)
+        selection.remove(0); #expect(selection.index == 1 && selection.count == 3)
+        selection.remove(2); #expect(selection.index == 1 && selection.count == 2)
+        // The selected one itself: the next takes its place, at the end the one before.
+        selection.select(0)
+        selection.remove(0); #expect(selection.index == 0 && selection.count == 1)
+        selection.remove(5); #expect(selection.count == 1)
+        selection.remove(0); #expect(selection.index == 0 && selection.count == 0)
+        var last = SwitcherSelection(count: 3)
+        last.select(2)
+        last.remove(2); #expect(last.index == 1)
+    }
 }

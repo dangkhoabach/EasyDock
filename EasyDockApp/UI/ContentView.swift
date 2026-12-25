@@ -24,6 +24,8 @@ struct ContentView: View {
                     ClipboardSettingsView()
                 case .tools:
                     ToolsView()
+                case .mouse:
+                    MouseTrackpadView()
                 case .appVolume:
                     AppVolumeView()
                 case .system:

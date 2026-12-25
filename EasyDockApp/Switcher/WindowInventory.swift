@@ -91,11 +91,7 @@ enum WindowFocuser {
         case .app:
             AX.makeFrontmost(item.pid)
         case .window(let windowID):
-            // An app that doesn't answer for its windows won't answer the
-            // search below either, which asks it up to 2,000 times.
-            let listed: [AXUIElement]? = AX.value(AX.application(item.pid), kAXWindowsAttribute)
-            let element = listed?.first { PrivateAPIs.windowID(of: $0) == windowID }
-                ?? listed.flatMap { _ in PrivateAPIs.windowElement(pid: item.pid, windowID: windowID) }
+            let element = element(of: windowID, pid: item.pid)
             if let element, AX.isMinimized(element) {
                 AX.setMinimized(element, false)
             }
@@ -109,5 +105,20 @@ enum WindowFocuser {
             // window's Space when it is on another one.
             if let element { AX.raise(element) }
         }
+    }
+
+    /// Presses the window's red button, wherever the window is. One with
+    /// unsaved work asks, as it would by hand.
+    static func close(_ windowID: CGWindowID, of pid: pid_t) {
+        guard let button: AXUIElement = element(of: windowID, pid: pid).flatMap({ AX.value($0, kAXCloseButtonAttribute) }) else { return }
+        AXUIElementPerformAction(button, kAXPressAction as CFString)
+    }
+
+    private static func element(of windowID: CGWindowID, pid: pid_t) -> AXUIElement? {
+        // An app that doesn't answer for its windows won't answer the
+        // search below either, which asks it up to 2,000 times.
+        let listed: [AXUIElement]? = AX.value(AX.application(pid), kAXWindowsAttribute)
+        return listed?.first { PrivateAPIs.windowID(of: $0) == windowID }
+            ?? listed.flatMap { _ in PrivateAPIs.windowElement(pid: pid, windowID: windowID) }
     }
 }

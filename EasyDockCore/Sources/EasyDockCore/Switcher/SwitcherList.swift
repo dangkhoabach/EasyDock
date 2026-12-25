@@ -160,7 +160,7 @@ public enum SwitcherList {
 /// Which tile is selected while ⌘ is held.
 public struct SwitcherSelection: Equatable, Sendable {
     public private(set) var index: Int
-    public let count: Int
+    public private(set) var count: Int
 
     /// The first tile is where the user already is, so ⌘Tab starts on the
     /// second: a quick press-and-release goes back to the previous window.
@@ -182,5 +182,13 @@ public struct SwitcherSelection: Equatable, Sendable {
     public mutating func select(_ newIndex: Int) {
         guard (0..<count).contains(newIndex) else { return }
         index = newIndex
+    }
+
+    /// The tile at `removed` is gone: the same window stays selected, or the
+    /// one after it when it was the selected one.
+    public mutating func remove(_ removed: Int) {
+        guard (0..<count).contains(removed) else { return }
+        count -= 1
+        if removed < index || index == count { index = max(index - 1, 0) }
     }
 }

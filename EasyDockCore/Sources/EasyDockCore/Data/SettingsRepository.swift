@@ -108,6 +108,19 @@ public struct AppSettings: Equatable, Sendable {
     public var snapZones: [SnapZone: SnapTarget]
     /// Bundle identifiers whose windows are never snapped.
     public var snapExcludedApps: [String]
+    /// Three fingers on the trackpad make a middle click. This and the rest
+    /// of Mouse & Trackpad are off by default: they change what the hand
+    /// has always done.
+    public var middleClickEnabled: Bool
+    public var middleClickGesture: MiddleClickGesture
+    /// Bundle identifiers of the apps in which three fingers do what macOS makes of them.
+    public var middleClickExcludedApps: [String]
+    /// A mouse scrolls the other way than macOS is set to; a trackpad is left alone.
+    public var mouseScrollReversed: Bool
+    /// A middle click on a Dock icon opens a new window of the app.
+    public var dockMiddleClickEnabled: Bool
+    /// A middle click on a window in the switcher closes it.
+    public var switcherMiddleClickCloses: Bool
 
     /// Password managers and Apple's own password apps.
     public static let defaultClipboardExcludedApps = [
@@ -166,7 +179,13 @@ public struct AppSettings: Equatable, Sendable {
         snapCycleSizes: true,
         snapGap: 0,
         snapZones: SnapZones.defaults,
-        snapExcludedApps: []
+        snapExcludedApps: [],
+        middleClickEnabled: false,
+        middleClickGesture: .clickOrTap,
+        middleClickExcludedApps: [],
+        mouseScrollReversed: false,
+        dockMiddleClickEnabled: false,
+        switcherMiddleClickCloses: false
     )
 }
 
@@ -234,7 +253,14 @@ public struct SettingsRepository: Sendable {
                 snapGap: min(max(try int("snap_gap", d.snapGap), 0), 30),
                 snapZones: SnapZones.decode(try AppSettingsStore.get(db, key: "snap_zones", default: "")),
                 snapExcludedApps: try AppSettingsStore.get(db, key: "snap_excluded_apps", default: "")
-                    .split(separator: "\n").map(String.init)
+                    .split(separator: "\n").map(String.init),
+                middleClickEnabled: try AppSettingsStore.get(db, key: "middle_click_enabled", default: "0") == "1",
+                middleClickGesture: MiddleClickGesture(rawValue: try AppSettingsStore.get(db, key: "middle_click_gesture", default: d.middleClickGesture.rawValue)) ?? d.middleClickGesture,
+                middleClickExcludedApps: try AppSettingsStore.get(db, key: "middle_click_excluded_apps", default: "")
+                    .split(separator: "\n").map(String.init),
+                mouseScrollReversed: try AppSettingsStore.get(db, key: "mouse_scroll_reversed", default: "0") == "1",
+                dockMiddleClickEnabled: try AppSettingsStore.get(db, key: "dock_middle_click_enabled", default: "0") == "1",
+                switcherMiddleClickCloses: try AppSettingsStore.get(db, key: "switcher_middle_click_closes", default: "0") == "1"
             )
         }
     }
@@ -288,6 +314,12 @@ public struct SettingsRepository: Sendable {
             try AppSettingsStore.set(db, key: "snap_gap", value: String(settings.snapGap))
             try AppSettingsStore.set(db, key: "snap_zones", value: SnapZones.encode(settings.snapZones))
             try AppSettingsStore.set(db, key: "snap_excluded_apps", value: settings.snapExcludedApps.joined(separator: "\n"))
+            try AppSettingsStore.set(db, key: "middle_click_enabled", value: settings.middleClickEnabled ? "1" : "0")
+            try AppSettingsStore.set(db, key: "middle_click_gesture", value: settings.middleClickGesture.rawValue)
+            try AppSettingsStore.set(db, key: "middle_click_excluded_apps", value: settings.middleClickExcludedApps.joined(separator: "\n"))
+            try AppSettingsStore.set(db, key: "mouse_scroll_reversed", value: settings.mouseScrollReversed ? "1" : "0")
+            try AppSettingsStore.set(db, key: "dock_middle_click_enabled", value: settings.dockMiddleClickEnabled ? "1" : "0")
+            try AppSettingsStore.set(db, key: "switcher_middle_click_closes", value: settings.switcherMiddleClickCloses ? "1" : "0")
         }
     }
 }

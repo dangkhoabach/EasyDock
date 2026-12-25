@@ -2,6 +2,7 @@ import ApplicationServices
 import EasyDockCore
 import Foundation
 import IOKit.ps
+import os
 
 /// Every undocumented call EasyDock makes, in one place.
 ///
@@ -230,6 +231,38 @@ enum PrivateAPIs {
         bytes[0x08] = 0x02
         _ = postEventRecord(&psn, &bytes)
         return true
+    }
+
+    // MARK: - Pointing devices
+
+    private typealias CopyHIDEvent = @convention(c) (CGEvent) -> Unmanaged<AnyObject>?
+    private typealias SenderID = @convention(c) (AnyObject) -> UInt64
+
+    private static let copyHIDEvent = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGEventCopyIOHIDEvent").map { unsafeBitCast($0, to: CopyHIDEvent.self) }
+    private static let senderID = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "IOHIDEventGetSenderID").map { unsafeBitCast($0, to: SenderID.self) }
+    private static let devices = OSAllocatedUnfairLock(initialState: [UInt64: PointingDevice?]())
+
+    /// Which kind of device a click or a scroll came from; nil when macOS
+    /// doesn't say, as for an event a program sent. The system names the
+    /// speed setting each device follows, the mouse's or the trackpad's, and
+    /// a Magic Mouse follows the mouse's. Any thread; about a microsecond
+    /// once a device has been seen.
+    static func device(of event: CGEvent) -> PointingDevice? {
+        guard let copyHIDEvent, let senderID, let hidEvent = copyHIDEvent(event)?.takeRetainedValue() else { return nil }
+        let id = senderID(hidEvent)
+        if let known = devices.withLock({ $0[id] }) { return known }
+        let service = IOServiceGetMatchingService(kIOMainPortDefault, IORegistryEntryIDMatching(id))
+        guard service != 0 else { return nil }
+        defer { IOObjectRelease(service) }
+        let speed = IORegistryEntrySearchCFProperty(service, kIOServicePlane, "HIDPointerAccelerationType" as CFString, nil,
+                                                    IOOptionBits(kIORegistryIterateRecursively | kIORegistryIterateParents)) as? String
+        let device: PointingDevice? = switch speed {
+        case "HIDMouseAcceleration": .mouse
+        case "HIDTrackpadAcceleration": .trackpad
+        default: nil
+        }
+        devices.withLock { $0[id] = .some(device) }
+        return device
     }
 
     // MARK: - Trackpads

@@ -46,6 +46,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         MemoryReliefController.shared.start()
         AppVolumeEngine.shared.start()
         LauncherController.shared.start()
+        MiddleClickController.shared.start()
+        MouseScrollController.shared.start()
+        DockMiddleClickController.shared.start()
         NotificationManager.shared.onRouteSelected = { route in
             AppNavigationState.shared.handleNotificationRoute(route)
         }
