@@ -15,9 +15,8 @@ final class QRMaker: NSObject, NSWindowDelegate {
         StatusBarController.shared.closePanel()
         let copied = NSPasteboard.general.string(forType: .string).flatMap { $0.utf8.count <= QRCodeImage.maxBytes ? $0 : nil } ?? ""
         window?.close()
-        let controller = NSHostingController(rootView: QRMakerRoot(initialText: copied))
-        controller.sizingOptions = [.preferredContentSize]
-        let window = NSWindow(contentViewController: controller)
+        // The default sizing, for the reason given in CameraScanner.makeWindow().
+        let window = NSWindow(contentViewController: NSHostingController(rootView: QRMakerRoot(initialText: copied)))
         window.styleMask = [.titled, .closable]
         window.useThemeBackground()
         window.title = String(localized: "Make a QR Code", bundle: AppLocale.bundle)
@@ -109,5 +108,7 @@ private struct QRMakerView: View {
         }
         .padding(16)
         .frame(width: 352)
+        // The window grows with the text field instead of squeezing it.
+        .fixedSize(horizontal: false, vertical: true)
     }
 }

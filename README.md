@@ -370,7 +370,7 @@ Tests:
 
 ```zsh
 cd EasyDockCore && swift test   # 446 tests
-xcodebuild test -project EasyDock.xcodeproj -scheme EasyDockApp -destination 'platform=macOS'   # 171 tests
+xcodebuild test -project EasyDock.xcodeproj -scheme EasyDockApp -destination 'platform=macOS'   # 172 tests
 ```
 
 The first build also compiles 7-Zip, in about ten seconds for each architecture.

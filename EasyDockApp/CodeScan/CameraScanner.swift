@@ -23,7 +23,7 @@ final class CameraScanner: NSObject, NSWindowDelegate {
         case found([ScanResult])
     }
 
-    private(set) var state: State = .starting
+    var state: State = .starting
     private(set) var cameras: [AVCaptureDevice] = []
     private(set) var cameraID: String?
 
@@ -148,10 +148,11 @@ final class CameraScanner: NSObject, NSWindowDelegate {
         state = .starting
     }
 
-    private func makeWindow() -> NSWindow {
-        let controller = NSHostingController(rootView: CameraRoot())
-        controller.sizingOptions = [.preferredContentSize]
-        let window = NSWindow(contentViewController: controller)
+    func makeWindow() -> NSWindow {
+        // The default sizing: with .preferredContentSize, content whose height
+        // ends in half a point makes the window resize forever, and AppKit
+        // ends the app.
+        let window = NSWindow(contentViewController: NSHostingController(rootView: CameraRoot()))
         window.styleMask = [.titled, .closable]
         window.title = String(localized: "Scan with Camera", bundle: AppLocale.bundle)
         window.isReleasedWhenClosed = false
